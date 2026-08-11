@@ -1,17 +1,33 @@
 # CRVUSDT — trading research repo
 
-Full dataset + analysis for the chosen pair (Curve DAO perp).
+Private repo for the CRVUSDT deep-dive: data, factor research, strategy
+development, and validation.
 
-## Data
-- klines 1m/5m/15m/1h x 400d (gzip CSV, open,high,low,close,volume,quotevol)
-- funding history (500 entries)
-- OI history 5m/1h/1d
-- taker long/short ratio 5m/1d
-- global + top-trader long/short ratios
-- depth snapshot + aggTrades
+## THE STRATEGY (validated)
 
-## Strategy (measured)
-Williams %R(14) 1h fade, exit at -50. net +71.2%/90d, wr 70.1%, 197 trades, +0.287%/trade after fees.
+**Both-sides Williams %R(14) on 1h + funding gate** — full spec in
+[STRATEGY-SPEC.md](STRATEGY-SPEC.md).
 
-## Status
-Factor-tree research (6 ultra8x runs) in flight — origin story, holders, influence tree, cross-holdings, math models, paywalled data.
+- LONG: WR < -80, exit WR > -50 · SHORT: WR > -20, exit WR < -50
+- VETO entries when |8h funding| > 0.02%
+- Walk-forward (11 folds, 400d): **+165.45% out-of-sample**, 730 trades, 67.3% wr
+- 1h ONLY — 5m is a fee killer (-57%)
+
+## REPO MAP
+
+- [STRATEGY-SPEC.md](STRATEGY-SPEC.md) — the validated strategy (external-verification ready)
+- [CRV-DATA-MAP.md](CRV-DATA-MAP.md) — data coverage audit
+- [SESSION-LOG-2026-08-11.md](SESSION-LOG-2026-08-11.md) — full session record
+- [CONTINUATION-20260811.md](CONTINUATION-20260811.md) — next-window handoff
+- [INDEX.md](INDEX.md) — everything, where it lives
+- [data/](data/) — klines, funding, OI, holders, multi-exchange, live recorder
+- [scripts/](scripts/) — validation, gate sweeps, pattern mining, recorder, pullers
+- [results/](results/) — all CSVs (walk-forward, gate combos, patterns)
+- [research/](research/) — 6 factor-tree reports
+
+## STATUS
+
+- Coin: CRVUSDT (Curve DAO) — selected 2026-08-11
+- Strategy: validated out-of-sample, spec awaiting external verification
+- Recorder: LIVE (L2/trades/liqs/OI/funding → data/live/, gitignored)
+- Next: user's new strategy (TBD) → sizing sim → testnet paper trade
