@@ -97,3 +97,39 @@ multi-coin + aggressive-params path, IF the params survive walk-forward.
 Recommend: validate the aggressive params walk-forward, then build the
 multi-coin basket on testnet. Revisit 10%/day only if a materially stronger
 edge is found.
+
+## POST-ZOO UPDATE (2026-08-11, after the 1280-cell zoo + full OOS rounds)
+
+The zoo work CHANGED the realistic path — mostly for the worse. Honest
+revision:
+
+1. **Multi-coin lever: DEAD, not unproven.** The basket candidates
+   (ZEN/FIL/DOT/TRB/1INCH/RSR) were all tested OOS via the zoo
+   walk-forward: EVERY non-CRV cell was negative on true OOS folds
+   (RSR -16.8%/-38.9%, TRB -7.1%/-34.4%, 1INCH -16.5%). The "+1.8%/day
+   multi-coin" path from §MULTI-COIN is now measured dead. The 90d
+   ZEN/FIL/DOT numbers were in-sample regime luck.
+
+2. **Aggressive-params lever: SUSPECT.** The zoo's version of the exact
+   aggressive cell (WR(7), -75/-25) measured NEGATIVE on CRV 1h
+   (-0.0553%/trade, 1140 trades, 90d) — contradicting aggressive-paths.py's
+   +135.12% on the same window. The discrepancy was never reconciled
+   (different entry/exit plumbing). Treat the +135.12% as unconfirmed;
+   the aggressive lever is no longer a recommended path.
+
+3. **What gained: 4 validated CRV 1h strategies.** candle3 (+116.25% OOS),
+   rsi_fade (+78.43%), zscore (+84.33%), WR14 (+5.26%) — all survive true
+   OOS folds. Stacking all 4 signals on CRV 1h is the ONLY remaining
+   aggressive path: ~+0.5-0.6%/day at full notional (single coin, single
+   position each, independent entries/exits). With leverage that risks
+   death (worst fold -27% × lev).
+
+4. **10%/day status: UNCHANGED — not reached, not reachable with this
+   edge.** The gap is the edge itself (+0.134%/trade → needs +3.6%/trade,
+   a 27x research problem). Candidates still unproven: regime-split
+   entries, hour-18 UTC edge, cross-coin momentum (CRV follows LINK/DOGE
+   by 1 bar), anti-market funding pattern (57.1%, p=0.022).
+
+5. **The honest aggressive target is now +0.5-1%/day** (4-strategy CRV 1h
+   stack at full notional), not the earlier +1-2%/day — the multi-coin
+   half of that path died in OOS testing.
