@@ -49,4 +49,8 @@
 
 ## LOG (append-only, newest at bottom)
 
+### 11. "lets define both sides this time lets get the limits to the function the most one could loose in 1 min candle and the most one can win same for all the 5 1 min candles in 5 min then same for 5 min for now do it for all 1 min candles"
+- ACTION: scripts/limits-function.py — max loss (open→low) and max win (open→high) per 1m/5m/15m/1h + the aggregation chain (5m limit as envelope of 5 1m vectors) + amplification + fee reality
+- RESULT: 1m is a fee trap — only 19.8% of 1m candles have max win > 0.1% round-trip fees (5m 50.5%, 15m 69.8%, 1h 89.3%). Limits scale ~2x per timeframe step. Aggregation limit is an ENVELOPE (med amplification 1.00x — the 5m limit is usually just the worst single 1m component, NOT the sum). Extreme is inside the candle 66-72% of the time. 1h tail unbounded: max loss +69.68% (the 2025-10-10 crash candle).
+
 <!-- every new user idea gets appended below this line -->
