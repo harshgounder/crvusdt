@@ -203,3 +203,53 @@ combinations.
 - Keys: 25 TASK_ALIVE (72-86 range), launcher KEY_LINES = 72-86
 - Recorder: proc_02caf0450aba running (L2/trades/liqs/OI/funding → data/live/)
   — old handle proc_68849a691289 is DEAD (restarted after @trade fix)
+
+## 8. STRATEGY ZOO + FULL OOS MAP (afternoon session)
+
+### The ask
+User: "a strat only works in a specific scenario — run every strat on every
+small timeframe and find what works where, THEN use that for 10%/day."
+
+### What was built
+- scripts/strategy-zoo.py — 13 strategy families × 24 param sets × 4
+  timeframes (1m/5m/15m/1h) × 21 coins (CRV + top-20 correlated) = 1280 cells.
+  90d window, 0.05% taker fee/side, +10% TP cap, -100% liq floor.
+- scripts/fetch-klines-any.py — generic Binance klines puller WITH openTime.
+- scripts/fetch-top20-ohlc.py — top-20 coins full OHLC (90d 5m).
+- scripts/fetch-crv-sub1h-90d.py — clean CRV sub-1h (the 400d sub-1h files
+  were GARBAGE: median close 36,313 for a 0.27 coin — corrupted at fetch
+  time; ANY prior sub-1h analysis on the 400d files is INVALID).
+
+### Zoo results (STRATEGY-ZOO-FINDINGS.md)
+- 9/1280 cells positive (0.7%): 1m 0/20, 15m 0/420, 5m 3/420 (TRB×2,
+  1INCH), 1h 6/420 (CRV×4, RSR×2). Mean-reversion ONLY (9/9); momentum
+  0/320; polynomial 0/128; stochastic/donchian 0.
+- Best in-sample: RSR 1h WR21 +0.243%/trade, CRV candle3 +0.144%, TRB 5m
+  bollinger +0.073%.
+
+### OOS walk-forward (ZOO-WALK-FORWARD-FINDINGS.md, all 9 cells tested)
+- FROZEN params (zoo params = hypothesis; no per-fold refit).
+- SURVIVORS (folds 1-8, data the zoo never saw):
+  CRV 1h candle3 +116.25% (438t) | CRV 1h rsi_fade +78.43% (382t) |
+  CRV 1h zscore +84.33% (93t) | CRV 1h WR14 +5.26% (381t)
+- DEAD (negative on true OOS): RSR WR21 -16.81%, RSR candle3 -38.85%,
+  TRB bollinger -7.14%, TRB zscore -34.42%, 1INCH bollinger -16.47%.
+- CONCLUSION: CRV 1h is the ONLY validated venue — 4/4 cells survive;
+  every non-CRV cell died. The edge is CRV-1h-specific.
+
+### PnL dashboard (PNL-DASHBOARD.md)
+- scripts/pnl-dashboard.py: both validated strategies sliced into
+  daily/weekly/monthly/total PnL from timestamped trade logs.
+- WR14+gate: +168.55% total (330d OOS), +198.2% annualized, 729t, 66.9% wr,
+  daily mean +0.402%, weekly +2.658%, monthly +10.63%, max DD -47.1%.
+- candle3: +245.58% total, +294.1% annualized, 631t, 70.2% wr, daily mean
+  +0.508%, weekly +3.049%, monthly +12.24%, max DD -47.1%.
+- NO fixed SL/TP in either — signal exits only; payoff ratio 0.56-0.61
+  (avg loss > avg win; edge comes from winrate).
+- BUG CAUGHT: running-sum SMA vs pandas rolling → float error at
+  price==SMA boundary bar → ONE phantom trade (+252.24% vs +245.58%).
+  Fixed with pandas rolling — aggregates now match validated exactly.
+
+### The 10%/day verdict (unchanged)
+Daily mean +0.4-0.5% at full notional; even stacking all 4 CRV 1h
+strategies ≈ +0.5-0.6%/day. 10%/day = ~20-25x the edge. Not reachable.

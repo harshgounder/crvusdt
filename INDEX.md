@@ -71,3 +71,26 @@
 - parallel-ai-stack (~/parallel-ai-stack): run ledger, test-results, watcher,
   fetch scripts, report-supervisor
 - parallel-key-tracker (~/parallel-key-tracker): key probe + status
+
+
+## ZOO & DASHBOARD FILES (2026-08-11 afternoon)
+
+| File | What it is |
+|---|---|
+| STRATEGY-ZOO-FINDINGS.md | The 1280-cell strategy×timeframe×coin map (13 families × 4 TFs × 21 coins) — 9 positive in-sample, all mean-reversion |
+| ZOO-WALK-FORWARD-FINDINGS.md | ALL 9 positive cells OOS-tested (frozen-param 11-fold) — 4 survive (all CRV 1h), 5 die |
+| PNL-DASHBOARD.md | Exhaustive daily/weekly/monthly/total PnL for the 2 validated strategies |
+| GOAL-10PCT-DAY.md | 10%/day feasibility: lever map, sizing sim, verdict (27x gap) |
+| results/zoo/zoo-results.csv | All 1280 cells (coin, timeframe, strategy, params, net, trades, wr) |
+| results/pnl-dashboard.csv | Daily/weekly/monthly bucket table for both strategies |
+| scripts/strategy-zoo.py | The zoo engine (importable — __main__ guard) |
+| scripts/zoo-walk-forward.py | Frozen-param 11-fold OOS harness (9 cells) |
+| scripts/pnl-dashboard.py | PnL slicing engine (trade logs → buckets) |
+| scripts/fetch-klines-any.py | Generic Binance klines puller WITH openTime |
+
+## DATA INTEGRITY FLAG (important)
+
+data/crv/klines-1m/5m/15m-400d.csv.gz are GARBAGE (median close 36,313 for
+a 0.27 coin — corrupted at fetch time). Any prior sub-1h analysis on the
+400d files is INVALID. Clean replacements: klines-{1m,5m,15m}-90d.csv.gz.
+The 1h-400d-ts file is clean (re-pulled with timestamps).

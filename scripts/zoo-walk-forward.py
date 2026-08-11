@@ -37,6 +37,13 @@ CELLS = [
     ("CRVUSDT 1h candle3", f"{DATA}/klines-1h-400d-ts.csv.gz", 24, "candle3",     ()),
     ("TRBUSDT 5m boll",   f"{DATA}/trb-5m-400d-ts.csv.gz",  288, "bollinger",   (50, 2.5)),
     ("1INCHUSDT 5m boll", f"{DATA}/1inch-5m-400d-ts.csv.gz", 288, "bollinger",   (50, 2.5)),
+    # --- round 2 (2026-08-11): the remaining in-sample survivors ---
+    ("CRVUSDT 1h rsi_fade", f"{DATA}/klines-1h-400d-ts.csv.gz", 24, "rsi_fade",   (7, 25, 75)),
+    ("RSRUSDT 1h candle3", f"{DATA}/rsr-1h-400d-ts.csv.gz",   24, "candle3",     ()),
+    ("TRBUSDT 5m zscore",  f"{DATA}/trb-5m-400d-ts.csv.gz",  288, "zscore",      (100, 2.5)),
+    # --- round 2b: the last 2 positive cells (complete the 9/9 map) ---
+    ("CRVUSDT 1h zscore",  f"{DATA}/klines-1h-400d-ts.csv.gz", 24, "zscore",     (50, 2.0)),
+    ("CRVUSDT 1h WR14",    f"{DATA}/klines-1h-400d-ts.csv.gz", 24, "williams_r", (14, -80, -20, -50)),
 ]
 
 def load_ts(path):
