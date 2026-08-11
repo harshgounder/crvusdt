@@ -23,7 +23,7 @@
 ## 2. THE LOSS — what the projection destroys
 
 A 5m candle is 4 numbers (O,H,L,C); its 5 1m components are 20 numbers.
-The path inside is NOT recoverable: 80% (1m→5m), 67% (5m→15m), 50%
+The path inside is NOT recoverable: 80% (1m→5m), 67% (5m→15m), 75%
 (15m→1h) of the path information is lost in the projection. Many different
 1m paths produce the same 5m candle.
 
