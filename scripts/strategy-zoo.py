@@ -335,23 +335,24 @@ def run_coin(name, o, h, l, c, tfs, rows):
 
 rows = []
 # CRV: each timeframe from its own clean file (400d sub-1h files are garbage)
-for tf, path in CRV_FILES.items():
-    o, h, l, c = load_ohlc(path)
-    print(f"CRV {tf}: {len(c)} bars")
-    run_coin("CRVUSDT", o, h, l, c, [(tf, 1)], rows)
-print(f"  CRV done: {len(rows)} rows so far")
+if __name__ == "__main__":
+    for tf, path in CRV_FILES.items():
+        o, h, l, c = load_ohlc(path)
+        print(f"CRV {tf}: {len(c)} bars")
+        run_coin("CRVUSDT", o, h, l, c, [(tf, 1)], rows)
+    print(f"  CRV done: {len(rows)} rows so far")
 
-# top-20: 90d 5m, resample to 15m/1h
-for sym in sorted(os.listdir(TOP20)):
-    if not sym.endswith(".csv.gz"):
-        continue
-    name = sym[:-7]
-    o, h, l, c = load_ohlc(f"{TOP20}/{sym}")
-    run_coin(name, o, h, l, c, [("5m", 1), ("15m", 3), ("1h", 12)], rows)
-    print(f"  {name} done: {len(rows)} rows total")
+    # top-20: 90d 5m, resample to 15m/1h
+    for sym in sorted(os.listdir(TOP20)):
+        if not sym.endswith(".csv.gz"):
+            continue
+        name = sym[:-7]
+        o, h, l, c = load_ohlc(f"{TOP20}/{sym}")
+        run_coin(name, o, h, l, c, [("5m", 1), ("15m", 3), ("1h", 12)], rows)
+        print(f"  {name} done: {len(rows)} rows total")
 
-with open(f"{OUT}/zoo-results.csv", "w", newline="") as f:
-    w = csv.writer(f)
-    w.writerow(["coin", "timeframe", "strategy", "params", "net", "trades", "wr", "trades_per_day"])
-    w.writerows(rows)
-print(f"\nsaved {len(rows)} rows -> {OUT}/zoo-results.csv")
+    with open(f"{OUT}/zoo-results.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["coin", "timeframe", "strategy", "params", "net", "trades", "wr", "trades_per_day"])
+        w.writerows(rows)
+    print(f"\nsaved {len(rows)} rows -> {OUT}/zoo-results.csv")
