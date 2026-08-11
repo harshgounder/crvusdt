@@ -177,88 +177,122 @@ def simulate(c, entry_long, entry_short, exit_long, exit_short):
     return net, trades, wins
 
 # ---------------------------------------------------------------- strategies
-def strat_williams(c, h, l, period, elo, ehi, emid):
+# Each strategy has a _masks variant (returns el/es/xl/xs) and the strat_*
+# wrapper runs simulate(). One source of truth for both the zoo and
+# regime-map.py (which needs masks to bucket trades by regime).
+
+def williams_masks(c, h, l, period, elo, ehi, emid):
     wr = williams_r(h, l, c, period)
     el = (wr < elo) & ~np.isnan(wr)
     es = (wr > ehi) & ~np.isnan(wr)
     xl = (wr > emid) & ~np.isnan(wr)
     xs = (wr < emid) & ~np.isnan(wr)
-    return simulate(c, el, es, xl, xs)
+    return el, es, xl, xs
 
-def strat_rsi(c, period, lo, hi):
+def strat_williams(c, h, l, period, elo, ehi, emid):
+    return simulate(c, *williams_masks(c, h, l, period, elo, ehi, emid))
+
+def rsi_masks(c, period, lo, hi):
     r = rsi(c, period)
     el = (r < lo) & ~np.isnan(r)
     es = (r > hi) & ~np.isnan(r)
     xl = (r > 50) & ~np.isnan(r)
     xs = (r < 50) & ~np.isnan(r)
-    return simulate(c, el, es, xl, xs)
+    return el, es, xl, xs
 
-def strat_bollinger(c, p, k):
+def strat_rsi(c, period, lo, hi):
+    return simulate(c, *rsi_masks(c, period, lo, hi))
+
+def bollinger_masks(c, p, k):
     up, dn, mid = bollinger(c, p, k)
     el = (c < dn) & ~np.isnan(dn)
     es = (c > up) & ~np.isnan(up)
     xl = (c > mid) & ~np.isnan(mid)
     xs = (c < mid) & ~np.isnan(mid)
-    return simulate(c, el, es, xl, xs)
+    return el, es, xl, xs
 
-def strat_stoch(c, h, l, p, lo, hi):
+def strat_bollinger(c, p, k):
+    return simulate(c, *bollinger_masks(c, p, k))
+
+def stoch_masks(c, h, l, p, lo, hi):
     k, d = stochastic(h, l, c, p)
     el = (k < lo) & (k > d) & ~np.isnan(k)
     es = (k > hi) & (k < d) & ~np.isnan(k)
     xl = (k > 50) & ~np.isnan(k)
     xs = (k < 50) & ~np.isnan(k)
-    return simulate(c, el, es, xl, xs)
+    return el, es, xl, xs
 
-def strat_zscore(c, p, thresh):
+def strat_stoch(c, h, l, p, lo, hi):
+    return simulate(c, *stoch_masks(c, h, l, p, lo, hi))
+
+def zscore_masks(c, p, thresh):
     z = zscore(c, p)
     el = (z < -thresh) & ~np.isnan(z)
     es = (z > thresh) & ~np.isnan(z)
     xl = (z > 0) & ~np.isnan(z)
     xs = (z < 0) & ~np.isnan(z)
-    return simulate(c, el, es, xl, xs)
+    return el, es, xl, xs
 
-def strat_sma_cross(c, fast, slow):
+def strat_zscore(c, p, thresh):
+    return simulate(c, *zscore_masks(c, p, thresh))
+
+def sma_cross_masks(c, fast, slow):
     sf, ss = sma(c, fast), sma(c, slow)
     el = (sf > ss) & (np.roll(sf, 1) <= np.roll(ss, 1))
     es = (sf < ss) & (np.roll(sf, 1) >= np.roll(ss, 1))
     xl = (sf < ss) & ~np.isnan(ss)
     xs = (sf > ss) & ~np.isnan(ss)
-    return simulate(c, el, es, xl, xs)
+    return el, es, xl, xs
 
-def strat_ema_cross(c, fast, slow):
+def strat_sma_cross(c, fast, slow):
+    return simulate(c, *sma_cross_masks(c, fast, slow))
+
+def ema_cross_masks(c, fast, slow):
     ef, es_ = ema(c, fast), ema(c, slow)
     el = (ef > es_) & (np.roll(ef, 1) <= np.roll(es_, 1))
     es = (ef < es_) & (np.roll(ef, 1) >= np.roll(es_, 1))
     xl = (ef < es_) & ~np.isnan(es_)
     xs = (ef > es_) & ~np.isnan(es_)
-    return simulate(c, el, es, xl, xs)
+    return el, es, xl, xs
 
-def strat_macd(c, fast, slow, sig):
+def strat_ema_cross(c, fast, slow):
+    return simulate(c, *ema_cross_masks(c, fast, slow))
+
+def macd_masks(c, fast, slow, sig):
     line, sigline = macd(c, fast, slow, sig)
     el = (line > sigline) & (np.roll(line, 1) <= np.roll(sigline, 1))
     es = (line < sigline) & (np.roll(line, 1) >= np.roll(sigline, 1))
     xl = (line < sigline) & ~np.isnan(sigline)
     xs = (line > sigline) & ~np.isnan(sigline)
-    return simulate(c, el, es, xl, xs)
+    return el, es, xl, xs
 
-def strat_roc(c, p, thresh):
+def strat_macd(c, fast, slow, sig):
+    return simulate(c, *macd_masks(c, fast, slow, sig))
+
+def roc_masks(c, p, thresh):
     r = roc(c, p)
     el = (r > thresh) & ~np.isnan(r)
     es = (r < -thresh) & ~np.isnan(r)
     xl = (r < 0) & ~np.isnan(r)
     xs = (r > 0) & ~np.isnan(r)
-    return simulate(c, el, es, xl, xs)
+    return el, es, xl, xs
 
-def strat_donchian(c, h, l, p):
+def strat_roc(c, p, thresh):
+    return simulate(c, *roc_masks(c, p, thresh))
+
+def donchian_masks(c, h, l, p):
     hh = np.array([h[max(0,i-p+1):i+1].max() for i in range(len(h))])
     ll = np.array([l[max(0,i-p+1):i+1].min() for i in range(len(l))])
     el = (c > hh) & ~np.isnan(hh)
     es = (c < ll) & ~np.isnan(ll)
     xl = (c < sma(c, p)) & ~np.isnan(sma(c, p))
     xs = (c > sma(c, p)) & ~np.isnan(sma(c, p))
-    return simulate(c, el, es, xl, xs)
+    return el, es, xl, xs
 
-def strat_candle3(c):
+def strat_donchian(c, h, l, p):
+    return simulate(c, *donchian_masks(c, h, l, p))
+
+def candle3_masks(c):
     """3green->down fade / 3red->up fade (from pattern-miner)."""
     up3 = (c[2:] > c[1:-1]) & (c[1:-1] > c[:-2])
     dn3 = (c[2:] < c[1:-1]) & (c[1:-1] < c[:-2])
@@ -266,23 +300,32 @@ def strat_candle3(c):
     es = np.concatenate([[False, False], up3])  # 3green -> short
     xl = (c > sma(c, 20)) & ~np.isnan(sma(c, 20))
     xs = (c < sma(c, 20)) & ~np.isnan(sma(c, 20))
-    return simulate(c, el, es, xl, xs)
+    return el, es, xl, xs
 
-def strat_linreg(c, p):
+def strat_candle3(c):
+    return simulate(c, *candle3_masks(c))
+
+def linreg_masks(c, p):
     sl = linreg_slope(c, p)
     el = (sl > 0) & ~np.isnan(sl)
     es = (sl < 0) & ~np.isnan(sl)
     xl = (sl < 0) & ~np.isnan(sl)
     xs = (sl > 0) & ~np.isnan(sl)
-    return simulate(c, el, es, xl, xs)
+    return el, es, xl, xs
 
-def strat_poly(c, p, deg):
+def strat_linreg(c, p):
+    return simulate(c, *linreg_masks(c, p))
+
+def poly_masks(c, p, deg):
     pred = poly_predict(c, p, deg)
     el = (pred > 0) & ~np.isnan(pred)
     es = (pred < 0) & ~np.isnan(pred)
     xl = (pred < 0) & ~np.isnan(pred)
     xs = (pred > 0) & ~np.isnan(pred)
-    return simulate(c, el, es, xl, xs)
+    return el, es, xl, xs
+
+def strat_poly(c, p, deg):
+    return simulate(c, *poly_masks(c, p, deg))
 
 # ---------------------------------------------------------------- zoo registry
 ZOO = []
