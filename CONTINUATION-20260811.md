@@ -25,6 +25,13 @@ Full list in SESSION-LOG §5a.
    call. Ask what it is before building anything.
 3. After the new strat: sizing simulation (0.5% risk on the fold sequence),
    then paper-trade on Binance testnet (needs the testnet key from user).
+4. CORRELATION STUDY (2026-08-11, committed 42e868f): v1+v2 batteries done —
+   CRV vs 526 coins (5m) + top-20 (1h) + 12 macro (daily). Findings in
+   CORRELATION-FINDINGS.md. KEY: 39 coins quad-only dependence (ASTR/WOO/ETH/
+   BTC), tail corr 0.75+ vs center 0.2, downside beta > upside, NO
+   cointegration anywhere, macro all weak. NEXT: VIX coint re-test with 400d,
+   fix broken TE, run v2 on all 526 coins (~4h bg), wavelet/CCM/symbolic
+   regression tranche, regime-split correlations.
 
 ## STATE SNAPSHOT
 
