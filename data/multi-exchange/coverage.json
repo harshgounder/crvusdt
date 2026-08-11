@@ -1,0 +1,16 @@
+{
+ "binance": "124800 bars (spot)",
+ "binance-usdm": "ERR module 'ccxt' has no attribute 'binance-usdm'",
+ "bybit": "124800 bars (spot)",
+ "bybit-perp": "ERR module 'ccxt' has no attribute 'bybit-perp'",
+ "okx": "0 bars (spot)",
+ "okx-perp": "ERR module 'ccxt' has no attribute 'okx-perp'",
+ "kucoin": "0 bars (spot)",
+ "gateio": "ERR module 'ccxt' has no attribute 'gateio'",
+ "mexc": "500 bars (spot)",
+ "htx": "3998 bars (spot)",
+ "coinex": "2000 bars (spot)",
+ "krakenfutures": "0 bars (perp)",
+ "phemex": "2000 bars (perp)",
+ "whitebit": "2000 bars (spot)"
+}
