@@ -7,8 +7,11 @@
 | File | What it is |
 |---|---|
 | STRATEGY-SPEC.md | THE validated strategy (both-sides WR(14) 1h + funding gate) — complete spec for external verification |
+| CORRELATION-FINDINGS.md | CRV vs 526 coins + 12 macro entities — full battery results (linear/quad/trig/lag/tail/copula/coint) |
+| CORRELATION-METHODS-MASTERLIST.md | The full universe of dependence tests (v1/v2 running, v3 pending) |
+| EXTERNAL-REVIEW-20260811.md | Independent critique of STRATEGY-SPEC v1.1 (received, analysis pending) |
 | CRV-DATA-MAP.md | Every data source for CRVUSDT + coverage audit (✅/🟡/⬜/🔒) |
-| SESSION-LOG-2026-08-11.md | Full session record (coin selection → data → factors → strategy) |
+| SESSION-LOG-2026-08-11.md | Full session record (coin selection → data → factors → strategy → correlation study) |
 | CONTINUATION-20260811.md | Next-window handoff (read this first) |
 | README.md | Repo overview |
 
@@ -31,6 +34,9 @@
 | l2-recorder.py | LIVE capture: L2 depth 100ms + trades (@trade — @aggTrade delivers nothing on fstream) + liquidations + OI/taker/funding snapshots |
 | ccxt-multi-exchange-crv.py | Multi-venue candle puller (14 venues, cls-based instantiation) |
 | factor-combo-benchmark.py | 432-combo factor gate sweep (superseded by both-sides-gate-combos) |
+| correlation/fetch-macro-data.py | Pull metals/macro/equity (Yahoo) + PAXG/BTC (Binance) — keyless |
+| correlation/correlation-battery.py | v1 battery: linear/spearman/kendall/quad/trig/lag/rolling/vol-vol on 526 coins + top-20 1h + macro |
+| correlation/correlation-battery-v2.py | v2 battery: dCor/MIC/MI/xi/poly/piecewise/spline/FFT/coherence/Granger/HMM/copula/quantile/asymmetry/coint/OU |
 
 ## results/
 
@@ -41,6 +47,11 @@
 | pattern-miner.csv | 54 patterns — 6 real (p<0.05): 5 on 1h + hour-18 UTC down-bias (labels corrected 2026-08-11) |
 | factor-combo-full.csv | 432 combos (long-only era) |
 | full-universe-90d.csv | 722-symbol sweep (in cql repo: results/) |
+| correlation/coins-5m.csv | 526 coins × 5m — linear/quad/trig/lag/rolling (bonf-corrected) |
+| correlation/coins-top20-1h.csv | Top-20 coins × 1h — v1 full battery |
+| correlation/coins-top20-1h-v2.csv | Top-20 coins × 1h — v2 full battery (dCor/MIC/copula/coint/OU) |
+| correlation/macro-daily.csv | 12 macro/metal/equity × daily — v1 battery |
+| correlation/macro-daily-v2.csv | 12 macro × daily — v2 battery |
 
 ## research/
 

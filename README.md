@@ -17,18 +17,22 @@ development, and validation.
 ## REPO MAP
 
 - [STRATEGY-SPEC.md](STRATEGY-SPEC.md) — the validated strategy (external-verification ready)
+- [CORRELATION-FINDINGS.md](CORRELATION-FINDINGS.md) — CRV vs 526 coins + 12 macro — full battery
+- [CORRELATION-METHODS-MASTERLIST.md](CORRELATION-METHODS-MASTERLIST.md) — all dependence tests
+- [EXTERNAL-REVIEW-20260811.md](EXTERNAL-REVIEW-20260811.md) — spec review (analysis pending)
 - [CRV-DATA-MAP.md](CRV-DATA-MAP.md) — data coverage audit
 - [SESSION-LOG-2026-08-11.md](SESSION-LOG-2026-08-11.md) — full session record
 - [CONTINUATION-20260811.md](CONTINUATION-20260811.md) — next-window handoff
 - [INDEX.md](INDEX.md) — everything, where it lives
-- [data/](data/) — klines, funding, OI, holders, multi-exchange, live recorder
-- [scripts/](scripts/) — validation, gate sweeps, pattern mining, recorder, pullers
-- [results/](results/) — all CSVs (walk-forward, gate combos, patterns)
+- [data/](data/) — klines, funding, OI, holders, multi-exchange, live recorder, correlation/
+- [scripts/](scripts/) — validation, gate sweeps, pattern mining, recorder, pullers, correlation/
+- [results/](results/) — all CSVs (walk-forward, gate combos, patterns, correlation/)
 - [research/](research/) — 6 factor-tree reports
 
 ## STATUS
 
 - Coin: CRVUSDT (Curve DAO) — selected 2026-08-11
-- Strategy: validated out-of-sample, spec awaiting external verification
+- Strategy: validated out-of-sample, spec awaiting external verification (review received)
+- Correlation study: v1+v2 batteries DONE (526 coins + 12 macro) — v3 pending
 - Recorder: LIVE (L2/trades/liqs/OI/funding → data/live/, gitignored)
 - Next: user's new strategy (TBD) → sizing sim → testnet paper trade

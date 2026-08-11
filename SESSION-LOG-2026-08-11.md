@@ -121,7 +121,8 @@ Both-sides Williams %R(14) on 1h + funding gate:
 
 ## 5b. OPEN ITEMS / NEXT
 
-1. USER VERIFYING STRATEGY-SPEC EXTERNALLY (in progress)
+1. USER VERIFYING STRATEGY-SPEC EXTERNALLY (in progress — review received,
+   saved to EXTERNAL-REVIEW-20260811.md, analysis pending)
 2. NEW STRATEGY (user said "we do a different strat" — TBD, user's call)
 3. Sizing simulation: 0.5% risk rule applied to actual fold sequence
 4. L2 recorder building F2/F3/F4 history (running, ~2.2 trades/day data)
@@ -129,12 +130,76 @@ Both-sides Williams %R(14) on 1h + funding gate:
 6. Multi-exchange: okx spot geo-blocked, krakenfutures no CRV/USD (known)
 7. cql repo: SYNTHESIS.md still blocked (census angles 3/16/17 sub-DEEP)
 
+## 6. CORRELATION STUDY (2026-08-11, third pass — committed 42e868f)
+
+User's ask: we only ever tested LINEAR correlation — test powers, quadratics,
+polynomials, mod, trig, and everything else, across other coins AND other
+entities (metals, macro). Also: don't be adamant on one indicator — try all
+combinations.
+
+### Method universe (CORRELATION-METHODS-MASTERLIST.md)
+- v1 RUNNING (12): L1 pearson, L2 spearman, L3 kendall, P1 quad, P2 cubic,
+  T1 trig (sin/cos fit), G1 lag (lead/lag), R1 rolling, V1 vol-vol, plus
+  bonferroni-corrected p-values
+- v2 RUNNING (20): A5 dCor, A7 MIC, A8 MI-kNN, A9 Chatterjee xi, B4 poly
+  sweep (deg 2-5), B11 piecewise-linear, B12 spline, C2 FFT dominant
+  period, C8 coherence, D2 Granger, D3 transfer entropy (BROKEN — 0.000 for
+  all pairs, flagged, NOT cited), D6 partial-vs-BTC, E2 HMM regime corr,
+  E4 tail dependence, E5 copula fit, E6 quantile bands, E8 up/down
+  asymmetry, G5 KS conditional, H1 MLP, H2 kernel ridge, I1 cointegration
+  (ADF), I2 OU half-life of spread
+- v3 PENDING (15): wavelets, CCM, symbolic regression, regime-split,
+  lead-lag networks, etc. — see masterlist
+
+### Data pulled (data/correlation/, all keyless)
+- Yahoo: gold/silver/platinum/palladium futures, dollar index, US10Y, VIX,
+  SPY, QQQ, crude (277 daily rows each, 2025-07 → 2026-08)
+- Binance: PAXG (crypto gold, 503 1h), BTC (1000 1h)
+- Coins: 719-symbol 90d 5m sweep (526 with enough data)
+
+### Findings (CORRELATION-FINDINGS.md)
+1. LINEAR: CRV is a mid-tier alt — SOL r=0.636, DOT 0.613, ZEN 0.606 (5m);
+   top-20 1h r=0.53-0.66. All p_bonf=0.000.
+2. NONLINEAR-ONLY (the user's point, PROVEN): 39 coins have significant
+   QUADRATIC dependence with linear r≈0 — ASTR (quad ΔR²=0.00396, p_bonf=0,
+   L1=+0.023), WOO, ETH, BTC, NEO, LTC, IOTA, XTZ, ONT, ETC, VET, LINK,
+   ZRX, XVS, QTUM. Linear correlation MISSES these entirely.
+3. TAIL COUPLING: corr in extreme tails (0.75-0.78) >> center (0.2-0.3) —
+   co-movement concentrates in crashes/pumps.
+4. ASYMMETRY: downside corr > upside corr for ALL 20 pairs (e.g. SOL
+   down=0.576 up=0.494) — CRV falls WITH the market more than it rises.
+5. NO COINTEGRATION anywhere (all ADF > -1.7, coint p > 0.05) — no
+   pairs-trading spread with CRV. EXCEPTION: VIX coint p=0.002 (suggestive,
+   needs 400d re-test).
+6. MACRO: all weak linear (|r|<0.33). VIX r=+0.173, SPY r=+0.004, gold
+   r=-0.135, silver r=-0.200, crude r=+0.266. Gold quad p=0.063 borderline.
+   PAXG (crypto gold) r=-0.075 — no gold hedge signal.
+7. LAG: CRVUSDC lag=-3 r=0.974 (same asset, different quote — sanity
+   check), LINK +1 bar r=0.660, DOGE +1 r=0.636 — CRV does NOT lead the
+   market; it follows.
+8. OU half-life of spreads: 95-593h — no fast mean-reverting pair.
+9. Copulas: gumbel 19/20 (upper-tail dependence), frank 1/20.
+
+### Bugs caught & fixed during the study (own it)
+- 400d-vs-90d WINDOW MISMATCH: 1h phase compared CRV 400d (2025-07→) against
+  coins 90d (2026-05→) — corr read 0.01. Fixed → 0.66. The 5m phase was
+  always same-window.
+- YAHOO SECONDS-vs-MS: macro timestamps in seconds, CRV in ms — searchsorted
+  mapped everything to index 0 → NaN. Fixed with ×1000 normalization.
+- QUANTILE BANDS: [q,q] bands empty for q=0.5/0.95 → NaN. Fixed to
+  central-90/central-50/tails.
+- COPULA BOUNDS: gumbel theta diverged to -1129. Fixed with bounds.
+- OU HALF-LIFE: was CRV's own (constant 95.7) — now the pair SPREAD.
+- TRANSFER ENTROPY: broken (0.000 for all) — flagged, NOT cited.
+
 ## 7. REPOS & STATE
 
 - crvusdt (NEW, private): github.com/harshgounder/crvusdt — data, scripts,
-  results, STRATEGY-SPEC.md, CRV-DATA-MAP.md, research/ (6 reports)
+  results, STRATEGY-SPEC.md, CRV-DATA-MAP.md, research/ (6 reports),
+  correlation/ (batteries + findings + masterlist)
 - crypto-quant-lab (private): sweep data, COIN-SELECTION.md, SESSION-LOGs
 - parallel-ai-stack: run ledger, test-results, watcher (startup-snapshot bug:
   fetch-hermes-batch.py auto-discovers now)
 - Keys: 25 TASK_ALIVE (72-86 range), launcher KEY_LINES = 72-86
-- Recorder: proc_68849a691289 running (L2/trades/liqs/OI/funding → data/live/)
+- Recorder: proc_02caf0450aba running (L2/trades/liqs/OI/funding → data/live/)
+  — old handle proc_68849a691289 is DEAD (restarted after @trade fix)
