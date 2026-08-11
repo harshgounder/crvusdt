@@ -40,7 +40,10 @@ def on_message(ws, message):
         e = msg.get("e", "?")
         if e == "depthUpdate":
             append("l2", {"t": msg.get("E"), "b": msg.get("b", [])[:50], "a": msg.get("a", [])[:50]})
-        elif e == "aggTrade":
+        elif e == "trade":
+            # NOTE: @aggTrade stream delivers NOTHING on fstream (verified
+            # 2026-08-11: 0 msgs for CRVUSDT AND BTCUSDT over 30s). @trade
+            # delivers instantly. Fixed 2026-08-11.
             append("trades", {"t": msg.get("T"), "p": msg.get("p"), "q": msg.get("q"), "m": msg.get("m")})
         elif e == "forceOrder":
             o = msg.get("o", {})
@@ -85,7 +88,7 @@ def periodic_snapshots():
 def main():
     hours = float(sys.argv[1]) if len(sys.argv) > 1 else 0
     end = time.time() + hours*3600 if hours else 0
-    streams = f"{SYM}@depth@100ms/{SYM}@aggTrade/{SYM}@forceOrder"
+    streams = f"{SYM}@depth@100ms/{SYM}@trade/{SYM}@forceOrder"
     ws = websocket.WebSocketApp(f"{BASE}/{streams}",
                                 on_message=on_message, on_error=on_error,
                                 on_close=on_close, on_open=on_open)

@@ -9,8 +9,9 @@ development, and validation.
 [STRATEGY-SPEC.md](STRATEGY-SPEC.md).
 
 - LONG: WR < -80, exit WR > -50 · SHORT: WR > -20, exit WR < -50
-- VETO entries when |8h funding| > 0.02%
-- Walk-forward (11 folds, 400d): **+165.45% out-of-sample**, 730 trades, 67.3% wr
+- VETO entries when |8h funding| > 0.02% (90d-window evidence only — see spec §3)
+- Walk-forward (11 folds, 400d): **+168.55% out-of-sample**, 729 trades, 67.4% wr
+  (effectively the UNGATED strategy — funding data only covers the last 4 folds)
 - 1h ONLY — 5m is a fee killer (-57%)
 
 ## REPO MAP

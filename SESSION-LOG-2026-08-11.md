@@ -77,16 +77,49 @@ pattern-miner mislabeled step=12 bars as "5m" — they're 1h. TRUE 5m both-sides
 - SIZING REALITY: 10% sizing = +16.5%/330d; 25% = +41.4%; t31 survival rule
   (0.5% risk, $0.80/day cap) puts you at 10-25% end
 
-## 5. THE STRATEGY (STRATEGY-SPEC v1.0 — the deliverable)
+## 5. THE STRATEGY (STRATEGY-SPEC v1.1 — the deliverable)
 
 Both-sides Williams %R(14) on 1h + funding gate:
 - LONG: WR < -80, exit WR > -50
 - SHORT: WR > -20, exit WR < -50
-- VETO: |8h funding| > 0.02% in prior 8h
+- VETO: |8h funding| > 0.02% in prior 8h (90d-window evidence only)
 - 1x notional, one position, no leverage in backtest, 0.05% fee/side
 - File: STRATEGY-SPEC.md (complete, self-contained, for external verification)
 
-## 6. OPEN ITEMS / NEXT
+## 5a. AUDIT FIXES (2026-08-11, second pass — deep read found 9 issues)
+
+1. FUNDING GATE NEVER FIRED IN WALK-FORWARD: klines-1h-400d.csv.gz had NO
+   timestamps; bar_ts() was anchored to a fixed END constant → 0 vetoes across
+   all 11 folds. The +165.45% was the UNGATED strategy. FIXED: re-pulled
+   klines WITH openTime (fetch-klines-1h-ts.py → klines-1h-400d-ts.csv.gz),
+   AND fixed a second bug — run_both_sides indexed the GLOBAL bar_ts with the
+   slice-local i, so test windows read timestamps from the wrong bars. Re-ran
+   → +168.55% (729 trades, 67.4% wr). Gate fired 11 vetoes in exactly one fold
+   (fold 7) and made it slightly WORSE (-8.84% vs -8.45%). The gate's only
+   real evidence is the 90d window (+80.50% vs +75.86%, 2 skipped trades).
+2. SPEC CAVEAT #5 WAS WRONG: claimed 0.02% "survived walk-forward" — the grid
+   picked 0.0001 in ALL folds (tie-break artifact; gate never fired). Corrected.
+3. GATE BENEFIT = n=2: +4.64pp from skipping exactly 2 trades (both losers).
+   Spec now says "insurance, not edge."
+4. pattern-miner.py STILL MISLABELED: step=12 (1h) was "5m", step=144 (12h) was
+   "1h". Session log claimed fixed — only both-sides-gate-combos.py was. FIXED:
+   labels corrected, hour-of-day now runs on TRUE 1h. NEW FINDING: hour 18 UTC
+   down-bias (37.8% up, p=0.020, n=90) — the only real hour edge. The 5 "5m"
+   patterns are actually 1h patterns (supports the 1h edge).
+5. FILL-PRICE INCONSISTENCY: walk-forward reads OPEN column; 90d sweep reads
+   CLOSE. Two headline numbers not directly comparable. Spec now states basis
+   per window (open = conservative, close = optimistic).
+6. TIMESTAMP ANCHOR SHIFT: fixed by real openTime (issue 1).
+7. RECORDER BROKEN: @aggTrade stream delivers NOTHING on fstream (verified vs
+   BTCUSDT control — 0 msgs). No trades/ or liqs/ files ever written. FIXED:
+   switched to @trade (delivers instantly), restarted → trades flowing
+   (357 lines in ~2 min). New proc: proc_02caf0450aba.
+8. CRV-DATA-MAP SUMMARY STALE: said multi-exchange "0% — 1 script away" but
+   binance+bybit full 400d + 7 partials already landed. Corrected (~30% owned).
+9. WR period wanders per fold (7/14/21) — "WR(14)" is the 90d pick, not the
+   walk-forward convergence. Spec now frames it as the WR family.
+
+## 5b. OPEN ITEMS / NEXT
 
 1. USER VERIFYING STRATEGY-SPEC EXTERNALLY (in progress)
 2. NEW STRATEGY (user said "we do a different strat" — TBD, user's call)

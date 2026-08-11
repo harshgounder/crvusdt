@@ -11,28 +11,28 @@ Method: rolling walk-forward on 400d of 1h bars.
   - report: per-fold test net, aggregate test net, trades, winrate
   - honest gate: aggregate out-of-sample net > 0 required to call it real
 
-Data: data/crv/klines-1h-400d.csv.gz (400d of 1h closes, from deep-history fetch)
+Data: data/crv/klines-1h-400d-ts.csv.gz (400d of 1h bars WITH openTime, from
+fetch-klines-1h-ts.py). The original klines-1h-400d.csv.gz had no timestamps,
+so bar_ts() was anchored to a fixed END constant and the funding gate never
+fired (0 vetoes across all folds). Fixed 2026-08-11: real openTime per bar.
 """
 import gzip, csv, json, math, statistics, itertools, sys
 
-CRV1H = "/home/liebert511/crypto-quant-lab/data/crv/klines-1h-400d.csv.gz"
+CRV1H = "/home/liebert511/crypto-quant-lab/data/crv/klines-1h-400d-ts.csv.gz"
 FUND = "/home/liebert511/crypto-quant-lab/data/crv/funding-history.json"
 
 def load_1h():
     with gzip.open(CRV1H, "rt") as f:
         rdr = csv.reader(f)
         next(rdr, None)
-        return [float(r[0]) for r in rdr]
+        return [(int(r[0]), float(r[1])) for r in rdr]  # (openTime, open)
 
-prices = load_1h()
+bars = load_1h()
+prices = [b[1] for b in bars]
+bar_ts = [b[0] for b in bars]
 fund = json.load(open(FUND))
 fund_by_ts = {f["fundingTime"]: float(f["fundingRate"]) for f in fund}
-# 1h bar timestamps: 400d ending ~Aug 9 2026. Last bar ts = END.
-END = 1786419900000  # last OI bucket (anchor, same as before)
 N = len(prices)
-
-def bar_ts(i):
-    return END - (N - i) * 3600000
 
 def williams_r(s, period):
     out = []
@@ -44,17 +44,21 @@ def williams_r(s, period):
         out.append(-100*(hh-s[i])/(hh-ll) if hh != ll else 0)
     return out
 
-def run_both_sides(prices, period, fund_thresh):
+def run_both_sides(prices, ts, period, fund_thresh):
+    """prices/ts are ALIGNED slices (same start index). ts[i] is the openTime
+    of prices[i]. (Bug fixed 2026-08-11: previously indexed the GLOBAL bar_ts
+    with the slice-local i, so test windows read timestamps from the wrong
+    bars and the funding gate never fired.)"""
     n = len(prices)
     wr = williams_r(prices, period)
     pos = 0; entry = 0; net = 1.0; trades = 0; wins = 0
     for i in range(1, n):
         # funding gate: veto if |funding| in prior 8h > thresh
         if pos == 0:
-            ts = bar_ts(i)
+            ts_i = ts[i]
             veto = False
             for t, r in fund_by_ts.items():
-                if 0 <= ts - t < 8*3600000 and abs(r) > fund_thresh:
+                if 0 <= ts_i - t < 8*3600000 and abs(r) > fund_thresh:
                     veto = True; break
             if not veto:
                 if wr[i] is not None and wr[i] < -80:
@@ -81,11 +85,13 @@ def main():
     start = 0
     while start + train_b + test_b <= N:
         tr = prices[start:start+train_b]
+        tr_ts = bar_ts[start:start+train_b]
         te = prices[start+train_b:start+train_b+test_b]
+        te_ts = bar_ts[start+train_b:start+train_b+test_b]
         # train: grid search
         best = None
         for period, thresh in itertools.product([7, 14, 21], [0.0001, 0.0002, 0.0003]):
-            net, t, w = run_both_sides(tr, period, thresh)
+            net, t, w = run_both_sides(tr, tr_ts, period, thresh)
             if t >= 10 and (best is None or net > best[0]):
                 best = (net, period, thresh, t)
         if best is None:
@@ -93,7 +99,7 @@ def main():
             continue
         _, period, thresh, tr_t = best
         # test: apply trained params
-        net, t, w = run_both_sides(te, period, thresh)
+        net, t, w = run_both_sides(te, te_ts, period, thresh)
         folds.append({"train_start": start, "test_start": start+train_b,
                       "period": period, "thresh": thresh, "train_trades": tr_t,
                       "test_net": net-1, "test_trades": t, "test_wr": w/t if t else 0})

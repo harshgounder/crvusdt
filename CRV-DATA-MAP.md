@@ -111,18 +111,20 @@
 ```
 Candles (Binance futures, 4 TF × 400d)     ✅  100%
 Positioning (funding/OI/ratios)            ✅  100% (Binance only)
-Order book + trades                        🟡  2 snapshots — need live recorder
-Spot + multi-exchange candles              ⬜  0% — CCXT loop = 1 script away
-On-chain / whale / holders                 ⬜  0% — Etherscan+DefiLlama free tier
+Order book + trades                        🟡  LIVE recorder running (L2 100ms + trades + liqs + snapshots)
+Spot + multi-exchange candles              ✅  binance spot+perp + bybit spot+perp FULL 400d; 7 partials (kucoin/htx/coinex/phemex/whitebit/gate/mexc/okx-perp)
+On-chain / whale / holders                 🟡  top-30 holders snapshot only — Etherscan+DefiLlama free tier not pulled
 Lending / collateral / governance          ⬜  0% — CRV-specific, all free
 Sentiment / news / social                  ⬜  0% — free tiers
-Liquidations (live forceOrder stream)      🟡  0% — needs WS recorder
+Liquidations (live forceOrder stream)      🟡  recorder subscribed (no events yet — CRV liqs are rare)
 Bulk archives (data.binance.vision, 2020→) ⬜  0% — full history since listing
 ```
 
-**Honest verdict: we own ~25% of the map** — the Binance futures core is complete and
-battle-tested (it produced the Williams %R edge), but everything else is one script
-away, not pulled. Priority order for pull (matches the strategy build):
+**Honest verdict: we own ~30% of the map** — the Binance futures core is complete and
+battle-tested (it produced the Williams %R edge), multi-exchange candles landed
+(binance+bybit full 400d, 7 partials), and the live recorder now captures
+L2/trades/liqs. Still one script away: on-chain, governance, sentiment, spot
+history. Priority order for pull (matches the strategy build):
 1. Live L2/trades/liquidation recorder (the t28 data edge, needs the recorder anyway)
 2. Spot klines (basis computation) + multi-exchange candles via CCXT (cross-venue checks)
 3. Etherscan holders + DefiLlama CRV collateral/TVL (factor-tree level-1 data)

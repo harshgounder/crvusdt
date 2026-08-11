@@ -24,10 +24,11 @@
 
 | Script | What it does |
 |---|---|
-| walk-forward-validate.py | 11-fold walk-forward validation (train 60d/test 30d/roll 30d) → results/walk-forward.csv |
+| walk-forward-validate.py | 11-fold walk-forward validation (train 60d/test 30d/roll 30d) → results/walk-forward.csv — uses klines-1h-400d-ts.csv.gz (real openTime) |
+| fetch-klines-1h-ts.py | Re-pull 1h klines WITH openTime (the old file dropped timestamps, which silently disabled the funding gate) |
 | both-sides-gate-combos.py | 144 gate combos on both-sides strategy → results/both-sides-gate-combos.csv |
 | pattern-miner.py | 54-pattern mining (anti-market, candle prediction, streaks, hours, regimes) → results/pattern-miner.csv |
-| l2-recorder.py | LIVE capture: L2 depth 100ms + aggTrades + liquidations + OI/taker/funding snapshots |
+| l2-recorder.py | LIVE capture: L2 depth 100ms + trades (@trade — @aggTrade delivers nothing on fstream) + liquidations + OI/taker/funding snapshots |
 | ccxt-multi-exchange-crv.py | Multi-venue candle puller (14 venues, cls-based instantiation) |
 | factor-combo-benchmark.py | 432-combo factor gate sweep (superseded by both-sides-gate-combos) |
 
@@ -35,9 +36,9 @@
 
 | File | What it is |
 |---|---|
-| walk-forward.csv | 11 folds, aggregate +165.45% out-of-sample |
+| walk-forward.csv | 11 folds, aggregate +168.55% out-of-sample (v1.1 re-run with real timestamps + fixed slice-index bug; effectively ungated) |
 | both-sides-gate-combos.csv | 144 combos — F1 funding gate best (+80.50%) |
-| pattern-miner.csv | 54 patterns — 5 real (p<0.05) |
+| pattern-miner.csv | 54 patterns — 6 real (p<0.05): 5 on 1h + hour-18 UTC down-bias (labels corrected 2026-08-11) |
 | factor-combo-full.csv | 432 combos (long-only era) |
 | full-universe-90d.csv | 722-symbol sweep (in cql repo: results/) |
 

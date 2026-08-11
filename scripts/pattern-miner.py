@@ -109,7 +109,9 @@ def test_pattern(name, signals, next_moves, min_n=30, min_edge=0.05):
 
 def main():
     results = []
-    for step, tf in [(12, "5m"), (144, "1h")]:
+    # step=12 of 5m data = 60m = TRUE 1h bars; step=144 = 720m = 12h bars.
+    # (Historical bug: these were mislabeled "5m"/"1h" — fixed 2026-08-11.)
+    for step, tf in [(12, "1h"), (144, "12h")]:
         prices = resample(closes5, step)
         n = len(prices)
         wr = williams_r(prices)
@@ -156,8 +158,9 @@ def main():
         # P6: 3 green -> next down
         s6 = [(i, -1) for i in range(3, n) if prices[i-1] > prices[i-2] > prices[i-3]]
         results.append(test_pattern(f"P6 3green->down {tf}", s6, next_moves))
-        # P7: hour-of-day (1h only)
-        if step == 144:
+        # P7: hour-of-day (TRUE 1h bars only — step=12; 12h bars would give
+        # n=7-8 per hour and read as noise, which is what the old mislabel did)
+        if step == 12:
             for h in range(24):
                 s7 = []
                 for i in range(n):
