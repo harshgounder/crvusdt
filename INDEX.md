@@ -94,3 +94,22 @@ data/crv/klines-1m/5m/15m-400d.csv.gz are GARBAGE (median close 36,313 for
 a 0.27 coin — corrupted at fetch time). Any prior sub-1h analysis on the
 400d files is INVALID. Clean replacements: klines-{1m,5m,15m}-90d.csv.gz.
 The 1h-400d-ts file is clean (re-pulled with timestamps).
+
+
+## MULTISCALE PROGRAM FILES (2026-08-11 evening)
+
+| File | What it is |
+|---|---|
+| ORACLE-BOUND-FINDINGS.md | Perfect candle execution = 36-69%/day net per TF; our strats capture 1.4-2.1% of the ceiling |
+| REGIME-FINDINGS.md | CRV 95-98% range at every scale; regime filter multiplies edge 5-63x; choppy-day × range-hour = money cell |
+| CANDLE-VECTORS-FINDINGS.md | 1m vectors sum to 5m EXACTLY; 80% path info lost in projection; ALL-DOWN 1m → next 5m up 53.5% |
+| FEATURE-SPACE-FINDINGS.md | Coin pair in basic dimensions; volume discriminates (ALL-DOWN+UP-vol 53.7% vs 46.8% price-only) |
+| MARKET-BASE-QUANTITIES.md | The SI units of a market: 6 base quantities, everything else derived |
+| LIMITS-FUNCTION-FINDINGS.md | Both-sides limits: 1m fee trap (19.8% tradeable), envelope not sum, 1h tail +69.68% |
+| USER-IDEAS-LOG.md | EVERY user idea verbatim + action + result (append-only) |
+| scripts/oracle-bound.py | Oracle ceiling + scale structure (Hurst, autocorr) |
+| scripts/regime-map.py | Regime decomposition + per-regime strategy map + cross-scale lifts |
+| scripts/candle-vectors.py | Candle-as-vector decomposition + unit-vector patterns |
+| scripts/feature-space.py | Feature-basis identities + joint ret×vol patterns |
+| scripts/limits-function.py | Both-sides limits per TF + aggregation chain |
+| results/oracle-bound.csv, regime-map.csv, cross-scale.csv, limits-function.csv | Measured results |

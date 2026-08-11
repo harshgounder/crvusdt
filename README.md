@@ -3,6 +3,28 @@
 Private repo for the CRVUSDT deep-dive: data, factor research, strategy
 development, and validation.
 
+## THE MULTISCALE PROGRAM (2026-08-11)
+
+The user's research program: divide data into cycles → moods → micro cycles,
+find what works where, and build the cross-scale equation (what makes a 1m
+pattern become a 5m one). Phases so far:
+
+- **A. Oracle bound** — perfect candle execution = 36-69%/day net per TF;
+  our strategies capture only 1.4-2.1% of the ceiling (ORACLE-BOUND-FINDINGS.md)
+- **B. Regime map** — CRV is 95-98% range at every scale; regime filter
+  multiplies edge 5-63x; choppy-day × range-hour = money cell (REGIME-FINDINGS.md)
+- **C. Candle vectors** — 1m vectors sum to 5m EXACTLY; 80% of path info
+  lost in projection; ALL-DOWN 1m → next 5m up 53.5% (CANDLE-VECTORS-FINDINGS.md)
+- **D. Feature space** — the coin pair in basic dimensions; volume
+  discriminates: ALL-DOWN ret + ALL-UP vol → 53.7% (FEATURE-SPACE-FINDINGS.md)
+- **E. Base quantities** — the SI units of a market: 6 base quantities,
+  everything else derived (MARKET-BASE-QUANTITIES.md)
+- **Limits function** — both-sides max loss/win per candle; 1m is a fee
+  trap (19.8% tradeable); aggregation limit is an envelope not a sum
+  (LIMITS-FUNCTION-FINDINGS.md)
+
+Every user idea is logged verbatim in USER-IDEAS-LOG.md (append-only).
+
 ## THE STRATEGIES (validated, both CRVUSDT 1h)
 
 1. **Both-sides Williams %R(14) on 1h + funding gate** — full spec in

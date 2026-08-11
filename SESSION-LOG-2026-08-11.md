@@ -253,3 +253,69 @@ small timeframe and find what works where, THEN use that for 10%/day."
 ### The 10%/day verdict (unchanged)
 Daily mean +0.4-0.5% at full notional; even stacking all 4 CRV 1h
 strategies ≈ +0.5-0.6%/day. 10%/day = ~20-25x the edge. Not reachable.
+
+## 9. MULTISCALE PROGRAM — PHASES A-E (afternoon/evening session)
+
+### The ask (user's vision, verbatim-ish)
+"Divide all data into cycles → macro moods → micro cycles → smaller parts,
+see which family/strat works where. First: if we execute a candle perfectly,
+how much can that make us? Then the relation between what led the 1m strat
+to become the 5m one — it becomes an equation. Keep discovering elements
+in the game we never knew existed."
+
+### Phase A — ORACLE BOUND (scripts/oracle-bound.py, commit ac14f45)
+Perfect candle execution (buy every low, sell every high, net of 0.05% taker):
+- 1m: 47.7x net / 90d (53.0%/day) · 5m: 62.3x (69.2%/day) · 15m: 44.6x (49.6%/day) · 1h: 146.2x / 400d (36.6%/day)
+- Our strategies capture only 1.44% (WR14) / 2.10% (candle3) of the 1h ceiling (116.7x OOS oracle)
+- Scale structure: lag-1 autocorr NEGATIVE at all TFs (1m -0.0459 → 1h -0.0126) = weak mean reversion everywhere, strongest at 1m. Hurst ≈ 1.0 flagged as drift artifact (CRV 0.17→0.29 trend dominates R/S)
+- Doc: ORACLE-BOUND-FINDINGS.md · results/oracle-bound.csv
+
+### Phase B — REGIME MAP (scripts/regime-map.py, commit 82bef03)
+- CRV is 95-98% range at every scale (1m 94%, 1h 97.6%) — trend regimes are rare
+- Regime filter multiplies edge 5-63x: 1h zscore range/high +1.009%/trade (n=58) vs +0.016% unconditional; range/mid +1.167% (n=30)
+- Choppy-day × range-hour = money cell for ALL 4 validated strats: WR14 +1.356% (n=113, 79.6% wr), candle3 +0.985% (n=144, 83.3%), rsi_fade +0.924% (n=102, 81.4%), zscore +2.919% (n=17, 88.2%)
+- Cross-scale = ANTI-persistence: 1m pattern makes the same 5m pattern 4x LESS likely (candle3 0.24x, wr_extreme 0.23x); 5m→15m zscore 1.08x is the only positive lift
+- strategy-zoo.py refactored to masks+simulate (one source of truth) — zoo results byte-identical after refactor (verified)
+- Doc: REGIME-FINDINGS.md · results/regime-map.csv, results/cross-scale.csv
+
+### Phase C — CANDLE VECTORS (scripts/candle-vectors.py, commits ae57948/092a2f0)
+User's idea: 1m candle = vector, 5m = sum of 5 vectors. CONFIRMED EXACT:
+- 5m displacement = sum of 5 1m displacements (max err 5e-04); volume sums exact (9.31e-10); range envelope holds 100%
+- BUT the 5m candle is a 4-number projection of 20-number paths: 80% (1m→5m), 67% (5m→15m), 75% (15m→1h) of path info NOT recoverable
+- Unit-vector skeleton (user's refinement: unknowns as unit vectors) carries the strongest micro pattern found: ALL-DOWN 1m → next 5m up 53.5% (1.22x lift, n=198); V-SHAPE 49.8% (1.14x); INV-V 48.5% (1.11x); MIXED 43.6% (1.00x)
+- Cross-scale = FADE not continuation (last-down → next-up 1.06x/1.05x/1.03x)
+- Doc: CANDLE-VECTORS-FINDINGS.md
+
+### Phase D — FEATURE SPACE (scripts/feature-space.py, commit 83698fd)
+User's idea: vectors live in a space; a candle's axes aren't just price. Basic dimensions of a coin pair:
+- LEVELS (price, funding, OI, spread) · FLOWS (return, volume, taker imbalance, range) · SHAPE (close/high/low position, path ratio) · CONTEXT (hour, weekday, regime, BTC state)
+- Identities hold in full space: return/volume EXACT sums, range envelope 100%, funding sparse (3,240/25,919 5m bars)
+- VOLUME DISCRIMINATES: ALL-DOWN ret + ALL-UP vol → next 5m up 53.7% (1.23x, n=246) vs price-only 46.8% — strongest micro pattern found; ALL-DOWN + ALL-DOWN vol 42.2% (0.96x) = capitulation vs distribution
+- Missing dims: OI/taker/L2 (recorder accumulating live data — 34 snapshots so far, not backtestable yet)
+- Doc: FEATURE-SPACE-FINDINGS.md
+
+### Phase E — MARKET BASE QUANTITIES (MARKET-BASE-QUANTITIES.md, commit 6844e91)
+User's idea: physics has basic physical quantities; markets need the equivalent.
+- 6 base quantities: TIME (s), PRICE (quote/base), AMOUNT (base), CAPITAL (quote), AGENTS (count), BELIEF (dimensionless)
+- Everything else derived: return = price velocity, volume = amount flow, liquidity = dQ/dP, fear/greed = belief gradient, all indicators = higher derivatives of P
+- Candle = 2D projection of 6D state (the 2D bar is the wrong representation — user's framing)
+- Framework doc only — measurement of the 6D state is the open research program
+
+### USER-IDEAS-LOG.md (commit 178780f)
+Dedicated file logging EVERY user idea verbatim + action + result. Backfilled 10 ideas from 2026-08-11 session; append-only from here. Idea #11 (limits function) logged.
+
+### Limits function (scripts/limits-function.py, commit 4128b47)
+User's ask: define both sides — max loss (open→low) and max win (open→high) per 1m candle, then the 5m as envelope of its 5 1m vectors, then 15m, then 1h:
+- 1m is a FEE TRAP: only 19.8% of 1m candles have max win > 0.1% round-trip fees (5m 50.5%, 15m 69.8%, 1h 89.3%)
+- Limits scale ~2x per timeframe step (med loss 0.05% → 0.11% → 0.22% → 0.58%)
+- Aggregation limit is an ENVELOPE not a sum: med amplification 1.00x (the 5m limit is usually just the worst single 1m component, NOT the sum); p99 6x
+- Extreme is INSIDE the candle 66-72% of the time (the 5m high/low exceeds the first component's)
+- 1h tail unbounded: max loss +69.68% (the 2025-10-10 crash candle, bar 2296), max win +10.93%
+- Doc: LIMITS-FUNCTION-FINDINGS.md · results/limits-function.csv
+
+### Verification (all ad-hoc, temp scripts in /tmp, run, removed)
+- oracle-bound: 40/40 PASS · regime-map + zoo refactor: 37/37 PASS · candle-vectors: 44/44 PASS · feature-space: 36/36 PASS · limits-function: 34/34 PASS
+- All: repo clean, local == origin at each commit
+
+### Commits this phase
+ac14f45 (oracle) → 82bef03 (regime) → ae57948 (candle-vectors) → 092a2f0 (fix 75%) → 83698fd (feature space) → 6844e91 (base quantities) → 178780f (ideas log) → 4128b47 (limits function)
