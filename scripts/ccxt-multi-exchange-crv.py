@@ -16,20 +16,20 @@ DAYS = int(sys.argv[1]) if len(sys.argv) > 1 else 400
 SINCE = int(time.time() * 1000) - DAYS * 86400000
 
 VENUES = {
-    "binance":      {"symbol": "CRV/USDT", "kind": "spot"},
-    "binanceusdm":  {"symbol": "CRV/USDT", "kind": "perp"},
-    "bybit":        {"symbol": "CRV/USDT", "kind": "spot"},
-    "bybit-perp":   {"symbol": "CRV/USDT:USDT", "kind": "perp"},
-    "okx":          {"symbol": "CRV/USDT", "kind": "spot"},
-    "okx-perp":     {"symbol": "CRV/USDT:USDT", "kind": "perp"},
-    "kucoin":       {"symbol": "CRV/USDT", "kind": "spot"},
-    "gate":         {"symbol": "CRV/USDT", "kind": "spot"},
-    "mexc":         {"symbol": "CRV/USDT", "kind": "spot"},
-    "htx":          {"symbol": "CRV/USDT", "kind": "spot"},
-    "coinex":       {"symbol": "CRV/USDT", "kind": "spot"},
-    "krakenfutures": {"symbol": "CRV/USD", "kind": "perp"},
-    "phemex":       {"symbol": "CRV/USDT", "kind": "perp"},
-    "whitebit":     {"symbol": "CRV/USDT", "kind": "spot"},
+    "binance":      {"symbol": "CRV/USDT", "kind": "spot", "cls": "binance"},
+    "binanceusdm":  {"symbol": "CRV/USDT", "kind": "perp", "cls": "binanceusdm"},
+    "bybit":        {"symbol": "CRV/USDT", "kind": "spot", "cls": "bybit"},
+    "bybit-perp":   {"symbol": "CRV/USDT:USDT", "kind": "perp", "cls": "bybit"},
+    "okx":          {"symbol": "CRV/USDT", "kind": "spot", "cls": "okx"},
+    "okx-perp":     {"symbol": "CRV/USDT:USDT", "kind": "perp", "cls": "okx"},
+    "kucoin":       {"symbol": "CRV/USDT", "kind": "spot", "cls": "kucoin"},
+    "gate":         {"symbol": "CRV/USDT", "kind": "spot", "cls": "gate"},
+    "mexc":         {"symbol": "CRV/USDT", "kind": "spot", "cls": "mexc"},
+    "htx":          {"symbol": "CRV/USDT", "kind": "spot", "cls": "htx"},
+    "coinex":       {"symbol": "CRV/USDT", "kind": "spot", "cls": "coinex"},
+    "krakenfutures": {"symbol": "CRV/USD", "kind": "perp", "cls": "krakenfutures"},
+    "phemex":       {"symbol": "CRV/USDT", "kind": "perp", "cls": "phemex"},
+    "whitebit":     {"symbol": "CRV/USDT", "kind": "spot", "cls": "whitebit"},
 }
 
 def fetch_all(ex, symbol, timeframe):
@@ -53,17 +53,8 @@ def fetch_all(ex, symbol, timeframe):
 report = {}
 for venue, cfg in VENUES.items():
     try:
-        ex_cls = getattr(ccxt, venue.replace("-", "_")) if "-" not in venue else getattr(ccxt, venue)
-        # handle hyphen ids: binance-usdm -> ccxt.binanceusdm etc
-        ex = None
-        for attr in [venue, venue.replace("-", ""), venue.replace("-", "_")]:
-            if hasattr(ccxt, attr):
-                ex = getattr(ccxt, attr)({"enableRateLimit": True})
-                break
-        if ex is None:
-            print(f"{venue}: NO CCXT CLASS", flush=True)
-            report[venue] = "NO_CLASS"
-            continue
+        ex_cls = getattr(ccxt, cfg["cls"])
+        ex = ex_cls({"enableRateLimit": True})
         if not ex.has.get("fetchOHLCV"):
             print(f"{venue}: no fetchOHLCV", flush=True)
             report[venue] = "NO_OHLCV"
