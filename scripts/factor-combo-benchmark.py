@@ -191,5 +191,14 @@ def main():
         print(f"{net-1:>8.2%} {t:>7} {w/t*100 if t else 0:>6.1f}  {tf:<8} {combo}")
     print(f"\ntotal runs: {len(results)}")
 
+    # FULL dump: every combination, every timeframe
+    import csv as _csv
+    with open("/home/liebert511/crvusdt/results/factor-combo-full.csv", "w", newline="") as fh:
+        wtr = _csv.writer(fh)
+        wtr.writerow(["net_pct", "trades", "winrate_pct", "timeframe", "factors"])
+        for net, t, w, tf, combo in results:
+            wtr.writerow([f"{net-1:.6f}", t, f"{w/t*100 if t else 0:.2f}", tf, combo])
+    print(f"FULL results -> results/factor-combo-full.csv ({len(results)} rows)")
+
 if __name__ == "__main__":
     main()
