@@ -1,0 +1,726 @@
+strategy,bucket,key,return,trades
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-05,0.069884,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-06,0.013337,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-07,-0.011883,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-08,0.017638,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-09,-0.026257,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-10,-0.008437,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-11,-0.007908,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-12,-0.013476,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-13,-0.011687,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-14,-0.016456,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-15,-0.011103,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-16,0.030649,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-17,0.047525,6
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-18,-0.018447,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-19,-0.005014,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-20,0.053715,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-21,0.016920,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-22,-0.093595,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-23,0.042537,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-24,-0.019578,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-25,-0.006539,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-26,0.022822,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-27,0.011144,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-28,0.014163,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-29,0.014552,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-09-30,-0.018095,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-01,-0.029357,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-02,-0.000592,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-03,0.026391,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-04,0.034314,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-05,0.006809,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-06,-0.017989,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-07,0.016765,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-08,-0.036684,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-09,-0.007454,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-10,0.038931,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-11,-0.278969,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-12,-0.154414,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-13,0.049363,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-14,-0.122949,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-15,0.005463,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-16,0.063264,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-17,-0.047211,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-18,0.053301,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-19,0.037124,6
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-20,0.041308,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-21,-0.007666,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-22,-0.026528,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-23,-0.003904,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-24,0.040376,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-25,-0.010341,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-26,-0.027191,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-27,-0.004689,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-28,0.067538,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-29,-0.001297,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-30,-0.000500,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-10-31,-0.040731,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-01,0.064065,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-02,0.029647,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-03,0.029170,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-04,0.065287,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-05,0.011405,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-06,-0.026387,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-07,-0.016779,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-08,-0.039046,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-09,0.033353,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-10,0.027650,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-11,-0.014252,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-12,-0.019161,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-13,0.001159,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-14,0.042496,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-15,0.057566,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-16,0.019727,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-17,0.061604,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-18,-0.007210,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-19,0.013145,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-20,-0.025500,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-21,-0.069878,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-22,0.064907,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-24,0.018613,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-25,-0.013670,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-26,0.057612,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-27,0.016889,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-28,0.006287,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-29,0.016760,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-11-30,0.053714,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-01,-0.056107,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-02,0.092186,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-03,0.038579,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-05,0.018658,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-06,-0.013455,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-07,0.115365,6
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-08,0.019509,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-09,0.009704,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-10,-0.028002,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-11,-0.011595,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-12,-0.025500,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-13,0.030076,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-15,-0.033466,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-16,-0.030310,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-17,0.018116,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-18,0.024785,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-19,0.023029,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-20,0.013402,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-21,0.021449,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-22,-0.000500,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-23,-0.062618,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-24,0.040550,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-25,-0.001035,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-26,0.024361,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-27,-0.021339,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-28,-0.021294,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-29,0.029819,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-30,-0.018403,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2025-12-31,-0.006189,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-01,0.005025,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-02,-0.094793,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-04,0.015065,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-05,0.039402,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-06,0.023927,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-07,0.025303,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-08,0.033814,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-09,0.050461,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-10,0.001571,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-11,0.018400,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-12,0.016913,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-13,-0.015463,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-14,-0.061029,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-15,0.056507,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-16,0.034426,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-17,-0.014325,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-18,0.005840,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-19,-0.046595,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-21,0.079591,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-22,0.021239,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-23,0.036689,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-24,0.015767,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-25,0.021508,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-26,0.007666,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-27,0.016292,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-28,0.010622,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-29,-0.003341,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-01-30,-0.046447,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-01,-0.073661,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-03,0.078594,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-04,0.091625,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-06,-0.130935,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-07,0.002391,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-08,0.074753,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-09,0.026970,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-10,0.040316,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-11,-0.032967,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-12,-0.017307,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-13,0.034132,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-14,-0.055618,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-15,-0.000500,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-16,0.018575,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-17,0.031306,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-18,0.039381,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-19,-0.004516,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-20,0.020087,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-21,0.011745,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-23,0.001624,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-24,-0.000500,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-26,-0.100102,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-27,0.048252,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-02-28,-0.041150,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-01,-0.004598,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-02,-0.004598,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-03,0.019449,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-05,0.015248,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-06,0.011452,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-08,-0.029118,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-09,0.046930,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-10,-0.004667,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-11,0.007833,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-12,-0.013212,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-13,-0.013052,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-14,-0.038315,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-17,-0.079865,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-18,0.007468,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-19,-0.028955,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-20,0.016449,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-21,0.016233,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-23,0.008457,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-24,0.022023,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-25,-0.030543,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-27,-0.031459,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-28,-0.005561,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-29,0.032986,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-30,-0.005195,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-03-31,0.027198,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-01,0.022353,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-03,-0.037366,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-04,0.013854,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-05,0.008979,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-06,0.008519,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-07,-0.028669,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-08,-0.005087,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-09,0.004045,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-10,0.030556,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-11,0.026763,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-12,0.013136,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-13,0.008587,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-14,-0.014453,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-15,0.013519,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-16,-0.018928,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-17,0.017044,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-18,-0.013158,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-19,-0.005066,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-20,0.021922,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-21,-0.013487,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-22,0.012057,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-24,-0.026701,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-25,-0.009350,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-26,0.008429,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-27,0.038936,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-28,0.021430,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-29,0.024201,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-04-30,0.028539,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-01,0.012699,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-02,-0.003500,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-03,-0.005630,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-04,0.024694,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-05,0.009063,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-06,-0.006226,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-07,0.037798,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-08,0.001143,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-09,-0.017067,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-10,-0.008696,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-11,0.020123,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-12,-0.026313,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-13,0.024680,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-14,-0.016303,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-15,0.006132,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-17,-0.093461,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-18,0.022841,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-19,0.009354,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-20,0.011595,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-21,0.019438,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-22,-0.010886,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-23,-0.022618,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-24,0.009890,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-25,-0.002734,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-26,0.001724,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-27,0.018406,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-28,0.003277,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-29,0.056106,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-30,-0.000500,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-05-31,0.011686,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-01,0.037924,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-02,0.019349,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-03,0.072793,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-04,-0.000068,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-05,-0.032454,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-06,0.039523,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-09,-0.062243,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-10,-0.035588,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-12,-0.128168,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-13,0.011273,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-14,-0.000074,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-15,-0.006842,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-16,0.040551,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-17,0.006944,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-18,-0.063860,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-19,0.022043,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-20,0.023453,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-21,0.006082,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-22,0.028737,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-23,0.008505,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-24,-0.047421,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-25,0.042740,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-26,0.073538,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-27,0.026830,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-29,-0.002593,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-06-30,0.015765,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-01,0.015167,1
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-02,0.000462,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-03,0.036216,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-04,-0.007468,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-05,0.008543,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-06,-0.021207,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-07,0.034489,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-08,0.013691,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-09,0.034751,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-10,-0.020336,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-11,-0.012712,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-12,0.000802,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-13,0.052428,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-14,0.058073,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-15,-0.012880,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-16,-0.011151,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-17,-0.028052,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-18,0.014086,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-19,0.016499,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-20,-0.018466,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-21,-0.001494,3
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-22,0.002667,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-23,0.013777,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-24,0.009216,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-25,0.007378,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-26,0.009848,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-27,-0.012219,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-28,0.026257,4
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-29,0.012346,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-30,0.034607,5
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-07-31,-0.008521,2
+STRATEGY 1: WR14 both-sides + funding gate,daily,2026-08-01,0.000944,1
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2025-W36,0.071269,10
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2025-W37,-0.065228,23
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2025-W38,0.117292,32
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2025-W39,-0.034620,25
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2025-W40,0.032899,23
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2025-W41,-0.395280,21
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2025-W42,0.024089,28
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2025-W43,0.003611,25
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2025-W44,0.114700,27
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2025-W45,0.054066,14
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2025-W46,0.118351,15
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2025-W47,0.030682,13
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2025-W48,0.164915,22
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2025-W49,0.200110,18
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2025-W50,-0.007257,10
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2025-W51,0.035539,14
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2025-W52,-0.044458,13
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W01,-0.072280,10
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W02,0.208724,19
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W03,0.018599,14
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W04,0.130703,16
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W05,-0.088859,12
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W06,0.102376,15
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W07,-0.008966,9
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W08,0.121754,11
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W09,-0.098646,9
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W10,0.011691,7
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W11,-0.016384,7
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W12,-0.070175,6
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W13,-0.005885,10
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W14,0.028754,8
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W15,0.049059,11
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W16,-0.013028,10
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W17,-0.007942,7
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W18,0.121784,13
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W19,0.040256,12
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W20,-0.086806,7
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W21,0.039450,9
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W22,0.090025,14
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W23,0.141513,10
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W24,-0.202699,8
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W25,0.025175,11
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W26,0.135993,11
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W27,0.067315,18
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W28,0.028081,25
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W29,0.089013,27
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W30,0.022793,29
+STRATEGY 1: WR14 both-sides + funding gate,weekly,2026-W31,0.053695,21
+STRATEGY 1: WR14 both-sides + funding gate,monthly,2025-09,0.076003,96
+STRATEGY 1: WR14 both-sides + funding gate,monthly,2025-10,-0.344348,109
+STRATEGY 1: WR14 both-sides + funding gate,monthly,2025-11,0.550676,73
+STRATEGY 1: WR14 both-sides + funding gate,monthly,2025-12,0.184329,60
+STRATEGY 1: WR14 both-sides + funding gate,monthly,2026-01,0.264484,64
+STRATEGY 1: WR14 both-sides + funding gate,monthly,2026-02,0.027976,45
+STRATEGY 1: WR14 both-sides + funding gate,monthly,2026-03,-0.064375,34
+STRATEGY 1: WR14 both-sides + funding gate,monthly,2026-04,0.156018,42
+STRATEGY 1: WR14 both-sides + funding gate,monthly,2026-05,0.080062,46
+STRATEGY 1: WR14 both-sides + funding gate,monthly,2026-06,0.073846,44
+STRATEGY 1: WR14 both-sides + funding gate,monthly,2026-07,0.269931,115
+STRATEGY 1: WR14 both-sides + funding gate,monthly,2026-08,0.000944,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-09-06,0.030693,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-09-07,-0.006208,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-09-08,0.009485,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-09-09,0.015509,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-09-10,0.029438,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-09-12,-0.035188,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-09-13,-0.010501,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-09-15,-0.037276,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-09-16,-0.055919,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-09-17,0.038978,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-09-19,-0.071225,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-09-20,0.027845,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-09-21,-0.001000,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-09-22,-0.119837,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-09-23,0.010713,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-09-24,-0.004763,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-09-26,-0.051946,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-09-27,0.008645,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-09-28,0.008622,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-09-29,0.029329,4
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-09-30,0.000466,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-02,-0.047961,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-03,0.006809,4
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-04,0.019577,4
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-06,0.031600,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-07,0.052809,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-08,-0.019494,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-09,0.029021,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-10,-0.006472,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-11,-0.265664,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-12,0.013493,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-13,-0.089409,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-14,0.019228,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-15,0.044763,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-16,0.012085,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-17,-0.017949,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-18,0.038173,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-19,0.045476,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-20,0.050377,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-21,0.109280,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-22,0.018781,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-23,0.022962,4
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-24,0.023714,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-25,0.001743,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-26,0.022698,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-27,-0.056259,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-28,0.018706,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-29,-0.026271,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-30,0.057601,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-10-31,-0.049592,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-01,0.050456,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-02,0.053992,4
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-04,-0.053061,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-05,0.019527,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-06,0.000329,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-07,0.008346,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-08,-0.060350,5
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-09,0.048970,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-10,-0.021619,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-11,0.000996,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-12,0.007388,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-13,0.067090,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-14,0.018512,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-15,0.036182,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-16,-0.001000,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-17,0.010082,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-18,0.028484,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-19,-0.016849,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-20,0.030100,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-22,-0.065292,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-23,-0.014089,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-24,0.039118,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-25,-0.012162,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-26,0.016566,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-27,-0.008286,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-28,0.018544,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-29,-0.002643,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-11-30,0.044111,4
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-01,-0.016424,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-02,0.031643,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-03,0.051446,4
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-05,-0.015354,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-06,-0.017706,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-07,0.094262,4
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-08,-0.009768,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-09,0.009204,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-10,0.069789,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-11,-0.011127,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-12,0.030169,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-13,0.049169,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-15,-0.034808,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-16,-0.028100,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-17,0.044599,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-18,0.064000,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-19,0.030460,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-20,0.000715,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-21,0.011211,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-23,-0.055813,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-24,0.039393,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-25,-0.031928,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-26,0.034082,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-27,-0.013853,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-28,-0.021253,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-29,0.043724,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-30,-0.013821,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2025-12-31,-0.011582,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-01,-0.014550,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-02,-0.086213,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-04,0.118157,6
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-05,0.026725,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-06,0.042345,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-07,0.007837,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-08,0.072242,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-09,0.006902,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-10,0.012825,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-11,0.011831,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-12,0.018950,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-13,-0.015963,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-14,-0.077389,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-15,0.072731,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-16,0.039749,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-17,-0.017092,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-18,-0.015085,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-19,-0.054686,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-21,-0.027947,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-22,-0.001941,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-23,0.047074,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-24,0.016595,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-25,0.001801,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-26,0.035933,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-27,-0.020830,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-28,0.023402,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-29,0.021923,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-01-30,-0.045742,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-01,-0.085268,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-03,0.054070,4
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-04,0.073384,4
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-06,-0.142304,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-07,0.003351,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-08,0.060085,4
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-09,0.030065,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-10,0.015000,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-11,-0.042252,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-12,0.028350,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-13,0.015151,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-14,-0.039183,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-15,0.002817,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-16,-0.001771,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-17,0.027988,4
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-18,0.026181,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-19,0.019576,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-20,0.062183,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-21,0.022634,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-22,-0.054279,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-23,0.057190,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-24,0.002542,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-26,-0.054819,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-27,0.055345,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-02-28,-0.025390,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-01,-0.013195,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-02,0.043248,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-03,0.063840,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-05,0.009941,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-06,0.006937,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-08,-0.018507,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-09,0.014026,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-10,-0.025194,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-11,-0.017977,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-12,0.005753,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-13,-0.021747,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-14,-0.013987,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-17,-0.086902,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-18,0.013953,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-19,-0.017461,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-20,0.031508,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-21,-0.001000,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-23,0.038278,4
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-24,0.012575,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-25,-0.027889,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-27,-0.036557,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-28,-0.011249,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-29,0.031969,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-30,-0.002327,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-03-31,0.044073,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-01,0.021364,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-02,-0.015218,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-04,0.021877,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-05,0.002646,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-06,-0.010346,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-07,0.008709,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-08,-0.038989,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-09,0.017433,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-10,0.021727,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-11,0.022041,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-12,0.040613,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-13,0.012410,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-14,-0.016046,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-16,-0.001000,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-17,-0.006475,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-18,0.002198,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-19,-0.010352,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-20,0.025041,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-21,-0.001000,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-22,0.028274,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-24,-0.011851,4
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-25,-0.005405,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-26,-0.001000,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-27,0.014765,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-28,0.015761,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-29,0.040109,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-04-30,0.010694,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-01,0.020192,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-02,-0.006144,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-03,-0.006135,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-04,0.032459,4
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-05,0.027373,4
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-06,0.025928,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-07,0.052559,4
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-08,0.004408,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-09,-0.028155,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-10,0.003008,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-11,-0.007237,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-12,-0.075973,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-13,0.058399,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-14,-0.016803,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-15,0.015875,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-18,-0.133624,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-19,0.001979,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-20,0.012343,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-21,0.022254,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-22,0.010923,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-23,-0.024930,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-24,-0.007006,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-25,-0.010768,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-26,-0.007614,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-27,0.019614,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-28,0.005543,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-29,0.055933,5
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-30,-0.014017,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-05-31,0.020088,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-01,0.004061,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-02,0.024547,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-03,0.129321,5
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-04,-0.028969,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-05,-0.057180,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-06,0.043788,4
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-07,-0.046597,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-08,-0.012072,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-09,0.027695,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-12,-0.181757,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-13,0.002557,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-14,0.016792,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-15,-0.006259,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-16,0.014991,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-17,0.018014,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-18,-0.034827,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-19,-0.036117,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-20,0.024055,4
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-21,-0.003808,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-22,0.008453,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-23,0.024190,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-25,0.065650,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-26,0.018405,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-27,0.022645,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-28,0.011659,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-29,0.028333,4
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-06-30,0.006613,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-01,0.007039,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-03,-0.021462,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-04,0.012047,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-05,0.049093,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-06,-0.001054,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-07,0.071248,5
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-08,0.012983,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-09,0.030194,5
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-10,-0.016600,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-11,0.004764,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-12,0.008179,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-13,0.098536,4
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-14,-0.035962,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-15,0.022894,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-16,0.008055,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-17,0.057753,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-18,0.031939,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-19,0.018834,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-20,0.019616,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-21,-0.006686,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-22,0.019123,3
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-23,-0.000056,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-25,-0.031915,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-26,0.011382,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-27,-0.010214,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-28,0.015093,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-29,0.015156,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-30,0.032838,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-07-31,-0.007220,2
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",daily,2026-08-01,-0.001960,1
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2025-W36,0.024294,4
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2025-W37,0.007493,8
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2025-W38,-0.099422,11
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2025-W39,-0.146080,9
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2025-W40,0.006418,14
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2025-W41,-0.189728,11
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2025-W42,0.046037,16
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2025-W43,0.273530,18
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2025-W44,0.041807,16
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2025-W45,-0.040151,14
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2025-W46,0.109957,12
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2025-W47,-0.030456,11
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2025-W48,0.097615,20
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2025-W49,0.129189,16
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2025-W50,0.142638,11
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2025-W51,0.087200,16
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2025-W52,-0.051773,9
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W01,0.024389,13
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W02,0.193380,18
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W03,-0.001117,11
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W04,-0.022023,13
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W05,-0.073994,12
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W06,0.032171,16
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W07,0.007200,12
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W08,0.102922,14
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W09,0.016780,10
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W10,0.107770,11
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W11,-0.058296,11
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W12,-0.062603,10
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W13,0.004699,13
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W14,0.073461,12
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W15,0.060660,9
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W16,-0.019360,11
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W17,0.033831,11
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W18,0.091914,15
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W19,0.121440,19
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W20,-0.030249,7
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W21,-0.120670,13
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W22,0.068953,19
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W23,0.058424,16
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W24,-0.153137,9
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W25,-0.025492,15
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W26,0.159660,17
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W27,0.083016,15
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W28,0.112461,21
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W29,0.214410,19
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W30,0.010541,13
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",weekly,2026-W31,0.043791,10
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",monthly,2025-09,-0.182738,37
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",monthly,2025-10,-0.007385,63
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",monthly,2025-11,0.255282,64
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",monthly,2025-12,0.353254,57
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",monthly,2026-01,0.188296,59
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",monthly,2026-02,0.080690,54
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",monthly,2026-03,0.009891,51
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",monthly,2026-04,0.200765,48
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",monthly,2026-05,0.030102,63
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",monthly,2026-06,0.048542,64
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",monthly,2026-07,0.493851,70
+"STRATEGY 2: candle3 (3green->short / 3red->long, SMA20 exit)",monthly,2026-08,-0.001960,1
