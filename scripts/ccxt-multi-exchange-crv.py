@@ -17,13 +17,13 @@ SINCE = int(time.time() * 1000) - DAYS * 86400000
 
 VENUES = {
     "binance":      {"symbol": "CRV/USDT", "kind": "spot"},
-    "binance-usdm": {"symbol": "CRV/USDT", "kind": "perp"},
+    "binanceusdm":  {"symbol": "CRV/USDT", "kind": "perp"},
     "bybit":        {"symbol": "CRV/USDT", "kind": "spot"},
     "bybit-perp":   {"symbol": "CRV/USDT:USDT", "kind": "perp"},
     "okx":          {"symbol": "CRV/USDT", "kind": "spot"},
     "okx-perp":     {"symbol": "CRV/USDT:USDT", "kind": "perp"},
     "kucoin":       {"symbol": "CRV/USDT", "kind": "spot"},
-    "gateio":       {"symbol": "CRV/USDT", "kind": "spot"},
+    "gate":         {"symbol": "CRV/USDT", "kind": "spot"},
     "mexc":         {"symbol": "CRV/USDT", "kind": "spot"},
     "htx":          {"symbol": "CRV/USDT", "kind": "spot"},
     "coinex":       {"symbol": "CRV/USDT", "kind": "spot"},
