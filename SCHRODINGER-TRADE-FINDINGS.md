@@ -49,6 +49,22 @@ The cross-coin replication fails. The CRV result (1.08x embargoed)
 survives but is a single-coin effect — possibly a CRV microstructure
 quirk (thin book, wide spread) rather than a universal trough mechanic.
 
+## SELF-REVIEW CATCH #3 (2026-08-13) — asymmetry is definition-dependent
+
+The parallel session's tests used DIFFERENT extrema definitions and
+FLIPPED the trough>crest asymmetry:
+
+| Definition | TROUGH lift | CREST lift | Winner |
+|---|---|---|---|
+| mid-price local-min (W=5), CRV | 1.09x | 1.05x | TROUGH |
+| queue-conditioned (parallel) | 1.04x | 1.06x | CREST |
+| directional-change threshold (parallel) | 1.058x | 1.066x | CREST |
+
+The trough>crest asymmetry is NOT robust to the extrema definition.
+The only robust part: BOTH extrema predict buys weakly (1.05-1.09x,
+CI99 excludes base) — consistent with bid-replenishment/mean-reversion
+after any local extremum, not a trough-specific mechanic.
+
 ## THE MEASUREMENTS (583,907 trades, 37.4h tape, 2026-08-11/12)
 
 ### 1. Burst structure — CONFIRMED
