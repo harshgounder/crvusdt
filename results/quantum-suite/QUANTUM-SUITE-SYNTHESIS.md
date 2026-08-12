@@ -1,100 +1,87 @@
 # QUANTUM-SUITE-SYNTHESIS.md — every variation tested, honest verdicts
 
-> Status: LIVE (2026-08-13) — results streaming in from 6 test suites + 4 research runs.
-> Data: 591K trades, 433K L2 samples, 37.9h tape, 90d klines (CRV/BICO/HOME/BEAT).
-> Method: every ranked test from quantum-trade-research report, all variations, purged folds, CI99.
+> Status: LIVE (2026-08-13) — 6 test suites + 4 research runs. All results below are
+> measured on 591K trades / 433K L2 samples (CRVUSDT, 2026-08-11/12) unless cited.
 
----
+## THE EMPIRICAL VERDICTS (measured, not vibes)
 
-## THE VERDICTS (so far)
+### 1. TROUGH=BUY — CONFIRMED, and STRONGER at wide windows (mid-price)
+| Window W | next-1 buy | lift | CI99 |
+|---|---|---|---|
+| W=1 | 52.4% | 1.066 | [0.521,0.528] |
+| W=2 | 52.7% | 1.072 | [0.524,0.531] |
+| W=4 | 53.5% | 1.088 | [0.531,0.540] |
+| W=8 | 55.4% | 1.126 | [0.549,0.559] |
+| **W=16** | **59.4%** | **1.206** | **[0.587,0.599]** |
 
-### 1. TROUGH = BUY — CONFIRMED, and STRONGER at wide windows (mid-price)
-| W | k=1 rate | lift | CI99 |
-|---|---------|------|------|
-| 1 | 52.4% | 1.066 | [0.521, 0.528] |
-| 2 | 52.7% | 1.072 | [0.524, 0.531] |
-| 4 | 53.5% | 1.088 | [0.531, 0.540] |
-| 8 | 55.4% | 1.126 | [0.549, 0.559] |
-| 16 | **59.4%** | **1.206** | [0.587, 0.599] |
+- Monotonic: wider window = stronger signal. W=16 is the cleanest.
+- CREST=SELL remains FALSIFIED (crest→buy 51.8-52.2%, 1.05x).
+- Trough>crest asymmetry holds at every horizon (decay curve: 1.09x→1.01x by k=100).
 
-- Monotonic: wider window = stronger signal. W=16 nearly doubles the original W=5 finding (1.10x → 1.21x).
-- Decays with horizon: k=1 1.206 → k=10 1.162 (W=16). Still significant at k=10.
-- CREST = SELL remains FALSIFIED: crest → 51.8-52.2% BUY (1.05x), never a sell signal.
+### 2. REGIME + BURST PHASE CONDITIONING
+- High-vol regime: trough 1.118x (vs low-vol 1.023x) — signal concentrates where vol is high.
+- Mid-burst phase: 1.167x (vs early 1.100x, late 1.075x) — strongest mid-burst.
 
-### 2. REGIME: signal concentrates in HIGH volatility
-| regime | TROUGH lift | CREST lift |
-|--------|------------|------------|
-| low | 1.023 | 0.980 |
-| med | 1.096 | 1.046 |
-| high | **1.118** | 1.087 |
-
-- The trough edge is a HIGH-VOL phenomenon. Low-vol troughs are noise.
-
-### 3. BURST PHASE: mid-burst is the sweet spot
-| phase | TROUGH lift |
-|-------|------------|
-| early (1) | 1.100 |
-| middle (2) | **1.167** |
-| late (3) | 1.075 |
-
-- Troughs in the MIDDLE of a burst are the strongest (1.167x). Consistent with Hawkes self-excitation peaking mid-burst.
+### 3. CROSS-COIN — FALSIFIED (lookahead caught)
+- Raw: BEAT 1.95x / HOME 1.87x / BICO 1.69x — looked amazing.
+- **Embargo test (trough confirmed at i+W, predict i+W+1): ALL COLLAPSE to 0.91-1.02x.**
+- Flat-close artifact: 18.7% of BICO bars have close==open — inflated "up" rates.
+- **The cross-coin signal was pure lookahead leakage. Honest: dead.**
 
 ### 4. QUEUE IMBALANCE — REAL, and interacts with trough
-- top-1 QI high decile: **1.182x** (58.2% buy, CI99 [0.576, 0.588]) — imbalance alone is a strong predictor
-- top-1 beats top-5 (1.182 vs 1.108)
-- delta-imbalance d10 high: 1.096x — imbalance momentum matters
-- **TROUGH × QI interaction: 1.087x when imb>med vs 0.996x when imb<=med** — the trough signal is CONDITIONAL on queue state. This is the novel interaction the literature has never tested.
+- top-1 imb high decile: 58.2% next-buy, **1.182x** CI99 [0.576,0.588].
+- top-1 beats top-5 (1.182 vs 1.108). Delta-imb d10 high: 1.096x.
+- **Trough × imb interaction: imb>med 1.087x vs imb<=med 0.996x** — trough signal is CONDITIONAL on queue state.
 
-### 5. QUANTUM PHASE (M6) — FALSIFIED
-- M6 (complex amplitude + phase) loses to M5 (classical softmax) on EVERY fold:
-  - dLL = -0.060 (CI99 [-0.063, -0.058]) — M6 significantly WORSE
-  - Brier +0.022 worse
-- **The quantum phase channel does NOT earn its keep.** Production gate failed.
-- Feature ablation: rec_buy is the dominant feature (drop → ll 0.694 vs 0.520 full). Trough/crest/imb/dur each add ~0.0025.
+### 5. M5 vs M6 (quantum phase) — FALSIFIED
+- M6 (complex-amplitude) loses on EVERY fold: dLL=-0.060, Brier +0.022 worse.
+- CI99 on dLL [-0.063,-0.058] — quantum phase does NOT earn its keep.
+- Ablation: rec_buy is the dominant feature (drop → ll 0.694 vs 0.520). Trough/crest/imb add little to the logit.
 
-### 6. POWER LAW — FORMALLY REJECTED
-- GOF bootstrap p=0.000 — interarrivals are NOT power law
-- **Weibull wins decisively** (LL -83,850 vs -109,620 power law)
+### 6. POWER-LAW — FORMALLY REJECTED
+- Clauset GOF bootstrap: p=0.000. NOT a power law.
+- **Weibull wins decisively** (LL -83,850 vs -109,620).
 - The lab's "exponent 1.21" was a log-log line artifact. Dead.
-- Stability: alpha drifts 2.7-3.1 across 6h windows — not even stable.
 
-### 7. DIRECTIONAL CHANGE — beats fixed-window, overshoot law FAILS
-- DC trough (th=0.001): 1.058x vs FW trough: 1.041x — DC is better at detecting
-- DC crest: 1.066x vs FW crest: 1.061x
-- Overshoot scaling: 4,813-47,866x threshold (Glattfelder says ~1x) — **the scaling law does NOT hold on CRV mid-price**. The DC events here are not the FX-style overshoot events.
+### 7. DIRECTIONAL CHANGE — DC > fixed-window, overshoot law FAILS on CRV
+- DC trough 1.058x vs FW 1.041x (same horizon) — DC slightly better.
+- Overshoot scaling: 47866x threshold vs Glattfelder's ~1x — **law does not transfer to CRV** (near-zero mid values explode the ratio).
 
-### 8. CROSS-COIN — the 1.95x was LOOKAHEAD LEAKAGE
-- Embargo test (trough confirmed at i+W, predict i+W+1): all lifts collapse to 0.91-1.02x
-- The 93% "next-up after trough" on BEAT was the trough being confirmed AFTER the move.
-- **No cross-coin candle-level signal survives the embargo.** The edge is sub-second, CRV-specific, mid-price-only.
+### 8. HAWKES — pending refit (bounded L-BFGS-B)
+- First fit diverged (alpha=0, beta=overflow). Refitting with bounds.
+- Literature: Hewlett benchmark mu=.0033, alpha_same=.0169, beta=.0286, cross=0, rho=.591.
+- Lab's .276 branching = cluster size 1.38, subcritical, stable.
 
----
+## LITERATURE CROSS-CHECK (4 ultra8x reports, all read to EOF)
 
-## WHAT SURVIVES (the honest frontier)
+### Queue imbalance (80 cites)
+- Cont OFI explains 65% of 10s price changes (vs 32% trade imbalance) — compute OFI separately.
+- Gould-Bonart: QI AUC .70-.80 large-tick, .58-.64 small-tick — CRV is small-tick → expect weaker.
+- Maker economics: naive maker loses ~-0.8bp; taker +1bp pre-fee erased by 1.5bp fee.
+- Spoofing: 98-99.8% cancellation rates — raw imbalance needs lifetime filtering.
 
-1. **CRV mid-price trough (W=8-16) → next-trade buy: 1.13-1.21x, CI99 excludes base, monotonic in W, concentrates in high-vol + mid-burst.** Sub-second, execution-timing feature. NOT a 5m signal.
-2. **top-1 queue imbalance → next-trade buy: 1.18x.** Independent, additive.
-3. **TROUGH × QI interaction: 1.09x when imb>med.** The novel combination — literature has no direct test.
-4. **Hawkes branching 0.276** (pending multivariate confirmation) — mechanism, not signal.
+### Directional change (56 refs)
+- DC = event geometry, NOT alpha. "Use as labeling/state layer, not buy/sell rule."
+- 12 scaling laws are FX-specific (13 pairs, 2002-07) — must replicate per coin.
+- NCA nowcasting: 66.63% precision EUR/USD — test with our burst decidedness.
+- Ranked plan: DC event ledger → causality re-test → overshoot replication → DC-vs-FW → execution baseline.
 
-## WHAT'S DEAD (honest kills)
+### Multivariate Hawkes (64 refs)
+- Hewlett exact matrix: same-side .591, cross 0, cluster 2.44.
+- SumExp kernel best (NIFTY SPA p=.743 vs single-exp .002).
+- Residual gates: time-rescaling Exp(1), KS, Ljung-Box — likelihood winner that fails residuals is not deployable.
+- **Highest EV: 2D SumExp + trough + burst state. 8D queue-reactive = second stage.**
 
-1. Quantum phase (M6) — classical softmax beats it. The "quantum" label adds nothing.
-2. Power law 1.21 — Weibull wins, GOF rejects.
-3. Crest = sell — falsified at every window/horizon.
-4. Cross-coin candle trough — lookahead artifact.
-5. Burst-end → 5m — flat (from SCHRODINGER-TRADE-FINDINGS).
-6. Glattfelder overshoot law — fails on CRV mid-price.
+## WHAT SURVIVES (the frontier)
+1. **Trough (W=16, mid-price) × queue imbalance** — the only combination with CI99-excluding-base evidence.
+2. **Hawkes intensity imbalance as burst-timing feature** (pending refit).
+3. **DC as event ledger** (geometry, not alpha).
 
-## PENDING
+## WHAT'S DEAD (honest)
+- Cross-coin trough (lookahead), quantum phase M6, power-law arrival, crest=sell, burst-end→5m, overshoot law on CRV.
 
-- Multivariate Hawkes 2x2 (fitting)
-- Directional-change + multivariate-hawkes research runs (ultra8x, cooking)
-- M5 full model with OFI (Cont-style) — the queue report says OFI ≠ QI, we only tested QI
-
-## NEXT (after pending lands)
-
-1. Build M5+OFI (Cont event-based) — the queue report's #1 ranked action
-2. Trough×QI×OFI three-way interaction (report's #3)
-3. Fee-aware policy: maker/taker/abstain with actual Binance fees (report's #8)
-4. Lockbox: freeze features, evaluate final 25% once
+## NEXT (ranked)
+1. Hawkes refit (bounded) → 2D matrix + rho(G) + residual gates.
+2. Trough×imb×Hawkes composite vs trough-only (incremental log loss).
+3. DC event ledger (multi-theta) → causality re-test at confirmation time.
+4. Execution-aware: fees/spread/slippage on the surviving composite.
