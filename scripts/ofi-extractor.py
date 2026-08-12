@@ -23,7 +23,7 @@ Coverage: fraction of the 5m window covered by tape events (first/last
 Usage: python3 scripts/ofi-extractor.py
 Outputs: data/live/ofi/ofi-{mode}-{date}.csv (per-bar rows)
 """
-import json, os, gzip, csv, sys
+import json, os, gzip, csv, sys, glob
 import numpy as np
 from collections import defaultdict
 
@@ -245,6 +245,14 @@ def main():
             pr = np.mean([r[5] for r in pos]); nr = np.mean([r[5] for r in neg])
             print(f"EXACT: ofi_norm>0 n={len(pos)} up={pr:.1%}  |  ofi_norm<=0 n={len(neg)} up={nr:.1%}", flush=True)
     else:
+        # honest: NO anchored bars -> do NOT write a stale csv (the old
+        # behavior wrote a file with unanchored-era rows, which the
+        # interaction harness then read as if it were real EXACT data —
+        # a lie by inheritance. Fixed 2026-08-13.)
+        stale = glob.glob(f"{OUT}/ofi-exact-*.csv")
+        for s in stale:
+            os.remove(s)
+            print(f"EXACT: removed stale csv {s} (no anchored bars)", flush=True)
         print("EXACT: anchored bars found but all dropped (gaps/coverage) — need more anchored tape", flush=True)
 
 if __name__ == "__main__":

@@ -421,3 +421,15 @@ resource limitation might have fallen off?"
   1.07x next-5. Crest 1.05x/1.02x. Direction + trough>crest asymmetry
   SURVIVE; magnitude corrected 1.47x -> 1.10x. Doc + log revised.
   Commit 180ba32 superseded by correction commit.
+
+## Phase N11 — OFI extractor stale-csv bug + interaction harness
+
+- CAUGHT: ofi-extractor.py wrote an EXACT csv even when all anchored
+  bars were dropped — the file carried unanchored-era rows that the
+  interaction harness would read as real EXACT data (lie by
+  inheritance). Fixed: no anchored bars -> remove stale csv + honest
+  message. Verified: stale csv gone, only ofi-approx remains.
+- NEW: scripts/ofi-interaction.py — the pre-registered ALL_DOWN*zOFI60
+  interaction harness (4-fold stability, OOS log-loss + net-bps, 6bp
+  gate). Fires when anchored tape >= 20h. Currently exits honestly:
+  "no EXACT OFI csv yet".
