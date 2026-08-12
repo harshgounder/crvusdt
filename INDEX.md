@@ -113,3 +113,20 @@ The 1h-400d-ts file is clean (re-pulled with timestamps).
 | scripts/feature-space.py | Feature-basis identities + joint ret×vol patterns |
 | scripts/limits-function.py | Both-sides limits per TF + aggregation chain |
 | results/oracle-bound.csv, regime-map.csv, cross-scale.csv, limits-function.csv | Measured results |
+
+## QUANTUM LANE FILES (2026-08-12 — ideas #13-16)
+
+| File | What it is |
+|---|---|
+| OOS-VALIDATION-FINDINGS.md | Unit-vector patterns tested TRUE OOS (BICO/HOME/BEAT): ALL-DOWN VALIDATED 54.6% n=1349, ALL-DOWN+UP-VOL best 55.3% n=608, V-SHAPE DEAD |
+| QUANTUM-HIERARCHY-FINDINGS.md | Candles are RESULTS not representation: identity downward 96.6% exact, 1m path matrix rank ~1, chain trade→1m→5m→15m→1h verified |
+| ELECTRON-CLOUD-FINDINGS.md | Atom/time-plane model: price shells + time orbits real, quanta NOT random (CV=78, power-law 1.21), equation R² OOS 0.087, direction not predictable |
+| HAWKES-FIT-FINDINGS.md | The proper self-excitation equation — REVISED after same-ms aggregation: branching 0.276, arrival beats Poisson, count does NOT |
+| INCREMENTAL-HAWKES-FINDINGS.md | Little-at-a-time fit: 79.2% of fills were order-splitting, EM branching 0.004, SGD DRIFTS, surface is a flat ridge |
+| COMPUTE-AUDIT-FINDINGS.md | Kaggle GPU verdict: changes nothing; real limits = one day of data + the two hawkes-fit bugs (now fixed) |
+| scripts/oos-validate-candle-vectors.py | OOS engine for the unit-vector patterns (CRV split + 3-coin cross) |
+| scripts/quantum-hierarchy.py | Trade-level decomposition: identity, matrix SVD, polynomial, chain |
+| scripts/electron-cloud.py | Cloud density, arrival structure, linear equation, Simpson 3/8 + RK4, location |
+| scripts/hawkes-fit.py | Hawkes MLE → OOS count → arrival → direction (same-ms aggregation + wider bounds since 2026-08-12) |
+| scripts/incremental-hawkes.py | O(n) truncated intensity, EM closed-form, online SGD trajectory, text-grid surface |
+| data/live/trades/*.jsonl | The quantum data (live recorder, growing, gitignored) |

@@ -128,6 +128,16 @@ lambda = a + b·rate(t-1) + c·|imb|(t-1) + d·size(t-1) + e·hour
   proper form — the linear fit already shows the self-excitation term
   dominating, which is the Hawkes signature.
 - n=10 blocks for the Simpson test is tiny.
+- **REVISION NOTE (2026-08-12, after the same-ms aggregation discovery):
+  the "self-excitation dominant" reading above is PARTIALLY an artifact.
+  79.2% of raw fills are same-ms order-splitting (one market order =
+  many fills at the same ms). After aggregation, the Hawkes fit shows
+  branching ~0.004-0.28 — self-excitation is real but modest, and the
+  burstiness (CV=78) is mostly the arrival RATE changing over time, not
+  trades triggering trades. See INCREMENTAL-HAWKES-FINDINGS.md and
+  COMPUTE-AUDIT-FINDINGS.md. The shell/orbit structure and the
+  burstiness measurement itself are unaffected (they're about raw
+  trade density, not causality).**
 
 ## 8. NEXT (what would make this testable)
 

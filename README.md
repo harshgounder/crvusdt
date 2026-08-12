@@ -22,6 +22,26 @@ pattern become a 5m one). Phases so far:
 - **Limits function** — both-sides max loss/win per candle; 1m is a fee
   trap (19.8% tradeable); aggregation limit is an envelope not a sum
   (LIMITS-FUNCTION-FINDINGS.md)
+- **F. OOS validation (2026-08-12)** — unit-vector patterns tested TRUE
+  OOS on BICO/HOME/BEAT: ALL-DOWN VALIDATED (54.6%, n=1349),
+  ALL-DOWN+UP-VOL best (55.3%, n=608), V-SHAPE DEAD (OOS-VALIDATION-FINDINGS.md)
+- **G. Quantum hierarchy (2026-08-12)** — candles are RESULTS not
+  representation; trades are the photons. Identity downward 96.6% exact;
+  1m path matrix rank ~1 (STRAIGHT LINE); chain trade→1m→5m→15m→1h
+  verified (QUANTUM-HIERARCHY-FINDINGS.md)
+- **H. Electron cloud (2026-08-12)** — atom/time-plane model: price
+  shells + time orbits real; quanta NOT random (CV=78, power-law 1.21);
+  equation R² OOS 0.087; direction not predictable (ELECTRON-CLOUD-FINDINGS.md)
+- **I. Hawkes fit (2026-08-12)** — the proper self-excitation equation;
+  REVISED after same-ms aggregation: branching 0.276, arrival-time beats
+  Poisson, count prediction does NOT (HAWKES-FIT-FINDINGS.md)
+- **J. Incremental Hawkes (2026-08-12)** — little-at-a-time fit: 79.2%
+  of fills were order-splitting; EM closed-form branching 0.004; SGD
+  trajectory DRIFTS (no single alpha/beta); surface is a flat ridge
+  (INCREMENTAL-HAWKES-FINDINGS.md)
+- **K. Compute audit (2026-08-12)** — Kaggle GPU changes nothing (tiny
+  data, sequential algorithms); real limits = one day of trade data +
+  the two hawkes-fit bugs now fixed (COMPUTE-AUDIT-FINDINGS.md)
 
 Every user idea is logged verbatim in USER-IDEAS-LOG.md (append-only).
 
@@ -68,4 +88,8 @@ Every user idea is logged verbatim in USER-IDEAS-LOG.md (append-only).
 - Strategy: validated out-of-sample, spec awaiting external verification (review received)
 - Correlation study: v1+v2 batteries DONE (526 coins + 12 macro) — v3 pending
 - Recorder: LIVE (L2/trades/liqs/OI/funding → data/live/, gitignored)
-- Next: user's new strategy (TBD) → sizing sim → testnet paper trade
+- Quantum lane (2026-08-12): ideas #13-16 done — hierarchy, electron
+  cloud, Hawkes (revised), incremental fit, compute audit. All pushed.
+- Next: fee-aware 5m backtest of ALL-DOWN+UP-VOL → regime-condition the
+  micro patterns → per-session Hawkes fits → deep learning on order flow
+  (once the recorder has weeks of data)

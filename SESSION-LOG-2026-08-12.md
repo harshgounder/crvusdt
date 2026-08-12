@@ -169,6 +169,13 @@ HAWKES process — lambda(t) = mu + sum alpha*exp(-beta*(t-t_i)).
   at candle level).
 - CAVEAT: same-direction 87-96% inflated by order-splitting (same aggressor
   at same price); the 8.5pp spread is the honest signal. Fit hit bounds.
+- ⚠️ REVISION (same day, after the same-ms aggregation discovery): the
+  numbers above are STALE. 79.2% of raw fills were order-splitting.
+  Patched hawkes-fit.py: alpha=46.8, beta=169.7, branching 0.276 (no
+  longer at bounds); count: POISSON beats Hawkes (187 vs 213 abs);
+  arrival: Hawkes still beats Poisson (1.9s vs 3.2s); location spread
+  +4.2pp (66.4% vs 62.2%). See COMPUTE-AUDIT-FINDINGS.md + revised
+  HAWKES-FIT-FINDINGS.md.
 - Next: marked Hawkes (size as mark), two-timescale Hawkes, intensity as
   strategy feature vs ALL-DOWN, full 24h recording.
 - Doc: HAWKES-FIT-FINDINGS.md
