@@ -172,3 +172,30 @@ HAWKES process — lambda(t) = mu + sum alpha*exp(-beta*(t-t_i)).
 - Next: marked Hawkes (size as mark), two-timescale Hawkes, intensity as
   strategy feature vs ALL-DOWN, full 24h recording.
 - Doc: HAWKES-FIT-FINDINGS.md
+
+---
+
+## Phase I — INCREMENTAL HAWKES (idea #15, 2026-08-12 — the little-at-a-time fit)
+
+User: "i saw that the hawkes o(n)^2 gave too many results and same for the
+mle and those soo many alphas and betas but what if we do them a little at
+a time a very little and use advanced approximation methods to plot them
+on the graph and approximate them?" + "i dont wanna see anything on
+matplotlib rn" (no plots — text grid surface).
+
+- THE DATA FIX: same-ms aggregation — 79.2% of fills were order-splitting
+  (one market order = many fills at the same ms). The "too many
+  alphas/betas" degeneracy was THIS artifact.
+- EM (Veen-Schoenberg closed-form, the proper MLE): alpha=1.87,
+  beta=434.6 (half-life 1.6ms), branching 0.004 — self-excitation ~ZERO
+  at quantum level. Burstiness (CV=78) is NOT Hawkes cascades — it's the
+  arrival RATE changing over time.
+- SGD trajectory (60s batches, log-params, 5% step cap): DRIFTING —
+  alpha 1.78->0.12, beta 456->16,247. No single (alpha,beta) exists for
+  the day; the fit must be LOCAL (per-session).
+- Likelihood surface: FLAT RIDGE along branching ~0.2-0.5 — alpha/beta
+  not separately identifiable, only the ratio. That's why every method
+  "found" different values (EM 0.004, grid 0.24, old MLE 0.5).
+- Next: per-session fits (the orbits), marked Hawkes (size), two-timescale,
+  local intensity as strategy feature.
+- Doc: INCREMENTAL-HAWKES-FINDINGS.md
