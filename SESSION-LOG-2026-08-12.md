@@ -143,3 +143,32 @@ location of the varying quanta on the time plane.
 - Next: Hawkes process fit (proper self-excitation math), full 24h
   recording, L2 shells as support/resistance.
 - Doc: ELECTRON-CLOUD-FINDINGS.md
+
+---
+
+## Phase H — HAWKES FIT (idea #14b, 2026-08-12 — the advanced-methods directive)
+
+User: "dont just use simpsons and the cloud model use the further higher
+advanced methods down that lane i was just giving that as a example."
+
+The proper math for the self-excitation the electron-cloud found:
+HAWKES process — lambda(t) = mu + sum alpha*exp(-beta*(t-t_i)).
+
+- MLE fit (train 80%, subsampled 50k events, L-BFGS-B bounded):
+  mu = 0.402/s (1,447/hr baseline), alpha = 50.0 AT BOUND, beta = 100.0
+  AT BOUND (data wants even faster/stronger excitation — half-life ~7ms),
+  branching ratio 0.50 (subcritical — cascades die, no runaway).
+- OOS COUNT: Hawkes abs err 326 vs Poisson 793 trades/window (2.4x
+  better). Actual counts mean 545 / median 0 / max 9,687 — brutal
+  burstiness; % error dominated by zero windows, abs is the honest metric.
+- OOS ARRIVAL: Hawkes 5.4s vs Poisson 6.2s.
+- THE LOCATION: high intensity -> next-trade same-direction 95.8% vs
+  87.3% low (+8.5pp). FIRST quantum-level directional signal beating 50%,
+  and it's MOMENTUM — opposite of the 1m ALL-DOWN fade = cross-scale
+  anti-persistence again (cascade = momentum at trade level, mean-reversion
+  at candle level).
+- CAVEAT: same-direction 87-96% inflated by order-splitting (same aggressor
+  at same price); the 8.5pp spread is the honest signal. Fit hit bounds.
+- Next: marked Hawkes (size as mark), two-timescale Hawkes, intensity as
+  strategy feature vs ALL-DOWN, full 24h recording.
+- Doc: HAWKES-FIT-FINDINGS.md
