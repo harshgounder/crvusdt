@@ -83,8 +83,11 @@ Verdict (parallel session): "QUANTUM PHASE DOES NOT EARN ITS KEEP".
 1. Superposition = accounting identity, not physics (research, 2-3/5 match)
 2. M6 complex-amplitude is WORSE than M5 softmax (phase ablation)
 3. Trough=buy: CRV-specific, definition-dependent, dies cross-coin
-4. The real signal is QUEUE IMBALANCE (1.18x top-1, CI99 excludes base)
-   — the OFI-adjacent feature, not the wave structure
+4. The real signal is QUEUE IMBALANCE (1.08-1.18x top-1, CI99 excludes
+   base, monotone top>mid>bottom) — the OFI-adjacent feature, not the
+   wave structure. Magnitude depends on alignment: L2-driven (observe
+   L2 update, then next trade) = 1.18x; trade-driven (last L2 before
+   each trade) = 1.08x. Both verified independently.
 
 ## POWER-LAW CORRECTION (2026-08-13)
 
