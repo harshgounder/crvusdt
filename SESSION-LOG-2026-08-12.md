@@ -329,3 +329,12 @@ resource limitation might have fallen off?"
   braid 10%. Kill criteria per phase. ~1 day total agent-executable;
   only MEXC fee check needs the user.
 - Doc: TOPOLOGY-NEXT-PLAN.md. Commit + push pending.
+
+## Phase N4 — X1 OOS (Phase 0b of TOPOLOGY-NEXT-PLAN)
+
+- Fetched 3 fresh coins (WLD/JST/RONIN, 1m+5m 90d) via scripts/fetch-oos-coins.py.
+- Ran scripts/oos-validate-x1.py: X1 composite FAILED OOS — 1/3 fresh coins
+  passed (WLD +7.9pp), JST -3.8pp, RONIN +0.9pp; CRV temporal split -3.5pp.
+- Sanity: discovery coins through same path reproduce in-sample exactly
+  (1.12-1.16x) → failure real. Phase 1 skipped per kill criteria; baseline
+  reverts to ALL-DOWN+UP-VOL. Doc: OOS-X1-FINDINGS.md. Commit + push pending.
