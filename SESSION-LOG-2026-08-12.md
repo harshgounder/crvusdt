@@ -392,3 +392,12 @@ resource limitation might have fallen off?"
 - EXACT pending: anchored tape started 2026-08-12 23:47 UTC; >=1 day for
   pipeline check, 2wk for verdict. Nightly cron (02:00) re-runs + telegrams.
 - Doc: OFI-EXTRACTOR-FINDINGS.md. Commit pending.
+
+## Phase N9 — Phase 5 Braid (3/3 KILL, honest degeneracy catch)
+
+- Ran scripts/braid-4strand.py: 4-strand braid on synchronized coins.
+  cross_rate flat (1/4). Caught 2 degeneracies in self-review BEFORE
+  shipping: gen_imb is a monotone duplicate of cross_rate (corr 0.9995),
+  and red_len is CONSTANT — its "4/4 monotone" was a rank-split artifact
+  on a constant array. Both killed honestly, doc flags them. Knot-family
+  prior now dead twice. Doc: BRAID-4STRAND-FINDINGS.md.
