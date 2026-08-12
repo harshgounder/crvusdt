@@ -107,6 +107,24 @@ splits ALL-DOWN at 1m/5m does NOT split the trade-wave at 5s.
   the 2-week accumulation the plan already calls for. Honest: no
   number, no claim.
 
+## DECAY CURVE (2026-08-13, full sample)
+
+| k (next-k trades) | TROUGH buy-rate | lift | CREST buy-rate | lift |
+|---|---|---|---|---|
+| 1 | 53.8% | 1.09x | 51.8% | 1.05x |
+| 2 | 53.6% | 1.09x | 51.4% | 1.05x |
+| 3 | 53.4% | 1.09x | 51.2% | 1.04x |
+| 5 | 52.3% | 1.06x | 50.1% | 1.02x |
+| 10 | 51.1% | 1.04x | 49.2% | 1.00x |
+| 20 | 50.1% | 1.02x | 48.5% | 0.99x |
+| 50 | 50.0% | 1.02x | 49.0% | 1.00x |
+| 100 | 49.7% | 1.01x | 49.1% | 1.00x |
+
+The trough>crest asymmetry holds at EVERY horizon (trough >= crest
+always), but the edge is a sub-second microstructure tick: gone within
+~50 trades (~2-3 min of CRV tape). It can never feed a 5m strategy
+directly — only as a sub-second execution-timing feature at best.
+
 ## FILES
 
 - scripts/schrodinger-trade.py — the harness (bursts, collapse,
