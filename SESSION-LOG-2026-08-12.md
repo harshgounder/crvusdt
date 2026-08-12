@@ -84,3 +84,32 @@ CRV only. Caveat in the doc: "Needs OOS validation before it's tradeable."
   range-hour money cell (regime-map finding)?
 - Extend to 5m→15m cross-coin (does the fade survive the next scale?).
 - Live paper-trade the pattern on the 5m recorder data.
+
+---
+
+## Phase F — QUANTUM HIERARCHY (idea #13, 2026-08-12)
+
+User's idea: candles are not the representation but the RESULTS. The true
+quantum unit is the individual TRADE (like photons — discrete, no
+fractions). Every trade is a vector; the 1m candle is the result of all
+trades in that minute; the 5m is the result of 5 one-minute results; and so
+on. All candles at all timeframes are linked through this hierarchy.
+
+- 1s klines DON'T exist on Binance fapi (API error -1120). The trades stream
+  is the only quantum source — and it's better (true discreteness).
+- Data: data/live/trades/*.jsonl — 276,947 trades, 22.2h (2026-08-11 12:00
+  UTC → 2026-08-12 12:00 UTC).
+- IDENTITY DOWNWARD CONFIRMED: 114/118 minutes (96.6%) kline open/close
+  EXACTLY equal first/last trade price. Max err 5e-4.
+- MATRIX: 60s × N-min path matrix SVD — dim 1 = 98.5% variance, 90% needs
+  1 dim. The 1m path is a STRAIGHT LINE. Degree-1 poly fits to 0.04% of
+  price; degree 5 buys nothing (0.03%).
+- CHAIN CONFIRMED: 5m close from trades 23/24 exact + 1m→5m identity
+  (candle-vectors) = every timeframe is the result of the trades below it.
+- Trade-level patterns: underpowered (n=118 minutes). sell-ratio lo 1.22x
+  (n=39) is opposite-direction to the 1m ALL-DOWN finding — noise territory.
+  Needs weeks of recorder data.
+- Doc: QUANTUM-HIERARCHY-FINDINGS.md · commit (this phase)
+
+### Commits this phase
+de1a936 (oos-validate) → (quantum-hierarchy)
