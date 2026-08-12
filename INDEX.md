@@ -121,6 +121,7 @@ The 1h-400d-ts file is clean (re-pulled with timestamps).
 | File | What it is |
 |---|---|
 | OOS-VALIDATION-FINDINGS.md | Unit-vector patterns tested TRUE OOS (BICO/HOME/BEAT): ALL-DOWN VALIDATED 54.6% n=1349, ALL-DOWN+UP-VOL best 55.3% n=608, V-SHAPE DEAD |
+| FEE-AWARE-BACKTEST-FINDINGS.md | Post-fee verdict: dead on Binance (0.1% RT), alive on MEXC 0/0 (ALL-DOWN +0.073%/tr, ALL-DOWN+UP-VOL +0.086%/tr, BEAT +0.249%/tr) |
 | QUANTUM-HIERARCHY-FINDINGS.md | Candles are RESULTS not representation: identity downward 96.6% exact, 1m path matrix rank ~1, chain trade→1m→5m→15m→1h verified |
 | ELECTRON-CLOUD-FINDINGS.md | Atom/time-plane model: price shells + time orbits real, quanta NOT random (CV=78, power-law 1.21), equation R² OOS 0.087, direction not predictable |
 | HAWKES-FIT-FINDINGS.md | The proper self-excitation equation — REVISED after same-ms aggregation: branching 0.276, arrival beats Poisson, count does NOT |

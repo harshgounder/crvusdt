@@ -230,3 +230,25 @@ resource limitation might have fallen off?"
 - Kaggle GPU IS for: deep learning on order flow (needs weeks of data
   first), MCMC Bayesian Hawkes, 526-coin correlation battery v2.
 - Doc: COMPUTE-AUDIT-FINDINGS.md
+
+---
+
+## Phase L — fee-aware 5m backtest + recorder hardening (2026-08-12 afternoon)
+
+- User: "yes lets do that" → executed steps 0-1 of the re-ranked sequence.
+- STEP 0 — RECORDER GAP ROOT-CAUSED (the electron-cloud 20:00-02:00 hole):
+  last trade 08-11 20:07:33 UTC, first 08-12 03:08:05 UTC (7.01h). journalctl:
+  laptop SUSPENDED 21:03 (16m46s), resumed 21:20 — websocket never recovered,
+  process alive writing NOTHING. NOT a dead market. Fix: crv-recorder.service
+  (systemd user, Restart=always) + crv-watchdog.timer (5min liveness probe on
+  trades file, restart if silent). Pitfall: RuntimeMaxSec=0 = expire immediately
+  in this systemd → removed. Verified: active, writing, watchdog probes OK.
+- STEP 1 — FEE-AWARE BACKTEST (scripts/fee-aware-backtest.py): hold-the-bar
+  long on pattern bars, Binance 0.1% RT vs MEXC 0/0 vs +0.01% slip, per-coin +
+  pooled. Caught my OWN pooling bug mid-run (concat masks+concat prices =
+  impossible pooled win < every per-coin win) → pooled per-coin NET RETURNS.
+- VERDICT: BINANCE DEAD (47.3%/51.3% win after fees, negative mean/tr; only
+  47-51% of trades move >0.1%). MEXC ALIVE: ALL-DOWN +0.073%/tr (+112.9% cum,
+  n=1547), ALL-DOWN+UP-VOL +0.086%/tr (+59.2%, n=690), BEAT star +0.249%/tr
+  (59.4%, n=281). BICO negative even fee-free. Still NOT 10%/day — but the
+  FIRST post-fee-positive micro pattern. Doc: FEE-AWARE-BACKTEST-FINDINGS.md.

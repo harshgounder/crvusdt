@@ -88,8 +88,17 @@ Every user idea is logged verbatim in USER-IDEAS-LOG.md (append-only).
 - Strategy: validated out-of-sample, spec awaiting external verification (review received)
 - Correlation study: v1+v2 batteries DONE (526 coins + 12 macro) — v3 pending
 - Recorder: LIVE (L2/trades/liqs/OI/funding → data/live/, gitignored)
-- Quantum lane (2026-08-12): ideas #13-16 done — hierarchy, electron
-  cloud, Hawkes (revised), incremental fit, compute audit. All pushed.
-- Next: fee-aware 5m backtest of ALL-DOWN+UP-VOL → regime-condition the
-  micro patterns → per-session Hawkes fits → deep learning on order flow
-  (once the recorder has weeks of data)
+- Quantum lane (2026-08-12): ideas #13-17 done — hierarchy, electron
+  cloud, Hawkes (revised), incremental fit, compute audit, fee-aware
+  backtest. All pushed.
+- FEE VERDICT (2026-08-12): validated 5m patterns NOT tradeable on Binance
+  (0.1% round trip eats the edge — negative mean/tr). TRADEABLE on MEXC
+  0/0: ALL-DOWN +0.073%/tr (+112.9% cum, n=1547), ALL-DOWN+UP-VOL
+  +0.086%/tr (+59.2%, n=690); BEAT is the star (+0.249%/tr, 59.4% win).
+  First post-fee-positive micro pattern in the lab — but still NOT 10%/day.
+- Recorder: systemd-hardened (crv-recorder.service + crv-watchdog.timer,
+  restarts on silent-websocket wedge — root cause of the 7h data hole:
+  laptop suspend killed the stream, process stayed alive writing nothing)
+- Next: paper-trade BEAT ALL-DOWN+UP-VOL on MEXC → per-session Hawkes
+  fits (03:00/16:00/17:00 UTC orbits) → intensity-as-feature on the
+  backtest → deep learning on order flow (once recorder has weeks of data)
