@@ -350,3 +350,11 @@ resource limitation might have fallen off?"
 - TOPOLOGY-NEXT-PLAN.md updated: Phase 0a = venue re-selection, Phase 1 fee
   engine now runs Hyperliquid 0.09%/0.06% + Binance USDC-M + Lighter 0/0.
   Phase 0b marked DONE (X1 FAILED). S3 = paper-trade on Hyperliquid/USDC-M.
+
+## Phase N6 — Phase 1a Fee Engine (venue set)
+
+- Ran scripts/fee-engine-venues.py: 7 venue×mode scenarios on the survivor
+  pattern. PASS — edge survives 5/7. BEAT ALL-DOWN+UP-VOL survives every
+  cell incl. Binance USDT-M taker-taker (+0.149%/tr). BICO negative even
+  fee-free → drop from pooled. Maker-taker = optimistic (limit fill).
+  Doc: FEE-ENGINE-VENUES-FINDINGS.md. Commit + push pending.
