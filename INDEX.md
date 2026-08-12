@@ -82,6 +82,7 @@
 | ZOO-WALK-FORWARD-FINDINGS.md | ALL 9 positive cells OOS-tested (frozen-param 11-fold) — 4 survive (all CRV 1h), 5 die |
 | PNL-DASHBOARD.md | Exhaustive daily/weekly/monthly/total PnL for the 2 validated strategies |
 | GOAL-10PCT-DAY.md | 10%/day feasibility: lever map, sizing sim, verdict (27x gap) |
+| scripts/aggressive-paths.py | 10%/day engine: sizing sim (11 folds), aggressive param grid, multi-coin generalization |
 | results/zoo/zoo-results.csv | All 1280 cells (coin, timeframe, strategy, params, net, trades, wr) |
 | results/pnl-dashboard.csv | Daily/weekly/monthly bucket table for both strategies |
 | scripts/strategy-zoo.py | The zoo engine (importable — __main__ guard) |
