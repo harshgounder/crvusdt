@@ -1,0 +1,86 @@
+# SESSION-LOG-2026-08-12.md — OOS validation of the unit-vector patterns
+
+> Continuation of 2026-08-11 (candle-vectors phase). User: "yes pick it from
+> there" — the natural next step was OOS validation of the ALL-DOWN 53.5% edge.
+
+## Context
+
+2026-08-11 in-sample findings (CANDLE-VECTORS-FINDINGS.md): ALL-DOWN 1m → next
+5m up 53.5% (1.22x, n=198), V-SHAPE 49.8%, INV-V 48.5%, ALL-UP 46.2%, MIXED
+43.6% (base). Feature-space: ALL-DOWN+UP-VOL 53.7% (1.23x). All in-sample, 90d,
+CRV only. Caveat in the doc: "Needs OOS validation before it's tradeable."
+
+## OOS design (honest)
+
+1. CRV temporal split (weak OOS — patterns were found on the full 90d):
+   train = first 60d, test = last 30d.
+2. CROSS-COIN (TRUE OOS): BICO, HOME, BEAT — the validated mean-reversion
+   picks from the zoo walk-forward. Fresh 90d 1m+5m pulls (129,600 bars each,
+   zero gaps). NEVER touched during pattern discovery.
+3. Verdict gate: same-direction lift in >=2/3 coins with n>=30 AND aggregate
+   lift > 1.0x.
+
+## Data
+
+- Verified: CRV 1m-90d = 129,601 rows, zero gaps, May 13 → Aug 11 2026.
+- Confirmed garbage: klines-1m-400d.csv.gz has NO timestamps (open,high,low,
+  close,volume,quotevol only) — 400d sub-1h unusable, as memory said.
+- 90d/ universe folder = close-only series, no OHLC — not usable for
+  decomposition.
+- Fetched fresh: klines-{1m,5m}-90d-{BICOUSDT,HOMEUSDT,BEATUSDT}.csv.gz
+  (129,603 / 129,602 / 129,602 1m bars; 25,921 5m bars each).
+
+## Results
+
+### Sanity: in-sample reproduction EXACT (all 6 patterns match 08-11 numbers)
+
+### CRV temporal split
+- ALL-DOWN: train 56.6% (1.28x, n=143) → test 45.5% (1.07x, n=55). Lift shrank
+  but stayed >1.0x. Direction (fade) held.
+- V-SHAPE/INV-V/ALL-UP: all >1.0x in test, small n (55-65).
+
+### TRUE OOS — cross-coin verdict gate
+| pattern | BICO | HOME | BEAT | pooled | verdict |
+|---|---|---|---|---|---|
+| ALL-DOWN | 1.12x | 1.12x | 1.18x | 54.6% (n=1349) | VALIDATED |
+| INV-V | 1.10x | 1.10x | 1.11x | 52.7% (n=1413) | VALIDATED |
+| ALL-DOWN+UP-VOL | 1.15x | 1.11x | 1.19x | 55.3% (n=608) | VALIDATED |
+| ALL-UP | 1.03x | 1.06x | 0.95x | 47.8% (n=1365) | FLAT (1.01x) |
+| V-SHAPE | 1.11x | 0.98x | 0.93x | 46.7% (n=1438) | NOT-VALIDATED |
+
+## Key findings
+
+1. ALL-DOWN is REAL — first micro-scale pattern in the program to pass a true
+   OOS gate. 3/3 coins, n=1349, 54.6% vs 47.0% pooled base.
+2. ALL-DOWN+UP-VOL is REAL and the best — 55.3% pooled (1.17x), n=608.
+   Volume refines price-only, consistent with feature-space finding.
+3. INV-V is REAL but weaker — 52.7% (1.12x). Same fade family.
+4. ALL-UP is FLAT (1.01x) — in-sample 1.06x was noise. Do not trade.
+5. V-SHAPE is DEAD (0.99x) — in-sample 1.14x was CRV-specific overfitting.
+   Two patterns that looked equally good in-sample split into dead vs real.
+   This is the whole point of OOS testing.
+6. Edge is modest: ~55% next-up on ~47% base = 1.15x. Fee survival is a
+   separate question (limits-function: only 50.5% of 5m candles have max-win
+   > 0.1% round-trip).
+
+## Caveats
+
+- Same exchange (Binance fapi), small-cap perps — venue/asset-class specific?
+- 90d window only, no regime diversity beyond it.
+- Directional edge, NOT a PnL strategy. Entry/exit/sizing/fees untested.
+- ALL-DOWN+DN-VOL mixed (0.82/1.04/1.23x) — not validated, do not use.
+
+## Files
+
+- scripts/oos-validate-candle-vectors.py — the OOS engine
+- OOS-VALIDATION-FINDINGS.md — full writeup
+- data: klines-{1m,5m}-90d-{BICOUSDT,HOMEUSDT,BEATUSDT}.csv.gz (fresh pulls)
+
+## Next steps (open)
+
+- Fee-aware backtest of ALL-DOWN+UP-VOL as an actual 5m strategy (entry at
+  close of the 5m bar, exit next bar, MEXC 0/0 fees vs Binance taker 0.05%).
+- Regime conditioning: does the edge concentrate in the choppy-day ×
+  range-hour money cell (regime-map finding)?
+- Extend to 5m→15m cross-coin (does the fade survive the next scale?).
+- Live paper-trade the pattern on the 5m recorder data.

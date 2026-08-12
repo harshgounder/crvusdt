@@ -53,4 +53,8 @@
 - ACTION: scripts/limits-function.py — max loss (open→low) and max win (open→high) per 1m/5m/15m/1h + the aggregation chain (5m limit as envelope of 5 1m vectors) + amplification + fee reality
 - RESULT: 1m is a fee trap — only 19.8% of 1m candles have max win > 0.1% round-trip fees (5m 50.5%, 15m 69.8%, 1h 89.3%). Limits scale ~2x per timeframe step. Aggregation limit is an ENVELOPE (med amplification 1.00x — the 5m limit is usually just the worst single 1m component, NOT the sum). Extreme is inside the candle 66-72% of the time. 1h tail unbounded: max loss +69.68% (the 2025-10-10 crash candle).
 
+### 12. "yes pick it from there" (2026-08-12 — OOS validation of the unit-vector patterns)
+- ACTION: scripts/oos-validate-candle-vectors.py — CRV temporal split (60d/30d) + TRUE OOS cross-coin (BICO/HOME/BEAT, fresh 90d 1m+5m pulls, never touched during discovery) + verdict gate (>=2/3 coins >1.0x AND agg lift >1.0x)
+- RESULT: ALL-DOWN VALIDATED (3/3 coins, pooled 54.6% vs 47.0% base, n=1349). ALL-DOWN+UP-VOL VALIDATED and BEST (3/3, 55.3%, n=608). INV-V VALIDATED but weaker (3/3, 52.7%, n=1413). ALL-UP FLAT (1.01x — in-sample 1.06x was noise). V-SHAPE DEAD (0.99x — in-sample 1.14x was CRV-specific overfitting). First micro-scale pattern to pass a true OOS gate. Doc: OOS-VALIDATION-FINDINGS.md.
+
 <!-- every new user idea gets appended below this line -->
