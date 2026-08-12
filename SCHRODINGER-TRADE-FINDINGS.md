@@ -101,6 +101,11 @@ splits ALL-DOWN at 1m/5m does NOT split the trade-wave at 5s.
 - Next step if pursued: does mid-price trough at the END of an ALL-DOWN
   1m bar add to the 54.6% OOS edge? (The stacking question — needs the
   OOS gate before any belief.)
+- STACKING TEST ATTEMPTED (2026-08-13): 0 ALL-DOWN bars in the 37.4h
+  tape window (pattern is ~3.8% of bars; 37.4h ≈ 37 expected, got 0).
+  The stacking question CANNOT be answered with current tape — needs
+  the 2-week accumulation the plan already calls for. Honest: no
+  number, no claim.
 
 ## FILES
 
