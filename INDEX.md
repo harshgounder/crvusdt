@@ -135,4 +135,6 @@ The 1h-400d-ts file is clean (re-pulled with timestamps).
 | scripts/incremental-hawkes.py | O(n) truncated intensity, EM closed-form, online SGD trajectory, text-grid surface |
 | TOPOLOGY-SYLLABUS-SWEEP-FINDINGS.md | Full topology syllabus measured: 14/17 flat, box-dim + Takens mild, ALL-DOWN×LOW-H1 = CRV 1.16x BEAT 1.14x |
 | scripts/topology-syllabus-sweep.py | 17-feature topology sweep engine (ripser H0/H1, ECC, winding, Takens, box-dim, braid) |
+| OFI-EXTRACTOR-FINDINGS.md | Phase 3 OFI pipeline built: recorder upgraded (u/U + snaps + on_open anchor), EXACT/APPROX extractor; APPROX structurally invalid on unanchored tape (NOT shipped); EXACT verdict pending on anchored tape (2wk) |
+| scripts/ofi-extractor.py | OFI extractor: EXACT (book reconstruction, span-acceptance) + APPROX (old tape, artifact-only); labels from fresh 5m klines |
 | data/live/trades/*.jsonl | The quantum data (live recorder, growing, gitignored) |

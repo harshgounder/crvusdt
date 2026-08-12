@@ -39,7 +39,8 @@ def on_message(ws, message):
         msg = json.loads(message)
         e = msg.get("e", "?")
         if e == "depthUpdate":
-            append("l2", {"t": msg.get("E"), "b": msg.get("b", [])[:50], "a": msg.get("a", [])[:50]})
+            append("l2", {"t": msg.get("E"), "u": msg.get("u"), "U": msg.get("U"),
+                          "b": msg.get("b", [])[:50], "a": msg.get("a", [])[:50]})
         elif e == "trade":
             # NOTE: @aggTrade stream delivers NOTHING on fstream (verified
             # 2026-08-11: 0 msgs for CRVUSDT AND BTCUSDT over 30s). @trade
@@ -60,30 +61,56 @@ def on_close(ws, code, msg):
 
 def on_open(ws):
     print(f"WS open: {SYM} streams", flush=True)
+    # Fresh book anchor at EVERY (re)connect: REST /depth right after the
+    # stream opens. Binance diffDepth anchoring: accept events where
+    # U <= lastUpdateId+1 <= u (event spans the snapshot ID). Without a
+    # fresh anchor per reconnect, u/U continuity is broken all night.
+    import urllib.request
+    try:
+        req = urllib.request.Request(
+            "https://fapi.binance.com/fapi/v1/depth?symbol=CRVUSDT&limit=50",
+            headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            d = json.loads(r.read().decode())
+        append("snaps", {"t": d.get("E") or int(time.time()*1000),
+                         "u": d.get("lastUpdateId"),
+                         "b": d.get("bids", []), "a": d.get("asks", []),
+                         "anchor": "on_open"})
+        print(f"anchor snap @ on_open: u={d.get('lastUpdateId')}", flush=True)
+    except Exception as ex:
+        print(f"anchor snap err: {ex}", flush=True)
 
 def periodic_snapshots():
-    """Every 5m: OI, taker ratio, funding (if due), top L/S ratios."""
+    """Every 5m: OI, taker ratio, funding (if due), top L/S ratios.
+    Every 60s: full-book depth snapshot (anchor for EXACT OFI)."""
     import urllib.request
     def get(url):
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=20) as r:
             return json.loads(r.read().decode())
     last_fund = 0
+    last_depth = 0
     while True:
         try:
+            now = int(time.time()*1000)
+            if now - last_depth > 60000:
+                d = get(f"https://fapi.binance.com/fapi/v1/depth?symbol=CRVUSDT&limit=50")
+                append("snaps", {"t": d.get("E") or now,
+                                 "u": d.get("lastUpdateId"),
+                                 "b": d.get("bids", []), "a": d.get("asks", [])})
+                last_depth = now
             oi = get("https://fapi.binance.com/fapi/v1/openInterest?symbol=CRVUSDT")
-            append("oi", {"t": int(time.time()*1000), "oi": oi.get("openInterest")})
+            append("oi", {"t": now, "oi": oi.get("openInterest")})
             tk = get("https://fapi.binance.com/futures/data/takerlongshortRatio?symbol=CRVUSDT&period=5m&limit=1")
             if tk:
                 append("taker", {"t": tk[0].get("timestamp"), "r": tk[0].get("buySellRatio")})
-            now = int(time.time()*1000)
             if now - last_fund > 8*3600000:
                 fr = get("https://fapi.binance.com/fapi/v1/premiumIndex?symbol=CRVUSDT")
                 append("funding", {"t": now, "r": fr.get("lastFundingRate"), "mark": fr.get("markPrice")})
                 last_fund = now
         except Exception as ex:
             print(f"snapshot err: {ex}", flush=True)
-        time.sleep(300)
+        time.sleep(60)
 
 def main():
     hours = float(sys.argv[1]) if len(sys.argv) > 1 else 0

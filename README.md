@@ -113,3 +113,12 @@ Every user idea is logged verbatim in USER-IDEAS-LOG.md (append-only).
   50.8% (1.16x), BEAT 56.8% (1.14x) — topological cleanliness adds to
   Morse depth. Research lane: 10× ultra8x Parallel runs in flight.
   Doc: TOPOLOGY-SYLLABUS-SWEEP-FINDINGS.md
+- **PHASE 3 OFI (2026-08-12)**: order-flow-imbalance pipeline built.
+  Recorder upgraded: u/U seq ids + 60s full-book snaps + on_open anchor
+  per reconnect. scripts/ofi-extractor.py: EXACT mode (book
+  reconstruction, span-acceptance, anchor-gap bars dropped) + APPROX
+  mode (old unanchored tape). HONEST: APPROX is structurally invalid on
+  unanchored diffDepth (+0.18 artifact = stream refresh asymmetry, NOT
+  OFI) — numbers not shipped. EXACT verdict pending: needs >=1 day
+  anchored tape for pipeline check, 2wk for OOS. Nightly cron (02:00)
+  re-runs + telegrams. Doc: OFI-EXTRACTOR-FINDINGS.md

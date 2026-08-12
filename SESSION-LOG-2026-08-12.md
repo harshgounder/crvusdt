@@ -377,3 +377,18 @@ resource limitation might have fallen off?"
   asymmetry (WF runs on ALL bars, gates 1/3 on ALL-DOWN) + elder-rule
   simplification (global min gets finite merge). Robustness check
   (ALL-DOWN-conditioned WF) run in verifier — verdict expected unchanged.
+
+## Phase N8 — Phase 3 OFI Extractor (pipeline built, verdict pending)
+
+- Recorder upgrade (l2-recorder.py): u/U seq ids on every depthUpdate,
+  60s full-book REST snaps (data/live/snaps/), on_open anchor per ws
+  reconnect (verified u=11272718917169). systemd restart ok.
+- scripts/ofi-extractor.py: EXACT mode (book reconstruction, span
+  acceptance U <= lastUpdateId+1 <= u, anchor-gap bars dropped, cov>=0.9)
+  + APPROX mode (old unanchored tape).
+- HONEST FINDING: APPROX structurally invalid on unanchored diffDepth —
+  +0.18 mean, 332/336 positive = stream refresh asymmetry, not OFI.
+  NOT shipped as findings. Caught in self-review.
+- EXACT pending: anchored tape started 2026-08-12 23:47 UTC; >=1 day for
+  pipeline check, 2wk for verdict. Nightly cron (02:00) re-runs + telegrams.
+- Doc: OFI-EXTRACTOR-FINDINGS.md. Commit pending.
