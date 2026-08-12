@@ -199,3 +199,27 @@ matplotlib rn" (no plots — text grid surface).
 - Next: per-session fits (the orbits), marked Hawkes (size), two-timescale,
   local intensity as strategy feature.
 - Doc: INCREMENTAL-HAWKES-FINDINGS.md
+
+---
+
+## Phase J — COMPUTE AUDIT (idea #16, 2026-08-12 — "run these on my kaggle gpu?")
+
+User: "if u want we could run these on my kaggle gpu time and all?? like
+idk if all that u did here was taht accurate and with the time and
+resource limitation might have fallen off?"
+
+- GPU verdict: NO change to any number. Datasets tiny (66k events max,
+  129k bars), algorithms sequential (Hawkes recursion doesn't
+  parallelize), scripts run in seconds-to-minutes on CPU.
+- REAL accuracy limits found: (1) ONE DAY of trade data — all quantum
+  numbers are one-day estimates, waiting problem not compute problem;
+  (2) the old hawkes-fit.py had TWO bugs: order-splitting artifact
+  (79.2% of fills same-ms splits) AND bounds too tight (beta bound 100
+  vs true optimum ~170-435).
+- VERIFIED FIX: patched hawkes-fit.py (same-ms aggregation + wider
+  bounds) -> MLE lands alpha=46.8, beta=169.7, branching 0.276 — no
+  longer pinned at bounds, consistent with EM (0.004-0.24) and surface
+  ridge (0.2-0.5). Three methods now AGREE: branching small + subcritical.
+- Kaggle GPU IS for: deep learning on order flow (needs weeks of data
+  first), MCMC Bayesian Hawkes, 526-coin correlation battery v2.
+- Doc: COMPUTE-AUDIT-FINDINGS.md

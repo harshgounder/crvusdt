@@ -103,6 +103,20 @@ def simpson38_int(x, y):
 
 def main():
     ts, p, q, m = load_trades()
+    # ---- same-ms aggregation (the order-splitting fix from idea #15)
+    # the @trade stream emits every FILL; one market order hitting the book
+    # produces multiple fills at the same ms. Treat same-ms as ONE event.
+    uniq, inv = np.unique(ts, return_inverse=True)
+    if len(uniq) < len(ts):
+        p_agg = np.zeros(len(uniq)); q_agg = np.zeros(len(uniq)); m_agg = np.zeros(len(uniq), dtype=bool)
+        for i in range(len(uniq)):
+            sel = inv == i
+            p_agg[i] = p[sel][-1]
+            q_agg[i] = q[sel].sum()
+            m_agg[i] = m[sel][-1]
+        ts, p, q, m = uniq, p_agg, q_agg, m_agg
+        print(f"same-ms aggregation: {len(inv)} fills -> {len(uniq)} quanta "
+              f"({100*(1-len(uniq)/len(inv)):.1f}% were order-splitting)")
     print("=" * 70)
     print("HAWKES FIT — the proper equation for the electron cloud")
     print("=" * 70)
@@ -128,7 +142,7 @@ def main():
     beta0 = 1.0 / max(np.median(np.diff(t_fit)), 1e-3)
     res = minimize(hawkes_negll, [mu0, 0.5 * beta0, beta0], args=(t_fit, T_fit),
                    method="L-BFGS-B",
-                   bounds=[(1e-6, 10.0), (1e-6, 50.0), (1e-4, 100.0)],
+                   bounds=[(1e-6, 10.0), (1e-6, 5000.0), (1e-4, 10000.0)],
                    options={"maxiter": 500})
     mu, alpha, beta = res.x
     print(f"   mu    = {mu:.4f} trades/s  ({mu*3600:.1f}/hour baseline)")
