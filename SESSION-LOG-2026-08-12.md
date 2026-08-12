@@ -401,3 +401,14 @@ resource limitation might have fallen off?"
   and red_len is CONSTANT — its "4/4 monotone" was a rank-split artifact
   on a constant array. Both killed honestly, doc flags them. Knot-family
   prior now dead twice. Doc: BRAID-4STRAND-FINDINGS.md.
+
+## Phase N10 — Schrödinger Trade (ideas #24/25/26)
+
+- scripts/schrodinger-trade.py + mid-price analysis: bursts CONFIRMED
+  (CV 28.3). Collapse EARLY-resolves (falsifies late-collapse of #24).
+  TROUGH=BUY CONFIRMED on mid-price: next-1 72.4% (1.47x, CI 70.8-73.9,
+  base 49.2%), next-5 55.3% (1.12x). CREST=SELL FALSIFIED (crest->buy
+  1.26x then 1.02x) — trough>crest asymmetry CONFIRMED. Trade-price
+  extrema = bid-ask bounce artifact (killed). Burst-end->5m FLAT.
+  Topology layer FLAT (1.02x). Verified 24/24 (hermes-verify-schrodinger,
+  bootstrap CIs). Doc: SCHRODINGER-TRADE-FINDINGS.md.

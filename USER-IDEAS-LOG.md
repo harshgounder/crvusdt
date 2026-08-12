@@ -126,3 +126,10 @@
 ### 23b. (2026-08-13) Phase 5 — 4-strand braid (measure-it-anyway, 10% conf)
 - ACTION: scripts/braid-4strand.py — 4 synchronized coins (CRV/BICO/HOME/BEAT) 5m closes as 4 strands of a B4 braid; per-bar features over trailing 25x5m window: cross_rate (rank-order churn), gen_imb (generator sign imbalance), red_len (light-reduced word length). Timestamp-intersected alignment (files differ by 1 bar at the tail). Rank-based tertiles (percentile splits degenerate on discrete features).
 - RESULT: **3/3 KILL.** cross_rate flat (1/4 mono, direction inconsistent). gen_imb DUPLICATE of cross_rate (corr 0.9995 — all words all-same-sign, 1.3M+ vs 263K−). red_len CONSTANT (std=0, light_reduce never fires — 0/2000 words reduced); its 4/4 "monotone" was a rank-split artifact on a constant array, NOT a signal — flagged honestly, killed. Knot-family prior now measured TWICE (knot DEAD + braid KILL) — no further knot-theoretic features worth building. Doc: BRAID-4STRAND-FINDINGS.md.
+
+### 24/25/26-RESULT (2026-08-13) — Schrödinger trade / trough=bu
+[truncated]
+
+### 24/25/26-RESULT (2026-08-13) -- Schrodinger trade / trough=buy / superposition
+- ACTION: scripts/schrodinger-trade.py -- burst structure, superposition collapse (early-vs-late decidedness), trade-price AND mid-price extrema, burst-end->next-5m, sublevel-persistence topology layer. 583,907 trades / 37.4h tape.
+- RESULT: bursts CONFIRMED (CV 28.3, median 14/burst). Collapse EARLY-resolves (falsifies late-collapse). TROUGH=BUY CONFIRMED on MID-price: next-1 72.4% (1.47x, CI 70.8-73.9 vs base 49.2%), next-5 55.3% (1.12x). CREST=SELL FALSIFIED (crest->buy 1.26x next-1, dies 1.02x next-5) -- but trough>crest asymmetry CONFIRMED exactly as user predicted. Trade-price extrema = bid-ask bounce artifact (killed in self-review). Burst-end->5m FLAT. Topology layer FLAT (1.02x). Doc: SCHRODINGER-TRADE-FINDINGS.md.
