@@ -12,6 +12,7 @@
 | EXTERNAL-REVIEW-20260811.md | Independent critique of STRATEGY-SPEC v1.1 (received, analysis pending) |
 | CRV-DATA-MAP.md | Every data source for CRVUSDT + coverage audit (✅/🟡/⬜/🔒) |
 | SESSION-LOG-2026-08-11.md | Full session record (coin selection → data → factors → strategy → correlation study) |
+| SESSION-LOG-2026-08-12.md | OOS validation, quantum hierarchy, electron cloud, Hawkes fit + audit revisions |
 | CONTINUATION-20260811.md | Next-window handoff (read this first) |
 | README.md | Repo overview |
 
