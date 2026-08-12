@@ -47,6 +47,13 @@ P5 total variation, A1 Rips H1 max, A2 H1 count, A3 ECC mean,
 A4 winding, A5 coarse/fine, D2 flow divergence, D3 flow curl,
 D4 intrinsic dim, G1 braid complexity.
 
+> ⚠️ BOUNDARY NOTE (verifier transparency, 2026-08-12): 4 of the 14 "flat"
+> features sit at 1.031-1.035 unrounded (tv 1.0322, ecc 1.0316, div 1.0331,
+> idim 1.0326) — inside the printed 1.03 band at 2dp precision but right at
+> the edge. Not signals, but not dead-clean either. The 3 genuinely
+> non-flat features are exactly boxdim (1.0704), takens (1.0639), braid
+> (1.0499).
+
 ### MILD (consistent 3/4 coins, 0.92→1.07x)
 - **P6 box dimension**: high box-dim (rougher path) → next-up 46-50%
   vs 41-43% for smooth. CRV 0.95→1.05x, BICO 0.92→1.07x, HOME 0.93→1.07x,
