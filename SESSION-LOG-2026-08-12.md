@@ -252,3 +252,24 @@ resource limitation might have fallen off?"
   n=1547), ALL-DOWN+UP-VOL +0.086%/tr (+59.2%, n=690), BEAT star +0.249%/tr
   (59.4%, n=281). BICO negative even fee-free. Still NOT 10%/day — but the
   FIRST post-fee-positive micro pattern. Doc: FEE-AWARE-BACKTEST-FINDINGS.md.
+
+---
+
+## Phase M — topology lane: CW complexes / Morse / knot + 6D state (2026-08-12 evening)
+
+- User idea #18 + OOB ("do the 6D counter too"). Honest translation before
+  any code: CW = candle IS a 1D cell complex (idea #13 identity) → new layer
+  = 1D sublevel persistence; Morse = pattern zoo IS critical-point
+  classification → new layer = critical-point DEPTH; knot = needs closed 3D
+  loop → (time, price, volume) → projected writhe (low prior, measured
+  anyway); 6D = S(t)=(P,Q,C,A,B) state, 90d gives (P,Q) → Q-path
+  persistence + JOINT P+Q cell.
+- RESULT: MORSE DEPTH IS REAL — ALL-DOWN + high down_grad: BEAT 59.6%
+  (1.20x, n=455), CRV 51.1% (1.17x). JOINT P+Q high-pers 1.08x (3/4
+  coins). V-type depth flat. Window persistence mild monotone. KNOT DEAD
+  (0.99-1.01x all coins). All in-sample → needs OOS gate (next).
+- Debug journey: undefined 'name' → scope bug (ts1/ts5 not returned from
+  build) → None-crash in array comprehensions (BEAT/HOME have incomplete
+  bars) → guard with g() helper. Also USER-IDEAS-LOG order bug (new entry
+  landed above #17) → reordered to newest-at-bottom. 4 debug fixes, all
+  engine-level None/scope, no logic changes.

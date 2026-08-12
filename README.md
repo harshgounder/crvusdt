@@ -88,9 +88,13 @@ Every user idea is logged verbatim in USER-IDEAS-LOG.md (append-only).
 - Strategy: validated out-of-sample, spec awaiting external verification (review received)
 - Correlation study: v1+v2 batteries DONE (526 coins + 12 macro) — v3 pending
 - Recorder: LIVE (L2/trades/liqs/OI/funding → data/live/, gitignored)
-- Quantum lane (2026-08-12): ideas #13-17 done — hierarchy, electron
+- Quantum lane (2026-08-12): ideas #13-18 done — hierarchy, electron
   cloud, Hawkes (revised), incremental fit, compute audit, fee-aware
-  backtest. All pushed.
+  backtest, TOPOLOGY lane (CW/Morse/knot + 6D state). All pushed.
+- TOPOLOGY VERDICT (2026-08-12): Morse depth IS a real splitter —
+  ALL-DOWN + high down_grad = BEAT 59.6% (1.20x, n=455), CRV 51.1%
+  (1.17x). JOINT P+Q persistence 1.08x (3/4 coins). Knot/writhe DEAD
+  at this scale. Needs OOS treatment.
 - FEE VERDICT (2026-08-12): validated 5m patterns NOT tradeable on Binance
   (0.1% round trip eats the edge — negative mean/tr). TRADEABLE on MEXC
   0/0: ALL-DOWN +0.073%/tr (+112.9% cum, n=1547), ALL-DOWN+UP-VOL
