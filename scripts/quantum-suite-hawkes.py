@@ -90,6 +90,9 @@ def main():
         if len(ts_ty) < 100: continue
         def nll(p):
             mu, a, b = np.exp(p)
+            # clamp to sane ranges (beta exploding = degenerate fit)
+            b = min(max(b, 0.001), 50.0)
+            a = min(max(a, 0.0), 0.99)
             dt = np.diff(ts_ty) / 1000.0
             S = 0.0
             ll = 0.0
@@ -108,16 +111,25 @@ def main():
             ll -= mu * T + comp
             return -ll
         res = minimize(nll, [math.log(0.5), math.log(0.1), math.log(1.0)],
-                       method="Nelder-Mead", options={"maxiter": 1500, "xatol": 1e-6, "fatol": 1e-6})
+                       method="L-BFGS-B",
+                       bounds=[(math.log(1e-4), math.log(10.0)),
+                               (math.log(1e-6), math.log(0.99)),
+                               (math.log(0.001), math.log(50.0))],
+                       options={"maxiter": 1500})
         mu, a, b = np.exp(res.x)
         print(f"  {name}: mu={mu:.4f}/s alpha={a:.3f} beta={b:.3f} branching={a:.3f}")
 
     # ── 2. multivariate 2x2 ──
     print("\n[2] MULTIVARIATE 2x2 (exp kernel)")
+    # bounds: mu in [1e-4, 10], alpha in [1e-6, 0.99], beta in [0.001, 50]
+    bnds = ([(math.log(1e-4), math.log(10.0))] * 2
+            + [(math.log(1e-6), math.log(0.99))] * 4
+            + [(math.log(0.001), math.log(50.0))] * 4)
     res = minimize(neg_ll_mv,
                    [math.log(0.4), math.log(0.4), 0, 0, 0, 0, math.log(1), math.log(1), math.log(1), math.log(1)],
                    args=(ts_fit_s, types_fit_s),
-                   method="Nelder-Mead", options={"maxiter": 3000, "xatol": 1e-6, "fatol": 1e-6})
+                   method="L-BFGS-B", bounds=bnds,
+                   options={"maxiter": 3000})
     mu = np.exp(res.x[:2])
     alpha = np.exp(res.x[2:6]).reshape(2, 2)
     beta = np.exp(res.x[6:10]).reshape(2, 2)
@@ -133,7 +145,7 @@ def main():
     print(f"  branching matrix: [[{br[0,0]:.3f},{br[0,1]:.3f}],[{br[1,0]:.3f},{br[1,1]:.3f}]]")
     print(f"  spectral radius: {spec:.3f}  ({'subcritical' if spec < 1 else 'CRITICAL/SUPERCRITICAL'})")
 
-    # ── 3. OOS count prediction ──
+    # ── 3. OOS count prediction (recursive O(n)) ──
     print("\n[3] OOS COUNT PREDICTION (Hawkes vs Poisson, 60s windows)")
     win_ms = 60000
     t0 = ts_oos[0]
@@ -146,21 +158,25 @@ def main():
         actual[i] = np.sum((ts_oos >= lo) & (ts_oos < hi))
     poisson_rate = len(ts_oos) / (t1 - t0) * win_ms
     poisson_pred = np.full(n_wins, poisson_rate)
-    # Hawkes expected count per window: integrate intensity (approx: intensity at window start * win)
+    # Hawkes expected count per window via recursive intensity (O(n) total)
     hawkes_pred = np.zeros(n_wins)
-    all_ts = ts
+    # walk events once, maintaining S (sum of exp(-beta*age) per target x source)
+    S = np.zeros((2, 2))
+    ev_idx = 0
+    n_ev = len(ts)
     for i in range(n_wins):
         lo = t0 + i * win_ms
-        past = all_ts[all_ts < lo]
-        if len(past) == 0:
-            hawkes_pred[i] = mu.sum() * win_ms / 1000
-            continue
-        # recursive sum over past events
-        S = np.zeros((2, 2))
-        for j in range(len(past)):
-            age = (lo - past[j]) / 1000.0
-            if age <= 0: continue
-            S += np.exp(-beta * age)  # contribution of each past event (approx: type-agnostic)
+        # advance S to time lo
+        while ev_idx < n_ev and ts[ev_idx] < lo:
+            if ev_idx > 0:
+                d = (ts[ev_idx] - ts[ev_idx-1]) / 1000.0
+                S *= np.exp(-beta * d)
+            S[types[ev_idx], types[ev_idx]] += 1.0
+            ev_idx += 1
+        # decay S from last event to lo
+        if ev_idx > 0:
+            d = (lo - ts[ev_idx-1]) / 1000.0
+            S *= np.exp(-beta * d)
         lam = mu.sum() + np.sum(alpha * S)
         hawkes_pred[i] = lam * win_ms / 1000
     mae_poisson = np.mean(np.abs(actual - poisson_pred))
@@ -169,19 +185,27 @@ def main():
     print(f"  MAE Poisson: {mae_poisson:.2f}  MAE Hawkes: {mae_hawkes:.2f}  "
           f"improvement: {(1 - mae_hawkes/mae_poisson)*100:.1f}%")
 
-    # ── 4. time-rescaling KS ──
+    # ── 4. time-rescaling KS (recursive O(n)) ──
     print("\n[4] TIME-RESCALING RESIDUALS (KS on OOS)")
     resids = []
     t0f = ts_fit[0]
+    # walk OOS events, maintaining E = sum exp(-beta*age) per target x source
+    E = np.zeros((2, 2))
+    cnt = np.zeros((2, 2))
+    ev_idx = 0
     for i in range(len(ts_oos)):
         ti = ts_oos[i]
-        past = all_ts[all_ts < ti]
-        comp = 0.0
-        for j in range(len(past)):
-            age = (ti - past[j]) / 1000.0
-            if age <= 0: continue
-            comp += alpha.sum() * (1 - np.exp(-beta.max() * age))
-        comp += mu.sum() * (ti - t0f) / 1000.0
+        while ev_idx < len(ts) and ts[ev_idx] < ti:
+            if ev_idx > 0:
+                d = (ts[ev_idx] - ts[ev_idx-1]) / 1000.0
+                E *= np.exp(-beta * d)
+            E[types[ev_idx], types[ev_idx]] += 1.0
+            cnt[types[ev_idx], types[ev_idx]] += 1.0
+            ev_idx += 1
+        if ev_idx > 0:
+            d = (ti - ts[ev_idx-1]) / 1000.0
+            E *= np.exp(-beta * d)
+        comp = mu.sum() * (ti - t0f) / 1000.0 + np.sum(alpha * (cnt - E))
         resids.append(comp)
     resids = np.array(resids)
     ks_stat, ks_p = stats.kstest(resids, 'uniform')

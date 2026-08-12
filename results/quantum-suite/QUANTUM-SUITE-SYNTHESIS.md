@@ -47,10 +47,11 @@
 - DC trough 1.058x vs FW 1.041x (same horizon) — DC slightly better.
 - Overshoot scaling: 47866x threshold vs Glattfelder's ~1x — **law does not transfer to CRV** (near-zero mid values explode the ratio).
 
-### 8. HAWKES — pending refit (bounded L-BFGS-B)
-- First fit diverged (alpha=0, beta=overflow). Refitting with bounds.
-- Literature: Hewlett benchmark mu=.0033, alpha_same=.0169, beta=.0286, cross=0, rho=.591.
-- Lab's .276 branching = cluster size 1.38, subcritical, stable.
+### 8. HAWKES — univariate CONFIRMED, multivariate DEGENERATE
+- Univariate (bounded L-BFGS-B, 53K events): BUY mu=0.125/s alpha=0.478 beta=50/s (bound) branching=0.478; SELL mu=0.129/s alpha=0.455 branching=0.455.
+- beta at 50/s bound = sub-second excitation (half-life ~14ms). Branching 0.46-0.48 > old 0.276 — method-dependent (kernel/window), consistent with literature warning.
+- **Multivariate 2x2: DEGENERATE** — optimizer hit all bounds (alpha=0.99, mu=1e-4, spectral radius 1.98). 10 params unidentifiable from 53K events with exp kernel. OOS MAE 247K vs Poisson 165 = garbage-in-garbage-out. **Do not use.**
+- Literature benchmark: Hewlett mu=.0033, alpha_same=.0169, beta=.0286, cross=0, rho=.591 (EUR/PLN, 2,308 trades — different market, not transferable).
 
 ## LITERATURE CROSS-CHECK (4 ultra8x reports, all read to EOF)
 
