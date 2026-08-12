@@ -26,6 +26,29 @@ The inflated numbers were committed in 180ba32, then caught in the
 post-commit self-review (temporal split check). This revision is the
 honest version.
 
+## SELF-REVIEW CATCH #2 (2026-08-13) — cross-coin replication FAILS
+
+The quantum research's Rank-1 test (TROUGH replication by coin, go
+criterion: positive lift in >=3/4 coins) was run by a parallel session
+(quantum-suite-extrema-embargo.py, results/quantum-suite/). Result:
+
+| Coin | TROUGH lift, NO embargo | TROUGH lift, WITH embargo |
+|---|---|---|
+| CRV (mid-price tape) | 1.10x | 1.08x (survives) |
+| BICO (1m close-price) | 1.65-1.72x | 0.93-0.95x (DIES) |
+| HOME (1m close-price) | 1.85-1.87x | 0.91-0.97x (DIES) |
+| BEAT (1m close-price) | 1.95x | 0.97-0.99x (DIES) |
+
+The no-embargo lifts (1.6-1.9x) are LOOKAHEAD-CONTAMINATED: the trough
+is only confirmed at i+W, and by then the bounce already happened. With
+the honest embargo (predict AFTER confirmation), the signal dies on
+3/4 coins. The go criterion (>=3/4) FAILS: 1/4 (CRV only).
+
+**The trough=buy signal is CRV-mid-price-specific, NOT a general law.**
+The cross-coin replication fails. The CRV result (1.08x embargoed)
+survives but is a single-coin effect — possibly a CRV microstructure
+quirk (thin book, wide spread) rather than a universal trough mechanic.
+
 ## THE MEASUREMENTS (583,907 trades, 37.4h tape, 2026-08-11/12)
 
 ### 1. Burst structure — CONFIRMED
@@ -85,17 +108,19 @@ splits ALL-DOWN at 1m/5m does NOT split the trade-wave at 5s.
 |---|---|---|
 | #24 bursts real | burst structure | CONFIRMED (CV 28.3) |
 | #24 collapse at decision | early-vs-late decidedness | EARLY resolve (falsifies late-collapse) |
-| #25 trough=buy | mid-price next-1 (full sample) | CONFIRMED weakly 1.10x CI99[1.08,1.11] |
+| #25 trough=buy | mid-price next-1 (full sample) | CONFIRMED weakly on CRV 1.10x CI99[1.08,1.11] — FAILS cross-coin (0/3 with embargo) |
 | #25 crest=sell | mid-price next-1 | FALSIFIED (crest→buy 1.05x) |
-| #25 trough cleaner than crest | asym next-1/next-5 | CONFIRMED (1.10>1.05, 1.07>1.02) |
+| #25 trough cleaner than crest | asym next-1/next-5 | CONFIRMED on CRV (1.10>1.05, 1.07>1.02) — single-coin |
 | #26 superposition tradeable | burst-end→5m | FLAT (falsified) |
 
 ## WHAT THIS MEANS
 
 - The user's core intuition — troughs are the cleaner buy signal than
-  crests — survives full-sample + CI99, but the effect is SMALL
-  (1.10x next-1, i.e. +4.7pp over base). The earlier 1.47x was a
-  slice artifact, now corrected.
+  crests — survives full-sample + CI99 on CRV, but the effect is SMALL
+  (1.10x next-1, i.e. +4.7pp over base) AND FAILS cross-coin
+  replication (0/3 other coins with the no-lookahead embargo). The
+  earlier 1.47x was a slice artifact, now corrected; the cross-coin
+  claim is now corrected too.
 - It is NOT tradeable at 5m: burst-end flat, topology flat. The 1.10x
   is a sub-second microstructure tick that decays within 5 trades.
 - Next step if pursued: does mid-price trough at the END of an ALL-DOWN

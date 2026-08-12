@@ -44,19 +44,23 @@ flow +0.663, dur +0.030, burst −0.001.
 
 ## VERDICT
 
-- The superposition framing as a PROBABILITY ENCODING: **WORKS** —
+- The superposition framing as a PROBABILITY ENCODING: **WORKS on CRV** —
   beats base-rate OOS, trough coefficient significant, crest correctly
   negative (falsifying crest=sell).
+- **BUT the trough feature FAILS cross-coin replication** (quantum-suite
+  embargo test: 0/3 other coins with no-lookahead). The model's CRV
+  edge is a single-coin microstructure effect, not a general law.
 - As a TRADEABLE edge: **DEAD at costs** — same verdict as the decay
-  curve. The model is a good DESCRIPTION of next-trade direction, not
-  a money-maker.
+  curve. The model is a good DESCRIPTION of next-trade direction on
+  CRV, not a money-maker.
 - The complex-amplitude upgrade (phase parameter) is NOT justified:
   the real-valued baseline already captures the signal; the phase
   ablation test (collapse test #2) would find no gain.
 - Ideas #24-26 are now fully measured: bursts real, collapse
-  early-resolves, trough=buy weakly confirmed (1.09x), crest=sell
-  falsified, superposition = probability encoding that beats base-rate
-  but dies at costs. The quantum framing is a description, not an edge.
+  early-resolves, trough=buy weakly confirmed on CRV only (1.09x,
+  fails cross-coin), crest=sell falsified, superposition = probability
+  encoding that beats base-rate but dies at costs. The quantum framing
+  is a description, not an edge.
 
 ## FILES
 

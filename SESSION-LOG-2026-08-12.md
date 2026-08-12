@@ -433,3 +433,18 @@ resource limitation might have fallen off?"
   interaction harness (4-fold stability, OOS log-loss + net-bps, 6bp
   gate). Fires when anchored tape >= 20h. Currently exits honestly:
   "no EXACT OFI csv yet".
+
+## Phase N12 — cross-coin replication FAILS (embargo catch)
+
+- A parallel Hermes session (20260810_102506_538e0155) ran the quantum
+  research's Rank-1 test (quantum-suite-extrema-embargo.py) in this
+  repo. Result: TROUGH with no-lookahead embargo DIES on BICO/HOME/BEAT
+  (0.91-0.99x) while lookahead-contaminated lifts were 1.6-1.9x. Go
+  criterion >=3/4 FAILS (1/4 CRV only). CRV mid-price survives embargo
+  (1.08x) — single-coin effect.
+- Corrected: SCHRODINGER-TRADE-FINDINGS.md + TWO-STATE-SOFTMAX-FINDINGS.md
+  + USER-IDEAS-LOG #24/25/26 + #29 — trough=buy is CRV-specific, NOT a
+  general law. Independent CRV recompute confirmed: lookahead 1.10x,
+  embargo 1.08x (signal survives on CRV, dies cross-coin).
+- The parallel session's files (quantum-suite-*.py, results/quantum-suite/)
+  are NOT mine to commit — left untracked for that session to own.
