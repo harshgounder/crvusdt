@@ -5,10 +5,13 @@ report's ranked menu, one harness, per-feature kill gates.
 Families (TOPOLOGY-NEXT-PLAN Phase 2, budgets from topo-morse report):
   #3 CAUSAL 0D PERSISTENCE + MERGE-TREE STATS (24% budget)
      pers_sum, pers_max, pers_ent, merges  — sublevel persistence of the
-     trailing 25x1m window, normalized by span (Morse pairing, elder rule)
+     trailing 125x1m (25x5m) window, normalized by span (Morse pairing,
+     elder rule; global min gets finite merge — see code comment)
   #4 DIRECTIONAL-CHANGE OVERSHOOT (18%)
      overshoot, dc_count — Glattfelder-Dupuis-Olsen threshold reversals
-     at theta = 0.5 x ATR14(1m); overshoot = (move beyond theta)/theta
+     at theta = 0.5 x mean 1m range over the trailing 125x1m window
+     (NOT Wilder ATR14 — label corrected in recheck); overshoot =
+     (move beyond theta)/theta
   #5 RECOVERY FRACTION (14%)
      recovery, bar_pos — Choi: fraction of the trailing drawdown recovered;
      per-bar close position in its 5x1m range
@@ -19,7 +22,8 @@ Families (TOPOLOGY-NEXT-PLAN Phase 2, budgets from topo-morse report):
 GATE CHAIN (per feature, honest):
   1. IN-SAMPLE screen: tertile lifts on ALL-DOWN bars, monotone >=3/4 coins
   2. WALK-FORWARD: thresholds from first 60d, evaluate last 30d, delta >= +2pp
-     on >=2/4 coins (stable sign)
+     on >=2/4 coins. NOTE: implemented on ALL bars (not ALL-DOWN-conditioned);
+     gates 1 and 3 condition on ALL-DOWN. All three use the all-bars base.
   3. FRESH-COIN: same on WLD/JST/RONIN (never touched), delta >= +2pp on
      >=2/3 coins
   PASS = all three. Anything less = kill (per-feature, no sunk cost).
@@ -83,10 +87,11 @@ def build(coin, data_dir):
                 mins.append(k)
         # elder rule: pair each min with the level where it merges into a
         # deeper component = the max of the two adjacent "walls" up to the
-        # next deeper min. Simplified exact version: for each min, the merge
-        # level is the minimum of the max-to-the-left and max-to-the-right
-        # until a deeper min (standard 1D persistence via union-find is
-        # overkill; the elder-rule pairing below is exact for 1D).
+        # next deeper min. Simplified version: for each min, the merge level
+        # is the minimum of the max-to-the-left and max-to-the-right until a
+        # deeper min. Exact for 1D EXCEPT the global min, which gets a finite
+        # merge here (true elder rule: infinite persistence) — a deliberate
+        # simplification, documented in the recheck.
         pers = []
         if mins:
             for mi, k in enumerate(mins):
@@ -108,7 +113,8 @@ def build(coin, data_dir):
             q = pers / pers.sum()
             feats["pers_ent"][i] = float(-(q * np.log(q + 1e-12)).sum())
             feats["merges"][i] = float(len(pers))
-        # ---- #4 directional-change overshoot (theta = 0.5 x ATR14) ----
+        # ---- #4 directional-change overshoot (theta = 0.5 x mean 1m range
+        # over the 125-bar window — NOT Wilder ATR14; label corrected) ----
         atr = float(np.mean(xh[1:] - xl[1:]))
         theta = 0.5 * atr
         if theta > 0:

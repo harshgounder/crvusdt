@@ -362,7 +362,18 @@ resource limitation might have fallen off?"
 ## Phase N7 — Phase 2 Feature Batch (12/12 KILLED)
 
 - Ran scripts/feature-batch.py: 4 families × 3 gates. ALL 12 features
-  killed. Walk-forward 0/4 on 10/12 — in-sample lifts evaporate in 30d
-  test. pers_max fresh 3/3 but wf 0/4 → not trustworthy. Baseline
+  killed. Walk-forward 0/4 on 10/12 — no feature held a >=+2pp lift on
+  >=2/4 coins in the 30d test (the two 1/4 features held on a single coin
+  only). pers_max fresh 3/3 but wf 0/4 → not trustworthy. Baseline
   (ALL-DOWN+UP-VOL) still the only survivor. Phase 3 OFI = only remaining
   feature bet with real prior. Doc: FEATURE-BATCH-FINDINGS.md.
+- RECHECK (hostile self-review): corrected 3 overclaims — (a) "no feature
+  adds +0.5pp OOS" → "consistently" (individual-coin deltas are noise:
+  beta1_max +9.2pp WLD but -4.7/-1.9pp JST/RONIN); (b) "none stack on the
+  baseline" → stacking was NEVER tested, removed; (c) "every in-sample lift
+  evaporates" → precise: 0/4 on 10/12, 1/4 on 2/12. Also corrected 2 code
+  labels: theta = 0.5 x mean 1m range over 125x1m (NOT Wilder ATR14), and
+  the persistence window is 125x1m (25x5m) not 25x1m. Documented gate-2
+  asymmetry (WF runs on ALL bars, gates 1/3 on ALL-DOWN) + elder-rule
+  simplification (global min gets finite merge). Robustness check
+  (ALL-DOWN-conditioned WF) run in verifier — verdict expected unchanged.
