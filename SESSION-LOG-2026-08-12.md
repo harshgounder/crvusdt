@@ -358,3 +358,11 @@ resource limitation might have fallen off?"
   cell incl. Binance USDT-M taker-taker (+0.149%/tr). BICO negative even
   fee-free → drop from pooled. Maker-taker = optimistic (limit fill).
   Doc: FEE-ENGINE-VENUES-FINDINGS.md. Commit + push pending.
+
+## Phase N7 — Phase 2 Feature Batch (12/12 KILLED)
+
+- Ran scripts/feature-batch.py: 4 families × 3 gates. ALL 12 features
+  killed. Walk-forward 0/4 on 10/12 — in-sample lifts evaporate in 30d
+  test. pers_max fresh 3/3 but wf 0/4 → not trustworthy. Baseline
+  (ALL-DOWN+UP-VOL) still the only survivor. Phase 3 OFI = only remaining
+  feature bet with real prior. Doc: FEATURE-BATCH-FINDINGS.md.
