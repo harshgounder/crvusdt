@@ -315,3 +315,17 @@ resource limitation might have fallen off?"
 - Next candidates ranked: causal 0D persistence, directional-change
   overshoot, recovery fraction, Betti/Euler curves, OFI (live tape NOW),
   4-strand braid, MEXC fee verification.
+
+## Phase N3 — Sequential Plan Written (TOPOLOGY-NEXT-PLAN.md)
+
+- User asked for a sequential plan of the 11-item menu + shelved items,
+  with deep analysis.
+- Re-ordered by de-risk-first / money-first / gate-driven logic:
+  Phase 0 (MEXC fees + X1 OOS) → Phase 1 (fee engine on X1) → Phase 2
+  (feature batch #3-6, one harness) → Phase 3 (OFI, build now validate
+  at 2wk tape) → Phase 4 (roughness upgrades) → Phase 5 (braid) →
+  Phase 6 (shelved re-entry, gated).
+- Confidence per node: X1 OOS 45%, post-fee 55%, batch 35%, OFI 50%,
+  braid 10%. Kill criteria per phase. ~1 day total agent-executable;
+  only MEXC fee check needs the user.
+- Doc: TOPOLOGY-NEXT-PLAN.md. Commit + push pending.
