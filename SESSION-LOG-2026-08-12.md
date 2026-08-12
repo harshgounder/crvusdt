@@ -112,4 +112,34 @@ on. All candles at all timeframes are linked through this hierarchy.
 - Doc: QUANTUM-HIERARCHY-FINDINGS.md · commit (this phase)
 
 ### Commits this phase
-de1a936 (oos-validate) → (quantum-hierarchy)
+de1a936 (oos-validate) → 27eac6e (quantum-hierarchy) → (electron-cloud)
+
+---
+
+## Phase G — ELECTRON CLOUD (idea #14, 2026-08-12)
+
+User's idea: the atom is a TIME PLANE; the electron is the quantum variable
+unit in which a trade is placed (location = (time, price)). Trades are NOT
+placed in the same interval. The quanta are influenced by a few main
+categories (human error/feelings, news, machine error) + subcategories. Put
+them in an equation, solve with Runge-Kutta or Simpson 3/8, get the approx
+location of the varying quanta on the time plane.
+
+- Data: 306,686 trades, 22.8h (live recorder).
+- STRUCTURE REAL: price shells (top shell 0.2651 = 1.56% of ALL trades at
+  one price), time orbits (16:00 UTC 12.5%), quanta NOT random: CV=78
+  (Poisson=1), power-law alpha 1.21, 25x more long gaps than memoryless.
+- THE INFLUENCES REDUCE TO ONE: self-excitation. rate(t-1) coefficient
+  +121.7 dominant; size +77.9; |imb| +9.8; hour -10.3. R2 OOS 0.087.
+- Simpson 3/8 works mechanically (57.9% count error, n=10 active blocks);
+  RK4 price ODE LOSES to no-change baseline (coefs ~0); next-trade arrival
+  prediction garbage (bursty process — 1/lambda meaningless, mean gap 5x
+  median); direction: |imb| -> same-direction 44.4% (BELOW 50%).
+- The solve hits the same wall as everything: next-move direction not
+  predictable from these features.
+- THE BURSTINESS FINDING: Poisson assumption behind most market models is
+  WRONG (CV=78). Execution models assuming uniform arrival are
+  miscalibrated — expected wait times 5x worse than mean suggests.
+- Next: Hawkes process fit (proper self-excitation math), full 24h
+  recording, L2 shells as support/resistance.
+- Doc: ELECTRON-CLOUD-FINDINGS.md
