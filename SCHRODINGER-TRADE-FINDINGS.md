@@ -1,7 +1,8 @@
 # SCHRODINGER-TRADE-FINDINGS.md — ideas #24/25/26: the trade as a quantum object
 
-> Status: COMPLETE (2026-08-13). Built on the lab's quantum foundation
-> (identity 96.6%, Hawkes branching 0.276, electron-cloud CV=78).
+> Status: COMPLETE (2026-08-13, REVISED after slice-artifact catch).
+> Built on the lab's quantum foundation (identity 96.6%, Hawkes
+> branching 0.276, electron-cloud CV=78).
 > Scripts: scripts/schrodinger-trade.py + the mid-price analysis.
 
 ## THE IDEAS (verbatim in USER-IDEAS-LOG.md #24/#25/#26)
@@ -14,6 +15,16 @@
   states are the fundamental ones.
 - #26: superposition model instead of the full Schrödinger equation —
   the lab's existing quantum framework applied to the buy/sell collapse.
+
+## SELF-REVIEW CATCH (2026-08-13) — the 1.47x was a slice artifact
+
+The first analysis used only the FIRST 3000 mid-troughs (`idx[:3000]`)
+— a hot-streak slice that inflated the signal to 1.47x. The FULL sample
+(66,275 troughs, bootstrap CI99, n=2000 resamples) gives the corrected
+numbers below. The DIRECTION survives; the MAGNITUDE was 1.47x → 1.10x.
+The inflated numbers were committed in 180ba32, then caught in the
+post-commit self-review (temporal split check). This revision is the
+honest version.
 
 ## THE MEASUREMENTS (583,907 trades, 37.4h tape, 2026-08-11/12)
 
@@ -29,32 +40,33 @@ early 0.445 > late 0.399 → the burst direction is SET at the START,
 not at the end. The "collapse at the decision moment" happens at burst
 onset. Falsifies the late-collapse reading of #24.
 
-### 3. Trough=BUY / crest=SELL — HALF CONFIRMED (the big one)
-Trade-price extrema (naive) vs mid-price extrema (true wave):
+### 3. Trough=BUY / crest=SELL — WEAKLY CONFIRMED (corrected numbers)
 
 | Extremum | next-1 trade buy-rate | lift | next-5 | lift |
 |---|---|---|---|---|
 | TRADE-price trough | 43.6% | 0.89x (SELL bias) | 45.5% | 0.93x |
 | TRADE-price crest | 54.6% | 1.11x (BUY bias) | 47.1% | 0.96x |
-| **MID-price trough** | **72.4%** | **1.47x** | **55.3%** | **1.12x** |
-| **MID-price crest** | **62.0%** | **1.26x** | **50.4%** | **1.02x** |
+| **MID-price trough (FULL, n=66,275)** | **53.9%** | **1.10x** | **52.4%** | **1.07x** |
+| **MID-price crest (FULL, n=43,308)** | **51.8%** | **1.05x** | **50.1%** | **1.02x** |
 
-Bootstrap (n=3000, 1000 resamples): MID-TROUGH next-1 72.4% CI
-[70.8, 73.9] — the base 49.2% is FAR outside. Statistically solid.
+Bootstrap CI99 (n=2000 resamples): TROUGH next-1 [53.3%, 54.4%],
+CREST next-1 [51.2%, 52.4%] — both EXCLUDE the 49.2% base. The
+direction is statistically solid; the magnitude is small.
 
 **The honest read:**
 - The trade-price result (trough→sell) was the BID-ASK BOUNCE ARTIFACT —
   a trade AT the low is usually the sell that MADE the low; the next
   trade is coin-flip noise. The mid-price (true wave) removes it.
-- **TROUGH = BUY is CONFIRMED**: 1.47x next-1, decays to 1.12x at
-  next-5. The user's asymmetry argument (troughs are fundamental
-  because every sell needs a prior buy) survives the artifact test.
-- **CREST = SELL is FALSIFIED**: crest → 62.0% BUY (1.26x), not sell.
-  BUT the asymmetry is real: trough (1.47x) beats crest (1.26x)
-  next-1, and trough holds 1.12x at next-5 while crest dies to 1.02x.
-  **Troughs are the cleaner signal, exactly as the user predicted.**
+- **TROUGH = BUY is CONFIRMED (weakly)**: 1.10x next-1, decays to 1.07x
+  at next-5. Direction survives full-sample + CI99.
+- **CREST = SELL is FALSIFIED**: crest → 51.8% BUY (1.05x), not sell.
+  BUT the asymmetry is real and matches the user's prediction: trough
+  (1.10x) beats crest (1.05x) next-1, and trough holds 1.07x at next-5
+  while crest dies to 1.02x. **Troughs are the cleaner signal.**
 - Caveat: mid-trough = tight spread; the next trade lifting the ask is
-  partly a spread-compression mechanic. The 1.47x includes this effect.
+  partly a spread-compression mechanic. The 1.10x includes this effect.
+- The first-run 1.47x was a FIRST-3000-slice artifact — caught and
+  corrected; the full sample is the honest number.
 
 ### 4. Burst-collapse → next 5m — FLAT (falsified)
 burst-end BUY-heavy (n=58): next-up 46.6% (0.96x). burst-end
@@ -73,24 +85,22 @@ splits ALL-DOWN at 1m/5m does NOT split the trade-wave at 5s.
 |---|---|---|
 | #24 bursts real | burst structure | CONFIRMED (CV 28.3) |
 | #24 collapse at decision | early-vs-late decidedness | EARLY resolve (falsifies late-collapse) |
-| #25 trough=buy | mid-price next-1 | **CONFIRMED 1.47x CI[1.44,1.50]** |
-| #25 crest=sell | mid-price next-1 | FALSIFIED (crest→buy 1.26x) |
-| #25 trough cleaner than crest | asym next-1/next-5 | **CONFIRMED (1.47>1.26, 1.12>1.02)** |
+| #25 trough=buy | mid-price next-1 (full sample) | CONFIRMED weakly 1.10x CI99[1.08,1.11] |
+| #25 crest=sell | mid-price next-1 | FALSIFIED (crest→buy 1.05x) |
+| #25 trough cleaner than crest | asym next-1/next-5 | CONFIRMED (1.10>1.05, 1.07>1.02) |
 | #26 superposition tradeable | burst-end→5m | FLAT (falsified) |
 
 ## WHAT THIS MEANS
 
-- The user's core intuition — **troughs are the fundamental buy signal,
-  cleaner than crests** — is the FIRST quantum-level directional signal
-  with a real lift in the lab (1.47x next-1 on mid-price troughs).
-- It is NOT yet tradeable: 5s/trade-level edges die at 5m horizon
-  (burst-end flat, topology flat). Next step if pursued: does
-  mid-price trough at the END of an ALL-DOWN 1m bar add to the 54.6%
-  OOS edge? That's the stacking question — and it needs the OOS gate
-  (fresh coins + walk-forward) before any belief.
-- The superposition model (#26) as a directional predictor is dead;
-  as a DESCRIPTION it works (early resolve = the burst is born
-  decided).
+- The user's core intuition — troughs are the cleaner buy signal than
+  crests — survives full-sample + CI99, but the effect is SMALL
+  (1.10x next-1, i.e. +4.7pp over base). The earlier 1.47x was a
+  slice artifact, now corrected.
+- It is NOT tradeable at 5m: burst-end flat, topology flat. The 1.10x
+  is a sub-second microstructure tick that decays within 5 trades.
+- Next step if pursued: does mid-price trough at the END of an ALL-DOWN
+  1m bar add to the 54.6% OOS edge? (The stacking question — needs the
+  OOS gate before any belief.)
 
 ## FILES
 

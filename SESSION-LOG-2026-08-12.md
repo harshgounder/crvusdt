@@ -412,3 +412,12 @@ resource limitation might have fallen off?"
   extrema = bid-ask bounce artifact (killed). Burst-end->5m FLAT.
   Topology layer FLAT (1.02x). Verified 24/24 (hermes-verify-schrodinger,
   bootstrap CIs). Doc: SCHRODINGER-TRADE-FINDINGS.md.
+
+## Phase N10b — Schrödinger slice-artifact CATCH + correction
+
+- Post-commit self-review (temporal split check) caught the 1.47x
+  trough signal was a FIRST-3000-slice artifact. Full sample
+  (66,275 troughs): 1.10x next-1 (CI99 53.3-54.4 vs 49.2% base),
+  1.07x next-5. Crest 1.05x/1.02x. Direction + trough>crest asymmetry
+  SURVIVE; magnitude corrected 1.47x -> 1.10x. Doc + log revised.
+  Commit 180ba32 superseded by correction commit.
