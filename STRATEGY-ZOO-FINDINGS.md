@@ -64,6 +64,9 @@
 - CAVEAT: all 9 cells are IN-SAMPLE (90d window, no walk-forward). They
   need the 11-fold harness before any trust. History says most will die
   (the CRV WR14 edge survived; the aggressive WR7 variant did not).
+- ✅ OOS UPDATE (2026-08-12): the 11-fold harness RAN — see
+  ZOO-WALK-FORWARD-FINDINGS.md. 4/9 cells survive (all CRV 1h), 5 die.
+  The caveat above is resolved; the survivors are the tradeable ones.
 - The 10%/day goal needs ~12x the edge this map shows. The map is the
   honest foundation: 1h mean-reversion on specific coins, nothing else.
 

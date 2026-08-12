@@ -1,9 +1,14 @@
 # CANDLE-VECTORS-FINDINGS.md — the candle-as-vector decomposition
 
-> Status: COMPLETE (2026-08-11). User's idea: each 1m candle is a vector; the
+> Status: COMPLETE (2026-08-11) + OOS-validated (2026-08-12, see OOS-VALIDATION-FINDINGS.md). User's idea: each 1m candle is a vector; the
 > 5m candle is the sum of 5 vectors. If we know the components, we know where
 > the higher candle started, its range envelope, and where it ended. Tested
 > on CRV: 1m→5m (25,919 bars), 5m→15m (8,639), 15m→1h (2,159, 90d overlap).
+> ⚠️ OOS UPDATE: the in-sample table below is superseded for TRADEABILITY —
+> see OOS-VALIDATION-FINDINGS.md. Verdict: ALL-DOWN VALIDATED (3/3 coins,
+> 54.6% vs 47.0% base, n=1349); ALL-DOWN+UP-VOL BEST (55.3%, n=608); V-SHAPE
+> DEAD (0.99x OOS); ALL-UP FLAT (1.01x). The identities (§1) stand — they're
+> kline-level arithmetic, not affected by OOS.
 
 ## 1. THE IDENTITIES — YOUR MATH IS EXACT
 
@@ -89,8 +94,10 @@ the validated 1h strategies exploit, visible at the micro scale.
 3. **The cross-scale equation is a FADE, not a continuation** — consistent
    with the regime study: lower-scale patterns predict the opposite at
    higher scales.
-4. **Caveats**: all in-sample, 90d window, n=198 for the headline pattern.
-   Needs OOS validation before it's tradeable. The 1.22x lift at 43.7%
+4. **Caveats**: the pattern table above is in-sample, 90d window, n=198
+   for the headline pattern. OOS validation is DONE (2026-08-12) — see
+   OOS-VALIDATION-FINDINGS.md: ALL-DOWN validated 3/3 coins (54.6% vs
+   47.0% base, n=1349), V-SHAPE/ALL-UP dead. The 1.22x lift at 43.7%
    base = 53.5% next-up — a real but modest edge.
 
 ## FILES

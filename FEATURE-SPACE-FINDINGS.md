@@ -81,5 +81,8 @@ THE JOINT (the volume dimension DISCRIMINATES):
 
 - Walk-forward the joint pattern (ALL-DOWN ret + ALL-UP vol → long next 5m)
   through the 11-fold harness — does 53.7% survive out-of-sample?
+- ✅ OOS UPDATE (2026-08-12): ANSWERED — see OOS-VALIDATION-FINDINGS.md.
+  ALL-DOWN+UP-VOL VALIDATED 3/3 coins, pooled 55.3% vs 47.0% base (n=608),
+  the BEST pattern in the OOS battery. Price-only ALL-DOWN 54.6% (n=1349).
 - Add weekday + regime context to the joint pattern
 - Let the recorder accumulate OI/taker/L2 for the full space
