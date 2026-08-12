@@ -120,7 +120,7 @@ def main():
         for _ in range(50):
             p = sigmoid(Xtr @ w)
             g = Xtr.T @ (p - ytr) + l2 * w
-            H = Xtr.T @ (p * (1 - p))[:, None] * Xtr + l2 * np.eye(len(w))
+            H = Xtr.T @ ((p * (1 - p))[:, None] * Xtr) + l2 * np.eye(len(w))
             try:
                 dw = np.linalg.solve(H, g)
             except np.linalg.LinAlgError:
