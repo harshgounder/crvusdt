@@ -338,3 +338,15 @@ resource limitation might have fallen off?"
 - Sanity: discovery coins through same path reproduce in-sample exactly
   (1.12-1.16x) → failure real. Phase 1 skipped per kill criteria; baseline
   reverts to ALL-DOWN+UP-VOL. Doc: OOS-X1-FINDINGS.md. Commit + push pending.
+
+## Phase N5 — Venue Re-selection (MEXC skipped, no-KYC constraint)
+
+- User: "skip mexc i use binance or anything else that doesnt requier kyc
+  verification". MEXC 0/0 OUT.
+- Verified alternatives (live + t23-zero-fee report): Hyperliquid 1.5/4.5
+  bps, NO KYC, CRV LISTED (verified live via API — 232 perps); Binance
+  USDC-M 0.0/4.0 bps (0.08% RT taker / 0.04% maker-taker); Lighter Standard
+  0/0 no-KYC but CRV availability UNVERIFIED.
+- TOPOLOGY-NEXT-PLAN.md updated: Phase 0a = venue re-selection, Phase 1 fee
+  engine now runs Hyperliquid 0.09%/0.06% + Binance USDC-M + Lighter 0/0.
+  Phase 0b marked DONE (X1 FAILED). S3 = paper-trade on Hyperliquid/USDC-M.

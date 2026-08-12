@@ -32,25 +32,31 @@
 
 ```
 PHASE 0 — DE-RISK (today, ~1h)
-├─ 0a  #9 MEXC fee verification — 10 min, USER-ASSISTED (MEXC account:
-│       read-only API key or app check) → real maker/taker for CRVUSDT
-│       perp on YOUR tier → feeds Phase 1 fee engine
-│       CONFIDENCE 0/0 holds: 40%
-└─ 0b  #1 OOS-validate X1 — 45 min, agent-executable
-        ALL-DOWN + high down_grad + LOW H1-persistence
-        GATE: 3 FRESH coins (all 4 current coins were used in discovery
-        — honest gate needs NEW pulls from the 722-perp universe) +
-        CRV temporal split (60d train / 30d test)
-        PASS = composite ≥ base + 3pp on ≥2/3 fresh AND CRV split ≥ +2pp
-        KILL = flat or negative on fresh coins → X1 dead, skip Phase 1
-        CONFIDENCE X1 survives OOS: 45%
+├─ 0a  VENUE RE-SELECTION (2026-08-12 UPDATE — MEXC SKIPPED)
+│       User: "skip mexc i use binance or anything else that doesnt
+│       requier kyc verification". MEXC 0/0 OUT (no-KYC constraint).
+│       Verified set (live + t23-zero-fee 2026-08-07):
+│         Binance USDT-M 2.0/5.0 bps = 0.10% RT taker (user has)
+│         Binance USDC-M 0.0/4.0 bps = 0.08% RT taker / 0.04% maker-taker
+│         Hyperliquid 1.5/4.5 bps = 0.09% RT taker / 0.06% maker-taker
+│           — NO KYC (wallet), CRV LISTED (verified live, 232 perps)
+│         Lighter Standard 0/0 — NO KYC, CRV availability UNVERIFIED
+│       → Phase 1 fee engine runs Hyperliquid 0.09%/0.06% + Binance
+│         USDC-M 0.08%/0.04% + Lighter 0/0 (if CRV confirmed)
+│       CONFIDENCE edge survives Hyperliquid taker 0.09%: 40%
+│       (0.09% ≈ the dead 0.1% line; maker-taker 0.06% is the hope)
+└─ 0b  #1 OOS-validate X1 — DONE 2026-08-12: FAILED (OOS-X1-FINDINGS.md)
+        Cross-coin 1/3 (WLD +7.9pp, JST -3.8pp, RONIN +0.9pp),
+        CRV split -3.5pp → X1 dead, Phase 1 on X1 SKIPPED
+        baseline reverts to ALL-DOWN+UP-VOL (55.3%)
         │
         ├── PASS ──► PHASE 1 — THE MONEY QUESTION (30 min)
-        │            1a  #2 fee-engine on X1 survivor (Binance 0.1% RT
-        │                vs MEXC REAL schedule from 0a)
-        │                GATE: +EV on MEXC + avg-move check (59.6% needs
-        │                >0.521%)
-        │                CONFIDENCE post-fee positive: 55%
+        │            1a  #2 fee-engine on the SURVIVOR pattern (ALL-DOWN
+        │                +UP-VOL baseline, or any Phase-2 winner) —
+        │                Hyperliquid 0.09%/0.06% + Binance USDC-M
+        │                0.08%/0.04% + Lighter 0/0 (if CRV confirmed)
+        │                GATE: +EV on at least one venue + avg-move check
+        │                CONFIDENCE post-fee positive: 40%
         │                ├── PASS → X1 = new headline → S3 candidate
         │                └── FAIL → X1 Binance-dead, MEXC-only
         └── FAIL ──► baseline reverts to ALL-DOWN+UP-VOL (55.3%)
@@ -83,7 +89,8 @@ PHASE 5 — BRAID (30 min, measure-it-anyway)
 
 PHASE 6 — SHELVED RE-ENTRY (gated)
   S1/S2 per-session Hawkes fits + intensity-as-feature → AFTER the batch
-  S3    MEXC paper-trade → after Phase 1 verdict + greenlight
+  S3    paper-trade (Hyperliquid or Binance USDC-M) → after Phase 1
+        verdict + greenlight
   S4    VPS/old-phone → user's call, anytime
   S5    DL on order flow → time-gated (weeks of tape, after Phase 3)
 ```
@@ -92,9 +99,9 @@ PHASE 6 — SHELVED RE-ENTRY (gated)
 
 | Phase | Items | Effort | Gate | Kill | Conf |
 |---|---|---|---|---|---|
-| 0a | #9 MEXC fees (user-assisted) | 10 min | real schedule | n/a | 40% |
-| 0b | #1 OOS-validate X1 | 45 min | +3pp 2/3 fresh + +2pp CRV split | flat/neg | 45% |
-| 1a | #2 fee engine on X1 | 30 min | +EV on MEXC | -EV both | 55% |
+| 0a | venue re-select (MEXC OUT — no-KYC) | 10 min | Hyperliquid CRV live-verified | n/a | 40% |
+| 0b | #1 OOS-validate X1 | DONE | FAILED 1/3 + -3.5pp | X1 dead | — |
+| 1a | #2 fee engine on survivor | 30 min | +EV on ≥1 venue | -EV all | 40% |
 | 2 | #3+#4+#5+#6 batch | 2-3h | +0.5pp OOS | per-feature | 35% |
 | 3a | #7 OFI extractor | 1-2h | first look | n/a (build) | 50% |
 | 3b | #7 OFI OOS @ 2wk tape | 30 min | +EV post-fee | flat | 50% |
