@@ -294,3 +294,24 @@ resource limitation might have fallen off?"
   10/10 launched (keys Z_U0EQ + HtEHOC), watcher running (proc_80cd6738b665).
 - Docs: TOPOLOGY-SYLLABUS-SWEEP-FINDINGS.md, USER-IDEAS-LOG #19, README,
   INDEX. Commit + push pending.
+
+## Phase N2 — Research Lane Landed + Synthesis
+
+- All 10 ultra8x reports landed (watcher proc_80cd6738b665, ALL RUNS COMPLETE).
+  Depth scores: 3 DEEP (knot-braid 94.8, manifold 99.1, candle-patterns 94.5),
+  6 MINED (tda-finance 95.4, persistent-homology 85.5, morse 85.9, pointset
+  88.8, microstructure 88.8, nextbar 92.4), 1 ADECENT (algebraic-ml 84.7).
+- Key literature findings: 0 exact matches to our setup (6-condition test);
+  our 54.6-59.6% brackets/exceeds closest peer work (Orte 53.8-56.9%);
+  Morse depth = highest-value topological lead in corpus but it's ENDPOINT
+  depth (monotone path has no interior critical points); knot dead with
+  mathematical reason (invariant of chosen closure, not raw series);
+  PH = regime feature (H0 >> H1 — consistent with our X1 LOW-H1 finding);
+  Baitinger-Flegel Sharpe 0.60→0.83 = the one strong traded PH result
+  (exposure scaler, not direction); OFI R²=65% >> 32% trade imbalance;
+  MEXC 0/0 must be verified per-account (public: 0.000 maker/0.020 taker);
+  break-even math: 54.6% needs >1.087% avg move, 59.6% needs >0.521%.
+- Wrote TOPOLOGY-SYLLABUS-SYNTHESIS.md (compute + research merged).
+- Next candidates ranked: causal 0D persistence, directional-change
+  overshoot, recovery fraction, Betti/Euler curves, OFI (live tape NOW),
+  4-strand braid, MEXC fee verification.
