@@ -106,3 +106,10 @@ Every user idea is logged verbatim in USER-IDEAS-LOG.md (append-only).
 - Next: paper-trade BEAT ALL-DOWN+UP-VOL on MEXC → per-session Hawkes
   fits (03:00/16:00/17:00 UTC orbits) → intensity-as-feature on the
   backtest → deep learning on order flow (once recorder has weeks of data)
+- **TOPOLOGY SYLLABUS SWEEP (idea #19, 2026-08-12)**: full topology
+  syllabus measured — 17 features × 4 coins. 14/17 FLAT. 2 mild signals:
+  box dimension + Takens sv-ratio (path roughness, 0.92→1.07x, 3/4 coins).
+  THE FIND: ALL-DOWN × LOW H1-persistence (no holes in P,Q cloud) = CRV
+  50.8% (1.16x), BEAT 56.8% (1.14x) — topological cleanliness adds to
+  Morse depth. Research lane: 10× ultra8x Parallel runs in flight.
+  Doc: TOPOLOGY-SYLLABUS-SWEEP-FINDINGS.md

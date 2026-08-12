@@ -133,4 +133,6 @@ The 1h-400d-ts file is clean (re-pulled with timestamps).
 | scripts/electron-cloud.py | Cloud density, arrival structure, linear equation, Simpson 3/8 + RK4, location |
 | scripts/hawkes-fit.py | Hawkes MLE → OOS count → arrival → direction (same-ms aggregation + wider bounds since 2026-08-12) |
 | scripts/incremental-hawkes.py | O(n) truncated intensity, EM closed-form, online SGD trajectory, text-grid surface |
+| TOPOLOGY-SYLLABUS-SWEEP-FINDINGS.md | Full topology syllabus measured: 14/17 flat, box-dim + Takens mild, ALL-DOWN×LOW-H1 = CRV 1.16x BEAT 1.14x |
+| scripts/topology-syllabus-sweep.py | 17-feature topology sweep engine (ripser H0/H1, ECC, winding, Takens, box-dim, braid) |
 | data/live/trades/*.jsonl | The quantum data (live recorder, growing, gitignored) |

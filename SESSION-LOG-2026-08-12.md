@@ -273,3 +273,24 @@ resource limitation might have fallen off?"
   bars) → guard with g() helper. Also USER-IDEAS-LOG order bug (new entry
   landed above #17) → reordered to newest-at-bottom. 4 debug fixes, all
   engine-level None/scope, no logic changes.
+
+## Phase N — Topology Syllabus Sweep (idea #19) + Research Lane Launch
+
+- User dropped the FULL topology syllabus (point-set, algebraic, differential,
+  geometric, adjacent) — "try out as many topology topics as we can, get their
+  implications here exactly, check all research papers/strategies/theories
+  similar to ours".
+- OOB: use Parallel AI for the research sweep; new keys added (98→100→103
+  mid-session, money no object, switch keys on limit).
+- COMPUTE LANE: scripts/topology-syllabus-sweep.py — 17 features + 1
+  interaction, honest translations, explicit NOT-MEASURABLE skips for
+  ~25 families with no data-level translation. Installed ripser + persim
+  (real H0/H1 Rips persistence). 4 coins × 90d, hold-the-bar.
+- RESULT: 14/17 FLAT. P6 box-dim + D1 Takens mild (0.92→1.07x, 3/4 coins).
+  X1 ALL-DOWN × LOW H1-persistence = CRV 50.8% (1.16x), BEAT 56.8% (1.14x)
+  — the topological cleanliness of the drop adds to Morse depth.
+- RESEARCH LANE: 10× ultra8x Parallel runs launched (all topo-* angles),
+  DEEP contract baked in. Fresh probe: 22 TASK_ALIVE of 103 keys.
+  10/10 launched (keys Z_U0EQ + HtEHOC), watcher running (proc_80cd6738b665).
+- Docs: TOPOLOGY-SYLLABUS-SWEEP-FINDINGS.md, USER-IDEAS-LOG #19, README,
+  INDEX. Commit + push pending.
