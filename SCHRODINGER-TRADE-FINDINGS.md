@@ -65,6 +65,35 @@ The only robust part: BOTH extrema predict buys weakly (1.05-1.09x,
 CI99 excludes base) — consistent with bid-replenishment/mean-reversion
 after any local extremum, not a trough-specific mechanic.
 
+## THE PHASE ABLATION (2026-08-13) — quantum phase DOES NOT EARN ITS KEEP
+
+The parallel session ran the M5-vs-M6 test (collapse test #2): M5 =
+classical softmax, M6 = complex-amplitude with phase channel. 4 purged
+chronological folds:
+
+| Model | Log loss (4 folds) | Brier (4 folds) |
+|---|---|---|
+| M5 (classical softmax) | 0.515-0.524 | 0.171-0.175 |
+| M6 (complex amplitude) | 0.580-0.582 | 0.195-0.196 |
+
+mean ΔLL = −0.060, CI99 [−0.063, −0.058] — the quantum phase HURTS.
+Verdict (parallel session): "QUANTUM PHASE DOES NOT EARN ITS KEEP".
+
+**Ideas #24-26 are now FULLY measured and CLOSED:**
+1. Superposition = accounting identity, not physics (research, 2-3/5 match)
+2. M6 complex-amplitude is WORSE than M5 softmax (phase ablation)
+3. Trough=buy: CRV-specific, definition-dependent, dies cross-coin
+4. The real signal is QUEUE IMBALANCE (1.18x top-1, CI99 excludes base)
+   — the OFI-adjacent feature, not the wave structure
+
+## POWER-LAW CORRECTION (2026-08-13)
+
+The parallel session's formal Clauset-style GOF test on trade sizes:
+alpha 2.91, KS 0.065, p_gof 0.0 — **NOT a power law**. This corrects
+the electron-cloud's earlier "power-law 1.21" claim (which was a
+visual/rough fit, not a formal GOF test). The arrival structure is
+heavy-tailed but not power-law-distributed.
+
 ## THE MEASUREMENTS (583,907 trades, 37.4h tape, 2026-08-11/12)
 
 ### 1. Burst structure — CONFIRMED
