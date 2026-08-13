@@ -58,23 +58,27 @@ for k, (i, idxs) in enumerate(aligned):
     if len(d) == 4 and (d > 0).all():
         all_up[k] = True
 
-# next 5m direction (5m bar i+1)
+# next 5m direction (5m bar i+1) — indexed by 5m bar position i
 next_dir = np.sign(c5[1:] - o5[1:])
 next_dir = np.concatenate([next_dir, [0]])
-print(f"\nALL-DOWN 5m bars: {all_down.sum()} ({all_down.sum()/m*100:.1f}%)")
-print(f"  next 5m up: {(next_dir[:m][all_down] > 0).mean()*100:.1f}%")
-print(f"ALL-UP 5m bars: {all_up.sum()} ({all_up.sum()/m*100:.1f}%)")
-print(f"  next 5m down: {(next_dir[:m][all_up] < 0).mean()*100:.1f}%")
+# map all_down/all_up (indexed by k) back to 5m bar positions
+bar_pos = np.array([i for i, idxs in aligned])
+ad_pos = bar_pos[all_down]
+au_pos = bar_pos[all_up]
+print(f"\nALL-DOWN 5m bars: {len(ad_pos)} ({len(ad_pos)/m*100:.1f}%)")
+print(f"  next 5m up: {(next_dir[ad_pos] > 0).mean()*100:.1f}%")
+print(f"ALL-UP 5m bars: {len(au_pos)} ({len(au_pos)/m*100:.1f}%)")
+print(f"  next 5m down: {(next_dir[au_pos] < 0).mean()*100:.1f}%")
 print(f"baseline next-up: {(next_dir[:m] > 0).mean()*100:.1f}%")
 
 # volume discrimination: ALL-DOWN + high vol
 vol_med = np.median(v5[:m])
-all_down_hi = all_down & (v5[:m] > vol_med)
-all_down_lo = all_down & (v5[:m] <= vol_med)
-if all_down_hi.sum() > 30:
-    print(f"\nALL-DOWN + high vol: n={all_down_hi.sum()} next-up {(next_dir[:m][all_down_hi] > 0).mean()*100:.1f}%")
-if all_down_lo.sum() > 30:
-    print(f"ALL-DOWN + low vol:  n={all_down_lo.sum()} next-up {(next_dir[:m][all_down_lo] > 0).mean()*100:.1f}%")
+ad_hi = ad_pos[v5[ad_pos] > vol_med]
+ad_lo = ad_pos[v5[ad_pos] <= vol_med]
+if len(ad_hi) > 30:
+    print(f"\nALL-DOWN + high vol: n={len(ad_hi)} next-up {(next_dir[ad_hi] > 0).mean()*100:.1f}%")
+if len(ad_lo) > 30:
+    print(f"ALL-DOWN + low vol:  n={len(ad_lo)} next-up {(next_dir[ad_lo] > 0).mean()*100:.1f}%")
 
 # path info: how much of 5m range is covered by 1m path
 print("\nPATH INFO (1m path vs 5m range, first 7 aligned bars):")
