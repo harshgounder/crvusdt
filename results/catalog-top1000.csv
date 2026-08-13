@@ -1,0 +1,1001 @@
+rank,name,part,score
+1,A/D Z-Score,Volume & Liquidity,135.0
+2,Adaptive Bollinger (Ehlers),Volatility,135.0
+3,Adaptive RSI (Ehlers),Trend & Momentum,135.0
+4,Adaptive Stochastic (Ehlers),Trend & Momentum,135.0
+5,ATR envelope,Volatility,135.0
+6,ATR z-score,Volatility,135.0
+7,Awesome Oscillator (Bill Williams),Trend & Momentum,135.0
+8,Bollinger %B,Volatility,135.0
+9,Bollinger Band Acceleration,Volatility,135.0
+10,Bollinger Band Breakout,Volatility,135.0
+11,Bollinger Band Curvature,Volatility,135.0
+12,Bollinger Band Distance,Volatility,135.0
+13,Bollinger Band Divergence,Volatility,135.0
+14,Bollinger Band Momentum Confirmation,Volatility,135.0
+15,Bollinger Band of RSI,Volatility,135.0
+16,Bollinger Band Percentile,Volatility,135.0
+17,Bollinger Band Position,Volatility,135.0
+18,Bollinger Band Reversion,Volatility,135.0
+19,Bollinger Band Ride,Volatility,135.0
+20,Bollinger Band Slope,Volatility,135.0
+21,Bollinger Band Touch Count,Volatility,135.0
+22,Bollinger Band Touch Duration,Volatility,135.0
+23,Bollinger Band Volume Confirmation,Volatility,135.0
+24,Bollinger Band z-score,Volatility,135.0
+25,Bollinger Bandwidth,Volatility,135.0
+26,Bollinger Squeeze,Volatility,135.0
+27,Bollinger Walk,Volatility,135.0
+28,Bump and Run Reversal,Candlestick & Chart Patterns,135.0
+29,CCI adaptive,Trend & Momentum,135.0
+30,CCI band,Trend & Momentum,135.0
+31,CCI crossover,Trend & Momentum,135.0
+32,CCI divergence,Trend & Momentum,135.0
+33,CCI envelope,Trend & Momentum,135.0
+34,CCI of MACD,Trend & Momentum,135.0
+35,CCI of RSI,Trend & Momentum,135.0
+36,CCI of stochastic,Trend & Momentum,135.0
+37,CCI percentile,Trend & Momentum,135.0
+38,CCI regime-filtered,Trend & Momentum,135.0
+39,CCI smoothed,Trend & Momentum,135.0
+40,CCI volatility-adjusted,Trend & Momentum,135.0
+41,CCI volume-weighted,Trend & Momentum,135.0
+42,CCI z-score,Trend & Momentum,135.0
+43,CDL3STARSINSOUTH — Three Stars In The South,Candlestick & Chart Patterns,135.0
+44,Chaikin Oscillator Envelope,Volume & Liquidity,135.0
+45,Chaikin Oscillator Reversion,Volume & Liquidity,135.0
+46,Chaikin Oscillator Z-Score,Volume & Liquidity,135.0
+47,CMF Envelope,Volume & Liquidity,135.0
+48,CMF Reversion,Volume & Liquidity,135.0
+49,CMF Z-Score,Volume & Liquidity,135.0
+50,"Connors RSI (CRSI, 3-component)",Trend & Momentum,135.0
+51,Connors RSI variants,Trend & Momentum,135.0
+52,Connors RSI-2,Trend & Momentum,135.0
+53,Connors RSI-3,Trend & Momentum,135.0
+54,Connors RSI-4,Trend & Momentum,135.0
+55,Connors RSI-5,Trend & Momentum,135.0
+56,Conversion-Dependent Vol,Volatility,135.0
+57,Conversion-Reversal-Dependent Vol,Volatility,135.0
+58,CVD Z-Score,Volume & Liquidity,135.0
+59,Dispersion Entropy,"Entropy, Chaos & Complexity",135.0
+60,Donchian Reversion,Volatility,135.0
+61,Double-Smoothed Stochastic,Trend & Momentum,135.0
+62,Doubly Stochastic Vol,Volatility,135.0
+63,Entropy of Bollinger,"Entropy, Chaos & Complexity",135.0
+64,Entropy of CCI,"Entropy, Chaos & Complexity",135.0
+65,Entropy of RSI,"Entropy, Chaos & Complexity",135.0
+66,Entropy of stochastic,"Entropy, Chaos & Complexity",135.0
+67,EOM Z-Score,Volume & Liquidity,135.0
+68,Everything of CCI,Trend & Momentum,135.0
+69,Fast Stochastic,Trend & Momentum,135.0
+70,Fisher Transform of CCI,Trend & Momentum,135.0
+71,Fisher Transform of RSI,Trend & Momentum,135.0
+72,Fisher Transform of stochastic,Trend & Momentum,135.0
+73,Force Index Z-Score,Volume & Liquidity,135.0
+74,Fractal RSI,Trend & Momentum,135.0
+75,Full Stochastic,Trend & Momentum,135.0
+76,Grassberger-Procaccia,"Entropy, Chaos & Complexity",135.0
+77,Hook Reversal,Candlestick & Chart Patterns,135.0
+78,Island Reversal (bottom),Candlestick & Chart Patterns,135.0
+79,Island Reversal (top),Candlestick & Chart Patterns,135.0
+80,Kalman Bollinger,Volatility,135.0
+81,Keltner %K,Volatility,135.0
+82,Keltner Bandwidth,Volatility,135.0
+83,Keltner Breakout,Volatility,135.0
+84,Keltner Reversion,Volatility,135.0
+85,Keltner Squeeze,Volatility,135.0
+86,Key Reversal (bottom),Candlestick & Chart Patterns,135.0
+87,Key Reversal (top),Candlestick & Chart Patterns,135.0
+88,LSV (Local-Stochastic Vol),Volatility,135.0
+89,MA cross max-diversification filter,Moving Averages & Mean Family,135.0
+90,MA cross persistence,Moving Averages & Mean Family,135.0
+91,MACD envelope,Trend & Momentum,135.0
+92,MACD of CCI,Trend & Momentum,135.0
+93,MACD of stochastic,Trend & Momentum,135.0
+94,MACD z-score,Trend & Momentum,135.0
+95,MFI Envelope,Volume & Liquidity,135.0
+96,MFI Reversion,Volume & Liquidity,135.0
+97,MFI Z-Score,Volume & Liquidity,135.0
+98,NVI Z-Score,Volume & Liquidity,135.0
+99,OBV Z-Score,Volume & Liquidity,135.0
+100,One-Day Reversal,Candlestick & Chart Patterns,135.0
+101,Order Flow Imbalance Z-Score,Volume & Liquidity,135.0
+102,Outside Reversal,Candlestick & Chart Patterns,135.0
+103,PVI Z-Score,Volume & Liquidity,135.0
+104,PVT Z-Score,Volume & Liquidity,135.0
+105,QQE of RSI,Trend & Momentum,135.0
+106,QQE of stochastic,Trend & Momentum,135.0
+107,Reversal-Dependent Vol,Volatility,135.0
+108,Robust Bollinger (median/MAD),Volatility,135.0
+109,RSI (Andrew's-based),Trend & Momentum,135.0
+110,RSI (Bayesian-based),Trend & Momentum,135.0
+111,"RSI (Cutler's, simple-average variant)",Trend & Momentum,135.0
+112,RSI (double-smoothed),Trend & Momentum,135.0
+113,RSI (EMA-based),Trend & Momentum,135.0
+114,RSI (EW-based),Trend & Momentum,135.0
+115,RSI (FRAMA-based),Trend & Momentum,135.0
+116,RSI (HMA-based),Trend & Momentum,135.0
+117,RSI (Hodges-Lehmann-based),Trend & Momentum,135.0
+118,RSI (Huber-based),Trend & Momentum,135.0
+119,RSI (jackknife-based),Trend & Momentum,135.0
+120,RSI (James-Stein-based),Trend & Momentum,135.0
+121,RSI (Jurik-based),Trend & Momentum,135.0
+122,RSI (KAMA-based),Trend & Momentum,135.0
+123,RSI (kernel-based),Trend & Momentum,135.0
+124,RSI (L-estimator-based),Trend & Momentum,135.0
+125,RSI (Lehmer-based),Trend & Momentum,135.0
+126,RSI (local-based),Trend & Momentum,135.0
+127,RSI (log-based),Trend & Momentum,135.0
+128,RSI (M-estimator-based),Trend & Momentum,135.0
+129,RSI (MAMA-based),Trend & Momentum,135.0
+130,RSI (McGinley-based),Trend & Momentum,135.0
+131,RSI (median-based),Trend & Momentum,135.0
+132,RSI (MM-estimator-based),Trend & Momentum,135.0
+133,"RSI (n-smoothed, all n)",Trend & Momentum,135.0
+134,"RSI (nth-power-based, all n)",Trend & Momentum,135.0
+135,"RSI (nth-root-based, all n)",Trend & Momentum,135.0
+136,"RSI (power-mean-based, all p)",Trend & Momentum,135.0
+137,RSI (quantile-based),Trend & Momentum,135.0
+138,RSI (R-estimator-based),Trend & Momentum,135.0
+139,RSI (robust-based),Trend & Momentum,135.0
+140,RSI (S-estimator-based),Trend & Momentum,135.0
+141,RSI (shrinkage-based),Trend & Momentum,135.0
+142,RSI (SMA-based),Trend & Momentum,135.0
+143,RSI (sqrt-based),Trend & Momentum,135.0
+144,RSI (square-based),Trend & Momentum,135.0
+145,RSI (T3-based),Trend & Momentum,135.0
+146,RSI (Theil-Sen-based),Trend & Momentum,135.0
+147,RSI (trimmed-based),Trend & Momentum,135.0
+148,RSI (triple-smoothed),Trend & Momentum,135.0
+149,RSI (Tukey-based),Trend & Momentum,135.0
+150,RSI (VIDYA-based),Trend & Momentum,135.0
+151,RSI (winsorized-based),Trend & Momentum,135.0
+152,RSI (WMA-based),Trend & Momentum,135.0
+153,RSI (ZLEMA-based),Trend & Momentum,135.0
+154,RSI acceleration,Trend & Momentum,135.0
+155,RSI breakdown,Trend & Momentum,135.0
+156,RSI breakout,Trend & Momentum,135.0
+157,RSI capitulation,Trend & Momentum,135.0
+158,RSI channel,Trend & Momentum,135.0
+159,RSI curvature,Trend & Momentum,135.0
+160,RSI divergence count,Trend & Momentum,135.0
+161,RSI divergence strength,Trend & Momentum,135.0
+162,RSI envelope,Trend & Momentum,135.0
+163,RSI euphoria,Trend & Momentum,135.0
+164,RSI exhaustion,Trend & Momentum,135.0
+165,RSI expansion,Trend & Momentum,135.0
+166,RSI extreme duration,Trend & Momentum,135.0
+167,RSI extreme magnitude,Trend & Momentum,135.0
+168,RSI fear/greed mapping,Trend & Momentum,135.0
+169,RSI mean-reversion score,Trend & Momentum,135.0
+170,RSI momentum score,Trend & Momentum,135.0
+171,RSI normalized,Trend & Momentum,135.0
+172,RSI of Bollinger,Volatility,135.0
+173,RSI of CCI,Trend & Momentum,135.0
+174,RSI of stochastic,Trend & Momentum,135.0
+175,RSI rank,Trend & Momentum,135.0
+176,RSI regime-filtered,Trend & Momentum,135.0
+177,RSI seasonal,Trend & Momentum,135.0
+178,RSI session-based,Trend & Momentum,135.0
+179,RSI slope,Trend & Momentum,135.0
+180,RSI squeeze,Trend & Momentum,135.0
+181,RSI support/resistance,Trend & Momentum,135.0
+182,RSI trend score,Trend & Momentum,135.0
+183,RSI volatility-adjusted,Trend & Momentum,135.0
+184,RSI volume-weighted,Trend & Momentum,135.0
+185,RSI z-score,Trend & Momentum,135.0
+186,"RSI — Relative Strength Index (Wilder, all periods)",Trend & Momentum,135.0
+187,RSI-100,Trend & Momentum,135.0
+188,RSI-14 (classic),Trend & Momentum,135.0
+189,"RSI-2 (Connors, period 2)",Trend & Momentum,135.0
+190,RSI-200,Trend & Momentum,135.0
+191,RSI-21,Trend & Momentum,135.0
+192,RSI-25,Trend & Momentum,135.0
+193,RSI-3,Trend & Momentum,135.0
+194,RSI-5,Trend & Momentum,135.0
+195,RSI-50,Trend & Momentum,135.0
+196,RSI-7,Trend & Momentum,135.0
+197,RSI-9,Trend & Momentum,135.0
+198,Slow Stochastic,Trend & Momentum,135.0
+199,Smoothed Stochastic,Trend & Momentum,135.0
+200,Smoothed Stochastic RSI,Trend & Momentum,135.0
+201,"Stochastic %K (fast, all periods)",Trend & Momentum,135.0
+202,Stochastic band,Trend & Momentum,135.0
+203,Stochastic channel,Trend & Momentum,135.0
+204,Stochastic envelope,Trend & Momentum,135.0
+205,Stochastic Momentum Index (SMI),Trend & Momentum,135.0
+206,Stochastic of CCI,Trend & Momentum,135.0
+207,Stochastic of MACD,Trend & Momentum,135.0
+208,Stochastic of RSI,Trend & Momentum,135.0
+209,Stochastic percentile,Trend & Momentum,135.0
+210,Stochastic regime-filtered,Trend & Momentum,135.0
+211,Stochastic RSI (see above),Trend & Momentum,135.0
+212,Stochastic Vol (general),Volatility,135.0
+213,Stochastic volatility-adjusted,Trend & Momentum,135.0
+214,Stochastic volume-weighted,Trend & Momentum,135.0
+215,Stochastic z-score,Trend & Momentum,135.0
+216,Trend Envelope,Trend & Momentum,135.0
+217,Trend Persistence,Trend & Momentum,135.0
+218,Trend Reversal,Trend & Momentum,135.0
+219,Trend Running Z-Score,Trend & Momentum,135.0
+220,Triple-Smoothed Stochastic,Trend & Momentum,135.0
+221,TTM Pullback,Trend & Momentum,135.0
+222,TTM Reversal,Trend & Momentum,135.0
+223,VIX Z-Score,Volatility,135.0
+224,Volatility Dispersion,Volatility,135.0
+225,Volatility Envelope,Volatility,135.0
+226,Volatility Mean Reversion Speed,Volatility,135.0
+227,Volatility Persistence,Volatility,135.0
+228,Volatility Reversal,Volatility,135.0
+229,Volatility Running Conversion,Volatility,135.0
+230,Volatility Running Conversion-Reversal,Volatility,135.0
+231,Volatility Running Reversal,Volatility,135.0
+232,Volatility Running Z-Score,Volatility,135.0
+233,Volume Up/Down Z-Score,Volume & Liquidity,135.0
+234,Volume Weighted Bollinger (VWBoll),Volume & Liquidity,135.0
+235,Volume Weighted CCI (VWCCI),Volume & Liquidity,135.0
+236,Volume Weighted Keltner (VWKelt),Volume & Liquidity,135.0
+237,Volume Weighted RSI (VWRSI),Volume & Liquidity,135.0
+238,Volume Weighted Stochastic (VWStoch),Volume & Liquidity,135.0
+239,Volume Z-Score,Volume & Liquidity,135.0
+240,VPT Z-Score,Volume & Liquidity,135.0
+241,VWAP Envelope,Volume & Liquidity,135.0
+242,VWAP Reversion,Volume & Liquidity,135.0
+243,VWAP Z-Score,Volume & Liquidity,135.0
+244,VWATR Envelope,Volume & Liquidity,135.0
+245,VWATR Reversion,Volume & Liquidity,135.0
+246,VWATR Z-Score,Volume & Liquidity,135.0
+247,VWBoll Reversion,Volume & Liquidity,135.0
+248,VWBoll Z-Score,Volume & Liquidity,135.0
+249,VWCCI Acceleration,Volume & Liquidity,135.0
+250,VWCCI Band,Volume & Liquidity,135.0
+251,VWCCI Breakdown,Volume & Liquidity,135.0
+252,VWCCI Breakout,Volume & Liquidity,135.0
+253,VWCCI Curvature,Volume & Liquidity,135.0
+254,VWCCI Divergence,Volume & Liquidity,135.0
+255,VWCCI Envelope,Volume & Liquidity,135.0
+256,VWCCI Log,Volume & Liquidity,135.0
+257,VWCCI Normalized,Volume & Liquidity,135.0
+258,VWCCI Overbought/Oversold,Volume & Liquidity,135.0
+259,VWCCI Percentile,Volume & Liquidity,135.0
+260,VWCCI Rank,Volume & Liquidity,135.0
+261,VWCCI Resistance,Volume & Liquidity,135.0
+262,VWCCI Reversion,Volume & Liquidity,135.0
+263,VWCCI Ride,Volume & Liquidity,135.0
+264,VWCCI Slope,Volume & Liquidity,135.0
+265,VWCCI Sqrt,Volume & Liquidity,135.0
+266,VWCCI Standardized,Volume & Liquidity,135.0
+267,VWCCI Support,Volume & Liquidity,135.0
+268,VWCCI Touch Count,Volume & Liquidity,135.0
+269,VWCCI Touch Duration,Volume & Liquidity,135.0
+270,VWCCI variants,Volume & Liquidity,135.0
+271,VWCCI Z-Score,Volume & Liquidity,135.0
+272,VWDon Reversion,Volume & Liquidity,135.0
+273,VWDon Z-Score,Volume & Liquidity,135.0
+274,VWKelt Reversion,Volume & Liquidity,135.0
+275,VWKelt Z-Score,Volume & Liquidity,135.0
+276,VWMACD Envelope,Volume & Liquidity,135.0
+277,VWMACD Reversion,Volume & Liquidity,135.0
+278,VWMACD Z-Score,Volume & Liquidity,135.0
+279,VWRSI Acceleration,Volume & Liquidity,135.0
+280,VWRSI Band,Volume & Liquidity,135.0
+281,VWRSI Breakdown,Volume & Liquidity,135.0
+282,VWRSI Breakout,Volume & Liquidity,135.0
+283,VWRSI Curvature,Volume & Liquidity,135.0
+284,VWRSI Divergence,Volume & Liquidity,135.0
+285,VWRSI Envelope,Volume & Liquidity,135.0
+286,VWRSI Log,Volume & Liquidity,135.0
+287,VWRSI Normalized,Volume & Liquidity,135.0
+288,VWRSI Overbought/Oversold,Volume & Liquidity,135.0
+289,VWRSI Percentile,Volume & Liquidity,135.0
+290,VWRSI Rank,Volume & Liquidity,135.0
+291,VWRSI Resistance,Volume & Liquidity,135.0
+292,VWRSI Reversion,Volume & Liquidity,135.0
+293,VWRSI Ride,Volume & Liquidity,135.0
+294,VWRSI Slope,Volume & Liquidity,135.0
+295,VWRSI Sqrt,Volume & Liquidity,135.0
+296,VWRSI Standardized,Volume & Liquidity,135.0
+297,VWRSI Support,Volume & Liquidity,135.0
+298,VWRSI Touch Count,Volume & Liquidity,135.0
+299,VWRSI Touch Duration,Volume & Liquidity,135.0
+300,VWRSI variants,Volume & Liquidity,135.0
+301,VWRSI Z-Score,Volume & Liquidity,135.0
+302,VWStoch Envelope,Volume & Liquidity,135.0
+303,VWStoch Reversion,Volume & Liquidity,135.0
+304,VWStoch Z-Score,Volume & Liquidity,135.0
+305,Williams %R adaptive,Trend & Momentum,135.0
+306,3/2 Model,Volatility,130.0
+307,4/2 Model,Volatility,130.0
+308,5-0 Pattern (bearish),Candlestick & Chart Patterns,130.0
+309,5-0 Pattern (bullish),Candlestick & Chart Patterns,130.0
+310,A/D Acceleration,Volume & Liquidity,130.0
+311,A/D Breakdown,Volume & Liquidity,130.0
+312,A/D Breakout,Volume & Liquidity,130.0
+313,A/D Divergence,Volume & Liquidity,130.0
+314,A/D Log,Volume & Liquidity,130.0
+315,A/D Normalized,Volume & Liquidity,130.0
+316,A/D Percentile,Volume & Liquidity,130.0
+317,A/D Rank,Volume & Liquidity,130.0
+318,A/D Regime,Volume & Liquidity,130.0
+319,A/D Resistance,Volume & Liquidity,130.0
+320,A/D Slope,Volume & Liquidity,130.0
+321,A/D Sqrt,Volume & Liquidity,130.0
+322,A/D Standardized,Volume & Liquidity,130.0
+323,A/D Support,Volume & Liquidity,130.0
+324,A/D Trend,Volume & Liquidity,130.0
+325,A/D variants,Volume & Liquidity,130.0
+326,AB=CD (bearish),Candlestick & Chart Patterns,130.0
+327,AB=CD (bullish),Candlestick & Chart Patterns,130.0
+328,AB=CD Pattern,Candlestick & Chart Patterns,130.0
+329,Abandoned Baby (bearish),Candlestick & Chart Patterns,130.0
+330,Abandoned Baby (bullish),Candlestick & Chart Patterns,130.0
+331,ABCD Pattern,Candlestick & Chart Patterns,130.0
+332,Accumulation/Distribution Line (A/D),Volume & Liquidity,130.0
+333,Acute Triangle,Candlestick & Chart Patterns,130.0
+334,Adjusted PIN,Volume & Liquidity,130.0
+335,Advance Block,Candlestick & Chart Patterns,130.0
+336,Affine Vol,Volatility,130.0
+337,AGARCH,Volatility,130.0
+338,Aggressor Flow,Volume & Liquidity,130.0
+339,Aggressor Flow variants,Volume & Liquidity,130.0
+340,Algorithmic Complexity,"Entropy, Chaos & Complexity",130.0
+341,ALMA — Arnaud Legoux Moving Average,Moving Averages & Mean Family,130.0
+342,Alpha-Stable Vol,Volatility,130.0
+343,Alternate Bat (bearish),Candlestick & Chart Patterns,130.0
+344,Alternate Bat (bullish),Candlestick & Chart Patterns,130.0
+345,Andrew's MA,Moving Averages & Mean Family,130.0
+346,Andrew's mean,Moving Averages & Mean Family,130.0
+347,Ankle Candle,Candlestick & Chart Patterns,130.0
+348,Anti-Bat (bearish),Candlestick & Chart Patterns,130.0
+349,Anti-Bat (bullish),Candlestick & Chart Patterns,130.0
+350,Approximate Entropy,"Entropy, Chaos & Complexity",130.0
+351,Arbitrage-Dependent Vol,Volatility,130.0
+352,Arbitrage-Free SVI,Volatility,130.0
+353,ARCH,Volatility,130.0
+354,Arch Candle,Candlestick & Chart Patterns,130.0
+355,Architrave Candle,Candlestick & Chart Patterns,130.0
+356,Ascending Scallop,Candlestick & Chart Patterns,130.0
+357,Ascending Triangle,Candlestick & Chart Patterns,130.0
+358,ATR (Andrew's-based),Volatility,130.0
+359,ATR (Bayesian-based),Volatility,130.0
+360,ATR (double-smoothed),Volatility,130.0
+361,ATR (EMA-based),Volatility,130.0
+362,ATR (EW-based),Volatility,130.0
+363,ATR (FRAMA-based),Volatility,130.0
+364,ATR (HMA-based),Volatility,130.0
+365,ATR (Hodges-Lehmann-based),Volatility,130.0
+366,ATR (Huber-based),Volatility,130.0
+367,ATR (jackknife-based),Volatility,130.0
+368,ATR (Jurik-based),Volatility,130.0
+369,ATR (KAMA-based),Volatility,130.0
+370,ATR (kernel-based),Volatility,130.0
+371,ATR (L-estimator-based),Volatility,130.0
+372,ATR (Lehmer-based),Volatility,130.0
+373,ATR (log-based),Volatility,130.0
+374,ATR (M-estimator-based),Volatility,130.0
+375,ATR (MAMA-based),Volatility,130.0
+376,ATR (McGinley-based),Volatility,130.0
+377,ATR (median-based),Volatility,130.0
+378,ATR (MM-estimator-based),Volatility,130.0
+379,"ATR (n-smoothed, all n)",Volatility,130.0
+380,"ATR (nth-power-based, all n)",Volatility,130.0
+381,"ATR (nth-root-based, all n)",Volatility,130.0
+382,"ATR (power-mean-based, all p)",Volatility,130.0
+383,ATR (quantile-based),Volatility,130.0
+384,ATR (R-estimator-based),Volatility,130.0
+385,ATR (robust-based),Volatility,130.0
+386,ATR (S-estimator-based),Volatility,130.0
+387,ATR (shrinkage-based),Volatility,130.0
+388,ATR (SMA-based),Volatility,130.0
+389,ATR (sqrt-based),Volatility,130.0
+390,ATR (T3-based),Volatility,130.0
+391,ATR (Theil-Sen-based),Volatility,130.0
+392,ATR (trimmed-based),Volatility,130.0
+393,ATR (triple-smoothed),Volatility,130.0
+394,ATR (Tukey-based),Volatility,130.0
+395,ATR (VIDYA-based),Volatility,130.0
+396,ATR (winsorized-based),Volatility,130.0
+397,ATR (WMA-based),Volatility,130.0
+398,ATR (ZLEMA-based),Volatility,130.0
+399,ATR acceleration,Volatility,130.0
+400,ATR channel,Volatility,130.0
+401,ATR percentile,Volatility,130.0
+402,ATR ratio,Volatility,130.0
+403,ATR slope,Volatility,130.0
+404,ATR volatility regime,Volatility,130.0
+405,"ATR — Average True Range (Wilder, all periods)",Volatility,130.0
+406,ATRP — ATR Percent,Volatility,130.0
+407,Attention Entropy,"Entropy, Chaos & Complexity",130.0
+408,Backspread-Dependent Vol,Volatility,130.0
+409,Bartlett-Weighted MA,Moving Averages & Mean Family,130.0
+410,Base Candle,Candlestick & Chart Patterns,130.0
+411,Bat (bearish),Candlestick & Chart Patterns,130.0
+412,Bat (bullish),Candlestick & Chart Patterns,130.0
+413,Bates,Volatility,130.0
+414,Bayesian mean,Moving Averages & Mean Family,130.0
+415,Beam Candle,Candlestick & Chart Patterns,130.0
+416,Bear Flag,Candlestick & Chart Patterns,130.0
+417,Bear Pennant,Candlestick & Chart Patterns,130.0
+418,Bearish Engulfing,Candlestick & Chart Patterns,130.0
+419,Bearish Harami,Candlestick & Chart Patterns,130.0
+420,BEKK,Volatility,130.0
+421,Belt Hold (bearish),Candlestick & Chart Patterns,130.0
+422,Belt Hold (bullish),Candlestick & Chart Patterns,130.0
+423,Bessel Vol,Volatility,130.0
+424,Beta-t-EGARCH,Volatility,130.0
+425,Beta-t-GARCH,Volatility,130.0
+426,Bhattacharyya Distance,"Entropy, Chaos & Complexity",130.0
+427,Binomial IV,Volatility,130.0
+428,Bipower Variation,Volatility,130.0
+429,Black Candle,Candlestick & Chart Patterns,130.0
+430,Black Marubozu,Candlestick & Chart Patterns,130.0
+431,Black-76 IV,Volatility,130.0
+432,Black-Scholes IV,Volatility,130.0
+433,Blackman-Weighted MA,Moving Averages & Mean Family,130.0
+434,Body Candle,Candlestick & Chart Patterns,130.0
+435,Bodyless Candle,Candlestick & Chart Patterns,130.0
+436,Bowl (bottom),Candlestick & Chart Patterns,130.0
+437,Bowl (top),Candlestick & Chart Patterns,130.0
+438,Box-Dependent Vol,Volatility,130.0
+439,Box-Spread-Dependent Vol,Volatility,130.0
+440,Bridge Candle,Candlestick & Chart Patterns,130.0
+441,Broadening Bottom,Candlestick & Chart Patterns,130.0
+442,Broadening Top,Candlestick & Chart Patterns,130.0
+443,Broadening Wedge (falling),Candlestick & Chart Patterns,130.0
+444,Broadening Wedge (rising),Candlestick & Chart Patterns,130.0
+445,Bubble Entropy,"Entropy, Chaos & Complexity",130.0
+446,Bull Flag,Candlestick & Chart Patterns,130.0
+447,Bull Pennant,Candlestick & Chart Patterns,130.0
+448,Bullish Engulfing,Candlestick & Chart Patterns,130.0
+449,Bullish Harami,Candlestick & Chart Patterns,130.0
+450,Bump and Run Top,Candlestick & Chart Patterns,130.0
+451,Butterfly (bearish),Candlestick & Chart Patterns,130.0
+452,Butterfly (bullish),Candlestick & Chart Patterns,130.0
+453,Butterfly-Dependent Vol,Volatility,130.0
+454,BVOL (BitVol),Volatility,130.0
+455,Calendar-Dependent Vol,Volatility,130.0
+456,Calendar-Spread-Dependent Vol,Volatility,130.0
+457,Candle with Gap,Candlestick & Chart Patterns,130.0
+458,Candle without Gap,Candlestick & Chart Patterns,130.0
+459,Causal Entropy,"Entropy, Chaos & Complexity",130.0
+460,CAViaR,Volatility,130.0
+461,CCC-GARCH,Volatility,130.0
+462,CDL2CROWS — Two Crows,Candlestick & Chart Patterns,130.0
+463,CDL3BLACKCROWS — Three Black Crows,Candlestick & Chart Patterns,130.0
+464,CDL3INSIDE — Three Inside Up/Down,Candlestick & Chart Patterns,130.0
+465,CDL3LINESTRIKE — Three Line Strike,Candlestick & Chart Patterns,130.0
+466,CDL3OUTSIDE — Three Outside Up/Down,Candlestick & Chart Patterns,130.0
+467,CDL3WHITESOLDIERS — Three Advancing White Soldiers,Candlestick & Chart Patterns,130.0
+468,CDLABANDONEDBABY — Abandoned Baby,Candlestick & Chart Patterns,130.0
+469,CDLADVANCEBLOCK — Advance Block,Candlestick & Chart Patterns,130.0
+470,CDLBELTHOLD — Belt-hold,Candlestick & Chart Patterns,130.0
+471,CDLBREAKAWAY — Breakaway,Candlestick & Chart Patterns,130.0
+472,CDLCLOSINGMARUBOZU — Closing Marubozu,Candlestick & Chart Patterns,130.0
+473,CDLCONCEALBABYSWALL — Concealing Baby Swallow,Candlestick & Chart Patterns,130.0
+474,CDLCOUNTERATTACK — Counterattack,Candlestick & Chart Patterns,130.0
+475,CDLDARKCLOUDCOVER — Dark Cloud Cover,Candlestick & Chart Patterns,130.0
+476,CDLDOJI — Doji,Candlestick & Chart Patterns,130.0
+477,CDLDOJISTAR — Doji Star,Candlestick & Chart Patterns,130.0
+478,CDLDRAGONFLYDOJI — Dragonfly Doji,Candlestick & Chart Patterns,130.0
+479,CDLENGULFING — Engulfing Pattern,Candlestick & Chart Patterns,130.0
+480,CDLEVENINGDOJISTAR — Evening Doji Star,Candlestick & Chart Patterns,130.0
+481,CDLEVENINGSTAR — Evening Star,Candlestick & Chart Patterns,130.0
+482,CDLGAPSIDESIDEWHITE — Up/Down-gap side-by-side white lines,Candlestick & Chart Patterns,130.0
+483,CDLGRAVESTONEDOJI — Gravestone Doji,Candlestick & Chart Patterns,130.0
+484,CDLHANGINGMAN — Hanging Man,Candlestick & Chart Patterns,130.0
+485,CDLHARAMI — Harami Pattern,Candlestick & Chart Patterns,130.0
+486,CDLHARAMICROSS — Harami Cross Pattern,Candlestick & Chart Patterns,130.0
+487,CDLHIGHWAVE — High-Wave Candle,Candlestick & Chart Patterns,130.0
+488,CDLHIKKAKE — Hikkake Pattern,Candlestick & Chart Patterns,130.0
+489,CDLHIKKAKEMOD — Modified Hikkake Pattern,Candlestick & Chart Patterns,130.0
+490,CDLHOMINGPIGEON — Homing Pigeon,Candlestick & Chart Patterns,130.0
+491,CDLIDENTICAL3CROWS — Identical Three Crows,Candlestick & Chart Patterns,130.0
+492,CDLINNECK — In-Neck Pattern,Candlestick & Chart Patterns,130.0
+493,CDLKICKING — Kicking,Candlestick & Chart Patterns,130.0
+494,CDLKICKINGBYLENGTH — Kicking - bull/bear determined by the longer marubozu,Candlestick & Chart Patterns,130.0
+495,CDLLADDERBOTTOM — Ladder Bottom,Candlestick & Chart Patterns,130.0
+496,CDLLONGLEGGEDDOJI — Long Legged Doji,Candlestick & Chart Patterns,130.0
+497,CDLLONGLINE — Long Line Candle,Candlestick & Chart Patterns,130.0
+498,CDLMARUBOZU — Marubozu,Candlestick & Chart Patterns,130.0
+499,CDLMATCHINGLOW — Matching Low,Candlestick & Chart Patterns,130.0
+500,CDLMATHOLD — Mat Hold,Candlestick & Chart Patterns,130.0
+501,CDLMORNINGDOJISTAR — Morning Doji Star,Candlestick & Chart Patterns,130.0
+502,CDLMORNINGSTAR — Morning Star,Candlestick & Chart Patterns,130.0
+503,CDLONNECK — On-Neck Pattern,Candlestick & Chart Patterns,130.0
+504,CDLPIERCING — Piercing Pattern,Candlestick & Chart Patterns,130.0
+505,CDLRICKSHAWMAN — Rickshaw Man,Candlestick & Chart Patterns,130.0
+506,CDLRISEFALL3METHODS — Rising/Falling Three Methods,Candlestick & Chart Patterns,130.0
+507,CDLSEPARATINGLINES — Separating Lines,Candlestick & Chart Patterns,130.0
+508,CDLSHOOTINGSTAR — Shooting Star,Candlestick & Chart Patterns,130.0
+509,CDLSHORTLINE — Short Line Candle,Candlestick & Chart Patterns,130.0
+510,CDLSPINNINGTOP — Spinning Top,Candlestick & Chart Patterns,130.0
+511,CDLSTALLEDPATTERN — Stalled Pattern,Candlestick & Chart Patterns,130.0
+512,CDLSTICKSANDWICH — Stick Sandwich,Candlestick & Chart Patterns,130.0
+513,CDLTAKURI — Takuri (Dragonfly Doji with very long lower shadow),Candlestick & Chart Patterns,130.0
+514,CDLTASUKIGAP — Tasuki Gap,Candlestick & Chart Patterns,130.0
+515,CDLTHRUSTING — Thrusting Pattern,Candlestick & Chart Patterns,130.0
+516,CDLTRISTAR — Tristar Pattern,Candlestick & Chart Patterns,130.0
+517,CDLUNIQUE3RIVER — Unique 3 River,Candlestick & Chart Patterns,130.0
+518,CDLUPSIDEGAP2CROWS — Upside Gap Two Crows,Candlestick & Chart Patterns,130.0
+519,CDLXSIDEGAP3METHODS — Upside/Downside Gap Three Methods,Candlestick & Chart Patterns,130.0
+520,Ceiling Candle,Candlestick & Chart Patterns,130.0
+521,CEV,Volatility,130.0
+522,CEV IV,Volatility,130.0
+523,CGARCH (Component GARCH),Volatility,130.0
+524,CGMY IV,Volatility,130.0
+525,CGMY Vol,Volatility,130.0
+526,"Chaikin Money Flow (CMF, all periods)",Volume & Liquidity,130.0
+527,Chaikin Oscillator,Volume & Liquidity,130.0
+528,Chaikin Oscillator Acceleration,Volume & Liquidity,130.0
+529,Chaikin Oscillator Band,Volume & Liquidity,130.0
+530,Chaikin Oscillator Breakdown,Volume & Liquidity,130.0
+531,Chaikin Oscillator Breakout,Volume & Liquidity,130.0
+532,Chaikin Oscillator Crossover,Volume & Liquidity,130.0
+533,Chaikin Oscillator Curvature,Volume & Liquidity,130.0
+534,Chaikin Oscillator Divergence,Volume & Liquidity,130.0
+535,Chaikin Oscillator Log,Volume & Liquidity,130.0
+536,Chaikin Oscillator Normalized,Volume & Liquidity,130.0
+537,Chaikin Oscillator Percentile,Volume & Liquidity,130.0
+538,Chaikin Oscillator Rank,Volume & Liquidity,130.0
+539,Chaikin Oscillator Resistance,Volume & Liquidity,130.0
+540,Chaikin Oscillator Ride,Volume & Liquidity,130.0
+541,Chaikin Oscillator Slope,Volume & Liquidity,130.0
+542,Chaikin Oscillator Sqrt,Volume & Liquidity,130.0
+543,Chaikin Oscillator Standardized,Volume & Liquidity,130.0
+544,Chaikin Oscillator Support,Volume & Liquidity,130.0
+545,Chaikin Oscillator Touch Count,Volume & Liquidity,130.0
+546,Chaikin Oscillator Touch Duration,Volume & Liquidity,130.0
+547,Chaikin Oscillator variants,Volume & Liquidity,130.0
+548,Chaikin Oscillator Zero-Cross,Volume & Liquidity,130.0
+549,Chaikin Volatility variants,Volatility,130.0
+550,Chandelier variants,Volatility,130.0
+551,Channel (falling),Candlestick & Chart Patterns,130.0
+552,Channel (horizontal),Candlestick & Chart Patterns,130.0
+553,Channel (rising),Candlestick & Chart Patterns,130.0
+554,Charm-Dependent Vol,Volatility,130.0
+555,Chisini mean,Moving Averages & Mean Family,130.0
+556,CIR Vol,Volatility,130.0
+557,Close-to-Close Realized Vol,Volatility,130.0
+558,Closing Marubozu,Candlestick & Chart Patterns,130.0
+559,Closing Price Marubozu,Candlestick & Chart Patterns,130.0
+560,CMF Acceleration,Volume & Liquidity,130.0
+561,CMF Band,Volume & Liquidity,130.0
+562,CMF Breakdown,Volume & Liquidity,130.0
+563,CMF Breakout,Volume & Liquidity,130.0
+564,CMF Curvature,Volume & Liquidity,130.0
+565,CMF Divergence,Volume & Liquidity,130.0
+566,CMF Log,Volume & Liquidity,130.0
+567,CMF Normalized,Volume & Liquidity,130.0
+568,CMF Overbought/Oversold,Volume & Liquidity,130.0
+569,CMF Percentile,Volume & Liquidity,130.0
+570,CMF Rank,Volume & Liquidity,130.0
+571,CMF Resistance,Volume & Liquidity,130.0
+572,CMF Ride,Volume & Liquidity,130.0
+573,CMF Slope,Volume & Liquidity,130.0
+574,CMF Sqrt,Volume & Liquidity,130.0
+575,CMF Standardized,Volume & Liquidity,130.0
+576,CMF Support,Volume & Liquidity,130.0
+577,Collar-Dependent Vol,Volatility,130.0
+578,Collision Entropy,"Entropy, Chaos & Complexity",130.0
+579,Color-Dependent Vol,Volatility,130.0
+580,Column Candle,Candlestick & Chart Patterns,130.0
+581,Combination-Dependent Vol,Volatility,130.0
+582,Complex Head and Shoulders,Candlestick & Chart Patterns,130.0
+583,Concealing Baby Swallow,Candlestick & Chart Patterns,130.0
+584,Conditional Entropy,"Entropy, Chaos & Complexity",130.0
+585,Conditional mean,Moving Averages & Mean Family,130.0
+586,Conditional Mutual Information,"Entropy, Chaos & Complexity",130.0
+587,Conditional Variance Swap,Volatility,130.0
+588,Condor-Dependent Vol,Volatility,130.0
+589,Constant Vol,Volatility,130.0
+590,Contagion-Dependent Vol,Volatility,130.0
+591,Continuous Variation,Volatility,130.0
+592,Contract-Dependent Vol,Volatility,130.0
+593,Contracting Triangle,Candlestick & Chart Patterns,130.0
+594,Contraharmonic mean,Moving Averages & Mean Family,130.0
+595,Cornice Candle,Candlestick & Chart Patterns,130.0
+596,Correlation Integral,"Entropy, Chaos & Complexity",130.0
+597,Corridor Variance Swap,Volatility,130.0
+598,Cosine Similarity Entropy,"Entropy, Chaos & Complexity",130.0
+599,Cosine-Weighted MA,Moving Averages & Mean Family,130.0
+600,Counterattack,Candlestick & Chart Patterns,130.0
+601,Counterattack (bearish),Candlestick & Chart Patterns,130.0
+602,Counterattack (bullish),Candlestick & Chart Patterns,130.0
+603,Cox Vol,Volatility,130.0
+604,Crab (bearish),Candlestick & Chart Patterns,130.0
+605,Crab (bullish),Candlestick & Chart Patterns,130.0
+606,Cup and Handle,Candlestick & Chart Patterns,130.0
+607,Curvature-Dependent Vol,Volatility,130.0
+608,CVI (Crypto Volatility Index),Volatility,130.0
+609,Cycle-Dependent Vol,Volatility,130.0
+610,Cypher (bearish),Candlestick & Chart Patterns,130.0
+611,Cypher (bullish),Candlestick & Chart Patterns,130.0
+612,Dado Candle,Candlestick & Chart Patterns,130.0
+613,Dark Cloud Cover,Candlestick & Chart Patterns,130.0
+614,DCC-GARCH,Volatility,130.0
+615,DdeltaDvol-Dependent Vol,Volatility,130.0
+616,Deep Crab (bearish),Candlestick & Chart Patterns,130.0
+617,Deep Crab (bullish),Candlestick & Chart Patterns,130.0
+618,Deliberation,Candlestick & Chart Patterns,130.0
+619,Delta-Dependent Vol,Volatility,130.0
+620,DEMA — Double Exponential Moving Average,Moving Averages & Mean Family,130.0
+621,Descending Hawk,Candlestick & Chart Patterns,130.0
+622,Descending Scallop,Candlestick & Chart Patterns,130.0
+623,Descending Triangle,Candlestick & Chart Patterns,130.0
+624,Detrended Cross-Correlation Analysis,"Entropy, Chaos & Complexity",130.0
+625,Detrended Fluctuation Analysis,"Entropy, Chaos & Complexity",130.0
+626,Diagonal Triangle,Candlestick & Chart Patterns,130.0
+627,Diamond Bottom,Candlestick & Chart Patterns,130.0
+628,Diamond Top,Candlestick & Chart Patterns,130.0
+629,Differential Entropy,"Entropy, Chaos & Complexity",130.0
+630,Distribution Entropy,"Entropy, Chaos & Complexity",130.0
+631,Doji,Candlestick & Chart Patterns,130.0
+632,Doji Star,Candlestick & Chart Patterns,130.0
+633,Doji Star (bearish),Candlestick & Chart Patterns,130.0
+634,Doji Star (bullish),Candlestick & Chart Patterns,130.0
+635,Dolph-Chebyshev-Weighted MA,Moving Averages & Mean Family,130.0
+636,Dual Total Correlation,"Entropy, Chaos & Complexity",130.0
+637,Effective Measure Complexity,"Entropy, Chaos & Complexity",130.0
+638,Efron-Morris mean,Moving Averages & Mean Family,130.0
+639,Elastic-net mean,Moving Averages & Mean Family,130.0
+640,Embedding Dimension (Cao's method),"Entropy, Chaos & Complexity",130.0
+641,Embedding Dimension (FNN),"Entropy, Chaos & Complexity",130.0
+642,Empirical Bayes mean,Moving Averages & Mean Family,130.0
+643,Entropy of ADX,"Entropy, Chaos & Complexity",130.0
+644,Entropy of Aroon,"Entropy, Chaos & Complexity",130.0
+645,Entropy of ATR,"Entropy, Chaos & Complexity",130.0
+646,Entropy of CMF,"Entropy, Chaos & Complexity",130.0
+647,Entropy of MACD,"Entropy, Chaos & Complexity",130.0
+648,Entropy of MFI,"Entropy, Chaos & Complexity",130.0
+649,Entropy of OBV,"Entropy, Chaos & Complexity",130.0
+650,Entropy of PSAR,"Entropy, Chaos & Complexity",130.0
+651,Entropy of SuperTrend,"Entropy, Chaos & Complexity",130.0
+652,Entropy of volume,"Entropy, Chaos & Complexity",130.0
+653,Entropy of VWAP,"Entropy, Chaos & Complexity",130.0
+654,Entropy Rate,"Entropy, Chaos & Complexity",130.0
+655,Epanechnikov-Weighted MA,Moving Averages & Mean Family,130.0
+656,Excess Entropy,"Entropy, Chaos & Complexity",130.0
+657,False Nearest Neighbors,"Entropy, Chaos & Complexity",130.0
+658,FAMA — Following Adaptive Moving Average,Moving Averages & Mean Family,130.0
+659,Fisher Information,"Entropy, Chaos & Complexity",130.0
+660,Fitted mean,Moving Averages & Mean Family,130.0
+661,Fixed-effects mean,Moving Averages & Mean Family,130.0
+662,Forecast mean,Moving Averages & Mean Family,130.0
+663,Fractal Dimension (box-counting),"Entropy, Chaos & Complexity",130.0
+664,Fractal Dimension (correlation),"Entropy, Chaos & Complexity",130.0
+665,Fractal Dimension (Higuchi),"Entropy, Chaos & Complexity",130.0
+666,Fractal Dimension (Katz),"Entropy, Chaos & Complexity",130.0
+667,FRAMA — Fractal Adaptive Moving Average,Moving Averages & Mean Family,130.0
+668,Fuzzy Entropy,"Entropy, Chaos & Complexity",130.0
+669,Gaussian-Weighted MA,Moving Averages & Mean Family,130.0
+670,Global mean,Moving Averages & Mean Family,130.0
+671,GLS mean,Moving Averages & Mean Family,130.0
+672,Hann-Weighted MA,Moving Averages & Mean Family,130.0
+673,Hartley Entropy,"Entropy, Chaos & Complexity",130.0
+674,Hellinger Distance,"Entropy, Chaos & Complexity",130.0
+675,HEMA — Hexponential MA,Moving Averages & Mean Family,130.0
+676,Heronian mean,Moving Averages & Mean Family,130.0
+677,Hierarchical mean,Moving Averages & Mean Family,130.0
+678,HMA — Hull Moving Average,Moving Averages & Mean Family,130.0
+679,Hodges-Lehmann estimator,Moving Averages & Mean Family,130.0
+680,Hodges-Lehmann MA,Moving Averages & Mean Family,130.0
+681,Huber MA,Moving Averages & Mean Family,130.0
+682,Huber mean,Moving Averages & Mean Family,130.0
+683,Hurst Exponent (DFA),"Entropy, Chaos & Complexity",130.0
+684,Hurst Exponent (DMA),"Entropy, Chaos & Complexity",130.0
+685,Hurst Exponent (GHE),"Entropy, Chaos & Complexity",130.0
+686,Hurst Exponent (R/S),"Entropy, Chaos & Complexity",130.0
+687,Hurst Exponent (wavelet),"Entropy, Chaos & Complexity",130.0
+688,Identric mean,Moving Averages & Mean Family,130.0
+689,Increment Entropy,"Entropy, Chaos & Complexity",130.0
+690,Incremental mean,Moving Averages & Mean Family,130.0
+691,Information Flow,"Entropy, Chaos & Complexity",130.0
+692,Interaction Information,"Entropy, Chaos & Complexity",130.0
+693,Jackknife mean,Moving Averages & Mean Family,130.0
+694,James-Stein mean,Moving Averages & Mean Family,130.0
+695,Jensen-Shannon Divergence,"Entropy, Chaos & Complexity",130.0
+696,Joint Entropy,"Entropy, Chaos & Complexity",130.0
+697,Jurik Moving Average (JMA),Moving Averages & Mean Family,130.0
+698,Kaiser-Weighted MA,Moving Averages & Mean Family,130.0
+699,KAMA — Kaufman Adaptive Moving Average,Moving Averages & Mean Family,130.0
+700,Kaplan-Yorke Dimension,"Entropy, Chaos & Complexity",130.0
+701,Kolmogorov Complexity,"Entropy, Chaos & Complexity",130.0
+702,Kullback-Leibler Divergence,"Entropy, Chaos & Complexity",130.0
+703,L-estimator MA,Moving Averages & Mean Family,130.0
+704,L-moment mean (L1),Moving Averages & Mean Family,130.0
+705,Lanczos-Weighted MA,Moving Averages & Mean Family,130.0
+706,Lasso mean,Moving Averages & Mean Family,130.0
+707,Lehmer p = 0 : Harmonic,Moving Averages & Mean Family,130.0
+708,Lehmer p = 1 : Arithmetic,Moving Averages & Mean Family,130.0
+709,Lehmer p = 1/2 : Geometric-adjacent,Moving Averages & Mean Family,130.0
+710,Lehmer p = 2 : Contraharmonic,Moving Averages & Mean Family,130.0
+711,Lehmer p = n : all n,Moving Averages & Mean Family,130.0
+712,Logarithmic mean,Moving Averages & Mean Family,130.0
+713,Logistic-Weighted MA,Moving Averages & Mean Family,130.0
+714,LSMA — Least Squares Moving Average,Moving Averages & Mean Family,130.0
+715,LWMA — Linear Weighted Moving Average,Moving Averages & Mean Family,130.0
+716,Lyapunov Exponents (finite-time),"Entropy, Chaos & Complexity",130.0
+717,Lyapunov Exponents (largest),"Entropy, Chaos & Complexity",130.0
+718,Lyapunov Exponents (spectrum),"Entropy, Chaos & Complexity",130.0
+719,M-estimator MA,Moving Averages & Mean Family,130.0
+720,M-quantile mean,Moving Averages & Mean Family,130.0
+721,MA cross accuracy filter,Moving Averages & Mean Family,130.0
+722,MA cross AdaBoost filter,Moving Averages & Mean Family,130.0
+723,MA cross alert filter,Moving Averages & Mean Family,130.0
+724,MA cross Appraisal filter,Moving Averages & Mean Family,130.0
+725,MA cross Assumption-light filter,Moving Averages & Mean Family,130.0
+726,MA cross AUC filter,Moving Averages & Mean Family,130.0
+727,MA cross Bagging filter,Moving Averages & Mean Family,130.0
+728,MA cross Bayesian filter,Moving Averages & Mean Family,130.0
+729,MA cross Bernardo-Ledoit filter,Moving Averages & Mean Family,130.0
+730,MA cross Black-Litterman filter,Moving Averages & Mean Family,130.0
+731,MA cross Blending filter,Moving Averages & Mean Family,130.0
+732,MA cross Boosting filter,Moving Averages & Mean Family,130.0
+733,MA cross Burke filter,Moving Averages & Mean Family,130.0
+734,MA cross capacity filter,Moving Averages & Mean Family,130.0
+735,MA cross CatBoost filter,Moving Averages & Mean Family,130.0
+736,MA cross Conformal filter,Moving Averages & Mean Family,130.0
+737,MA cross consistency filter,Moving Averages & Mean Family,130.0
+738,MA cross Consistent filter,Moving Averages & Mean Family,130.0
+739,MA cross correctness filter,Moving Averages & Mean Family,130.0
+740,MA cross cost filter,Moving Averages & Mean Family,130.0
+741,MA cross Cox filter,Moving Averages & Mean Family,130.0
+742,MA cross Data-driven filter,Moving Averages & Mean Family,130.0
+743,MA cross Distribution-free filter,Moving Averages & Mean Family,130.0
+744,MA cross DL-based filter,Moving Averages & Mean Family,130.0
+745,MA cross drawdown filter,Moving Averages & Mean Family,130.0
+746,MA cross duration,Moving Averages & Mean Family,130.0
+747,MA cross Efficient filter,Moving Averages & Mean Family,130.0
+748,MA cross Empirical filter,Moving Averages & Mean Family,130.0
+749,MA cross Ensemble filter,Moving Averages & Mean Family,130.0
+750,MA cross equal-risk filter,Moving Averages & Mean Family,130.0
+751,MA cross Evidence-based filter,Moving Averages & Mean Family,130.0
+752,MA cross EWM filter,Moving Averages & Mean Family,130.0
+753,MA cross Ex-ante filter,Moving Averages & Mean Family,130.0
+754,MA cross Ex-post filter,Moving Averages & Mean Family,130.0
+755,MA cross execution filter,Moving Averages & Mean Family,130.0
+756,MA cross Expanding filter,Moving Averages & Mean Family,130.0
+757,MA cross Expectancy filter,Moving Averages & Mean Family,130.0
+758,MA cross Experience-based filter,Moving Averages & Mean Family,130.0
+759,MA cross exposure filter,Moving Averages & Mean Family,130.0
+760,MA cross Extra-Trees filter,Moving Averages & Mean Family,130.0
+761,MA cross F1 filter,Moving Averages & Mean Family,130.0
+762,MA cross fee filter,Moving Averages & Mean Family,130.0
+763,MA cross fill filter,Moving Averages & Mean Family,130.0
+764,MA cross frequency,Moving Averages & Mean Family,130.0
+765,MA cross GP filter,Moving Averages & Mean Family,130.0
+766,MA cross Gradient-Boost filter,Moving Averages & Mean Family,130.0
+767,MA cross Heuristic filter,Moving Averages & Mean Family,130.0
+768,MA cross HistGBM filter,Moving Averages & Mean Family,130.0
+769,MA cross HRP filter,Moving Averages & Mean Family,130.0
+770,MA cross impact filter,Moving Averages & Mean Family,130.0
+771,MA cross in-sample filter,Moving Averages & Mean Family,130.0
+772,MA cross Information filter,Moving Averages & Mean Family,130.0
+773,MA cross inverse-vol filter,Moving Averages & Mean Family,130.0
+774,MA cross IS filter,Moving Averages & Mean Family,130.0
+775,MA cross Isolation-Forest filter,Moving Averages & Mean Family,130.0
+776,MA cross Jackknife filter,Moving Averages & Mean Family,130.0
+777,MA cross K-ratio filter,Moving Averages & Mean Family,130.0
+778,MA cross KNN filter,Moving Averages & Mean Family,130.0
+779,MA cross latency filter,Moving Averages & Mean Family,130.0
+780,MA cross LDA filter,Moving Averages & Mean Family,130.0
+781,MA cross LightGBM filter,Moving Averages & Mean Family,130.0
+782,MA cross liquidity filter,Moving Averages & Mean Family,130.0
+783,MA cross live filter,Moving Averages & Mean Family,130.0
+784,MA cross Logistic filter,Moving Averages & Mean Family,130.0
+785,MA cross M2 filter,Moving Averages & Mean Family,130.0
+786,MA cross M3 filter,Moving Averages & Mean Family,130.0
+787,MA cross magnitude,Moving Averages & Mean Family,130.0
+788,MA cross MAP filter,Moving Averages & Mean Family,130.0
+789,MA cross Martin filter,Moving Averages & Mean Family,130.0
+790,MA cross Maximum-likelihood filter,Moving Averages & Mean Family,130.0
+791,MA cross MDP filter,Moving Averages & Mean Family,130.0
+792,MA cross Minimum-variance filter,Moving Averages & Mean Family,130.0
+793,MA cross ML-based filter,Moving Averages & Mean Family,130.0
+794,MA cross Model-free filter,Moving Averages & Mean Family,130.0
+795,MA cross momentum confirmation,Moving Averages & Mean Family,130.0
+796,MA cross monitoring filter,Moving Averages & Mean Family,130.0
+797,MA cross Monte-Carlo filter,Moving Averages & Mean Family,130.0
+798,MA cross NB filter,Moving Averages & Mean Family,130.0
+799,MA cross Negative-Binomial filter,Moving Averages & Mean Family,130.0
+800,MA cross Nonparametric filter,Moving Averages & Mean Family,130.0
+801,MA cross Omega filter,Moving Averages & Mean Family,130.0
+802,MA cross OOS filter,Moving Averages & Mean Family,130.0
+803,MA cross optimal-f filter,Moving Averages & Mean Family,130.0
+804,MA cross order filter,Moving Averages & Mean Family,130.0
+805,MA cross out-of-sample filter,Moving Averages & Mean Family,130.0
+806,MA cross Pain filter,Moving Averages & Mean Family,130.0
+807,MA cross paper filter,Moving Averages & Mean Family,130.0
+808,MA cross Parametric filter,Moving Averages & Mean Family,130.0
+809,MA cross Permutation filter,Moving Averages & Mean Family,130.0
+810,MA cross position filter,Moving Averages & Mean Family,130.0
+811,MA cross Posterior filter,Moving Averages & Mean Family,130.0
+812,MA cross Practice-based filter,Moving Averages & Mean Family,130.0
+813,MA cross precision filter,Moving Averages & Mean Family,130.0
+814,Max-entropy,"Entropy, Chaos & Complexity",130.0
+815,Min-entropy,"Entropy, Chaos & Complexity",130.0
+816,Multifractal DCCA,"Entropy, Chaos & Complexity",130.0
+817,Multifractal DFA,"Entropy, Chaos & Complexity",130.0
+818,Multifractal Spectrum,"Entropy, Chaos & Complexity",130.0
+819,Mutual Information,"Entropy, Chaos & Complexity",130.0
+820,Partial Information Decomposition,"Entropy, Chaos & Complexity",130.0
+821,Permutation Entropy,"Entropy, Chaos & Complexity",130.0
+822,Phase Entropy,"Entropy, Chaos & Complexity",130.0
+823,Phase Space Reconstruction,"Entropy, Chaos & Complexity",130.0
+824,Predictive Information,"Entropy, Chaos & Complexity",130.0
+825,Recurrence Plots,"Entropy, Chaos & Complexity",130.0
+826,Recurrence Quantification Analysis (RR),"Entropy, Chaos & Complexity",130.0
+827,RQA (DET),"Entropy, Chaos & Complexity",130.0
+828,RQA (ENTR),"Entropy, Chaos & Complexity",130.0
+829,RQA (LAM),"Entropy, Chaos & Complexity",130.0
+830,RQA (Lmax),"Entropy, Chaos & Complexity",130.0
+831,RQA (TT),"Entropy, Chaos & Complexity",130.0
+832,Sample Entropy,"Entropy, Chaos & Complexity",130.0
+833,Shannon Entropy,"Entropy, Chaos & Complexity",130.0
+834,Slope Entropy,"Entropy, Chaos & Complexity",130.0
+835,Spectral Entropy,"Entropy, Chaos & Complexity",130.0
+836,Statistical Complexity,"Entropy, Chaos & Complexity",130.0
+837,SVD Entropy,"Entropy, Chaos & Complexity",130.0
+838,Total Correlation,"Entropy, Chaos & Complexity",130.0
+839,Total Variation Distance,"Entropy, Chaos & Complexity",130.0
+840,Transfer Entropy,"Entropy, Chaos & Complexity",130.0
+841,Wavelet Entropy,"Entropy, Chaos & Complexity",130.0
+842,Weighted Permutation Entropy,"Entropy, Chaos & Complexity",130.0
+843,antropy (all),"Entropy, Chaos & Complexity",100.0
+844,Embedding Dimension (all),"Entropy, Chaos & Complexity",100.0
+845,EntropyHub (all),"Entropy, Chaos & Complexity",100.0
+846,Fractal Dimension (all estimators),"Entropy, Chaos & Complexity",100.0
+847,Lyapunov Exponents (all),"Entropy, Chaos & Complexity",100.0
+848,nolds (all),"Entropy, Chaos & Complexity",100.0
+849,PyRQA (all),"Entropy, Chaos & Complexity",100.0
+850,RQA (all measures),"Entropy, Chaos & Complexity",100.0
+851,Rényi Entropy (all orders),"Entropy, Chaos & Complexity",100.0
+852,Tsallis Entropy (all q),"Entropy, Chaos & Complexity",100.0
+853,Doubly Stochastic Processes,Stochastic Processes & Time-Series,95.0
+854,Irreversible Processes,Stochastic Processes & Time-Series,95.0
+855,Prentice-Williams-Peterson,Stochastic Processes & Time-Series,95.0
+856,Reversible Processes,Stochastic Processes & Time-Series,95.0
+857,Stochastic Search Variable Selection,Stochastic Processes & Time-Series,95.0
+858,Stochastic Time Change,Stochastic Processes & Time-Series,95.0
+859,Aalen,Stochastic Processes & Time-Series,90.0
+860,Absorbing Processes,Stochastic Processes & Time-Series,90.0
+861,Activity Time,Stochastic Processes & Time-Series,90.0
+862,Adaptive Lasso,Stochastic Processes & Time-Series,90.0
+863,Additive Hazard,Stochastic Processes & Time-Series,90.0
+864,Additive Models,Stochastic Processes & Time-Series,90.0
+865,Affine Processes,Stochastic Processes & Time-Series,90.0
+866,Almost Periodic Processes,Stochastic Processes & Time-Series,90.0
+867,Alpha factor momentum,Machine Learning Models,90.0
+868,Alternating Renewal,Stochastic Processes & Time-Series,90.0
+869,Andersen-Gill,Stochastic Processes & Time-Series,90.0
+870,Ansari-Bradley,"Statistics, Tests & Distributions",90.0
+871,Approximate Bayesian Computation,Stochastic Processes & Time-Series,90.0
+872,ARCH-LM,"Statistics, Tests & Distributions",90.0
+873,ARFIMA,Stochastic Processes & Time-Series,90.0
+874,ARFIMA-GARCH,Stochastic Processes & Time-Series,90.0
+875,ARIMA,Stochastic Processes & Time-Series,90.0
+876,ARIMA with GARCH errors,Stochastic Processes & Time-Series,90.0
+877,ARIMA-family (see Part 07),Machine Learning Models,90.0
+878,ARIMA-GARCH,Stochastic Processes & Time-Series,90.0
+879,ARIMAX,Stochastic Processes & Time-Series,90.0
+880,ARMA,Stochastic Processes & Time-Series,90.0
+881,ARMA-GARCH,Stochastic Processes & Time-Series,90.0
+882,ARMAX-GARCH,Stochastic Processes & Time-Series,90.0
+883,Asymmetric Processes,Stochastic Processes & Time-Series,90.0
+884,BATS,Stochastic Processes & Time-Series,90.0
+885,Bayesian Lasso,Stochastic Processes & Time-Series,90.0
+886,Bayesian Model Averaging,Stochastic Processes & Time-Series,90.0
+887,Bessel Processes,Stochastic Processes & Time-Series,90.0
+888,Bounded Cumulative Hazard,Stochastic Processes & Time-Series,90.0
+889,Business Time,Stochastic Processes & Time-Series,90.0
+890,BVAR,Stochastic Processes & Time-Series,90.0
+891,Cairns-Blake-Dowd,Stochastic Processes & Time-Series,90.0
+892,Calendar Time,Stochastic Processes & Time-Series,90.0
+893,CGMY Processes,Stochastic Processes & Time-Series,90.0
+894,Competing Risk Models,Stochastic Processes & Time-Series,90.0
+895,Complexity Time,Stochastic Processes & Time-Series,90.0
+896,Compound Poisson Processes,Stochastic Processes & Time-Series,90.0
+897,Conditional Logit,Stochastic Processes & Time-Series,90.0
+898,Conservative Processes,Stochastic Processes & Time-Series,90.0
+899,Convolutional Gaussian Process,Stochastic Processes & Time-Series,90.0
+900,Copula (Ali-Mikhail-Haq),"Statistics, Tests & Distributions",90.0
+901,"Copula (Archimedean, all)","Statistics, Tests & Distributions",90.0
+902,Copula (BB1),"Statistics, Tests & Distributions",90.0
+903,Copula (BB2),"Statistics, Tests & Distributions",90.0
+904,Copula (BB3),"Statistics, Tests & Distributions",90.0
+905,Copula (BB4),"Statistics, Tests & Distributions",90.0
+906,Copula (BB5),"Statistics, Tests & Distributions",90.0
+907,Copula (BB6),"Statistics, Tests & Distributions",90.0
+908,Copula (BB7),"Statistics, Tests & Distributions",90.0
+909,Copula (Clayton),"Statistics, Tests & Distributions",90.0
+910,Copula (Cuadras-Auge),"Statistics, Tests & Distributions",90.0
+911,Copula (Empirical Bernstein),"Statistics, Tests & Distributions",90.0
+912,Copula (Empirical),"Statistics, Tests & Distributions",90.0
+913,Copula (Extreme-value),"Statistics, Tests & Distributions",90.0
+914,Copula (Farlie-Gumbel-Morgenstern),"Statistics, Tests & Distributions",90.0
+915,Copula (Frank),"Statistics, Tests & Distributions",90.0
+916,Copula (Gaussian),"Statistics, Tests & Distributions",90.0
+917,Copula (Gumbel),"Statistics, Tests & Distributions",90.0
+918,Copula (Joe),"Statistics, Tests & Distributions",90.0
+919,Copula (Marshall-Olkin),"Statistics, Tests & Distributions",90.0
+920,Copula (Plackett),"Statistics, Tests & Distributions",90.0
+921,Copula (Student-t),"Statistics, Tests & Distributions",90.0
+922,"Copula (Vine: C-vine, D-vine, R-vine, canonical, hierarchical Archimedean)","Statistics, Tests & Distributions",90.0
+923,Copula blend,"Statistics, Tests & Distributions",90.0
+924,Copula composition,"Statistics, Tests & Distributions",90.0
+925,Copula conditional,"Statistics, Tests & Distributions",90.0
+926,Copula decomposition,"Statistics, Tests & Distributions",90.0
+927,Copula density,"Statistics, Tests & Distributions",90.0
+928,Copula ensemble,"Statistics, Tests & Distributions",90.0
+929,Copula entropy,"Statistics, Tests & Distributions",90.0
+930,Copula factor,"Statistics, Tests & Distributions",90.0
+931,Copula forest,"Statistics, Tests & Distributions",90.0
+932,Copula fusion,"Statistics, Tests & Distributions",90.0
+933,Copula graphical,"Statistics, Tests & Distributions",90.0
+934,Copula mixture,"Statistics, Tests & Distributions",90.0
+935,Copula network,"Statistics, Tests & Distributions",90.0
+936,Copula survival,"Statistics, Tests & Distributions",90.0
+937,Copula synthesis,"Statistics, Tests & Distributions",90.0
+938,Copula tail dependence,"Statistics, Tests & Distributions",90.0
+939,Copula tree,"Statistics, Tests & Distributions",90.0
+940,Correlated Frailty,Stochastic Processes & Time-Series,90.0
+941,Counting Process Models,Stochastic Processes & Time-Series,90.0
+942,Covariance,"Statistics, Tests & Distributions",90.0
+943,Covariance matrix,"Statistics, Tests & Distributions",90.0
+944,Cox Processes,Stochastic Processes & Time-Series,90.0
+945,Cox-Ingersoll-Ross,Stochastic Processes & Time-Series,90.0
+946,Cross-covariance,"Statistics, Tests & Distributions",90.0
+947,Cure Models,Stochastic Processes & Time-Series,90.0
+948,Cyclostationary Processes,Stochastic Processes & Time-Series,90.0
+949,Deep Gaussian Process,Stochastic Processes & Time-Series,90.0
+950,Delayed Renewal,Stochastic Processes & Time-Series,90.0
+951,Diffusion Index Models,Stochastic Processes & Time-Series,90.0
+952,Diffusion Processes (general),Stochastic Processes & Time-Series,90.0
+953,Dirichlet Process Mixtures,Machine Learning Models,90.0
+954,Dissipative Processes,Stochastic Processes & Time-Series,90.0
+955,Dollar Time,Stochastic Processes & Time-Series,90.0
+956,Double-Log Models,Stochastic Processes & Time-Series,90.0
+957,DSGE,Stochastic Processes & Time-Series,90.0
+958,Elastic Net,Stochastic Processes & Time-Series,90.0
+959,Empirical Bayes,Stochastic Processes & Time-Series,90.0
+960,Entropy Time,Stochastic Processes & Time-Series,90.0
+961,Equilibrium Renewal,Stochastic Processes & Time-Series,90.0
+962,Ergodic Processes,Stochastic Processes & Time-Series,90.0
+963,Event History Models,Stochastic Processes & Time-Series,90.0
+964,Event Time,Stochastic Processes & Time-Series,90.0
+965,Explosive Processes,Stochastic Processes & Time-Series,90.0
+966,Extreme Dependence Models,Stochastic Processes & Time-Series,90.0
+967,Factor-Augmented Regression,Stochastic Processes & Time-Series,90.0
+968,Fat-Tail Models,Stochastic Processes & Time-Series,90.0
+969,Feller Processes,Stochastic Processes & Time-Series,90.0
+970,Finite Activity Jumps,Stochastic Processes & Time-Series,90.0
+971,Finite Variation Jumps,Stochastic Processes & Time-Series,90.0
+972,Fractal Time,Stochastic Processes & Time-Series,90.0
+973,Fractional OU,Stochastic Processes & Time-Series,90.0
+974,Frailty Models,Stochastic Processes & Time-Series,90.0
+975,Fused Lasso,Stochastic Processes & Time-Series,90.0
+976,Gaussian Process Classification,Stochastic Processes & Time-Series,90.0
+977,Gaussian Process Regression,Stochastic Processes & Time-Series,90.0
+978,Generalized Additive Mixed Models,Stochastic Processes & Time-Series,90.0
+979,Generalized Additive Models,Stochastic Processes & Time-Series,90.0
+980,Generalized Estimating Equations,Stochastic Processes & Time-Series,90.0
+981,Generalized Extreme Value,"Statistics, Tests & Distributions",90.0
+982,Generalized Hyperbolic Processes,Stochastic Processes & Time-Series,90.0
+983,Generalized Linear Mixed Models,Stochastic Processes & Time-Series,90.0
+984,Gibbs Sampling,Stochastic Processes & Time-Series,90.0
+985,Group Lasso,Stochastic Processes & Time-Series,90.0
+986,Heavy-Tail Models,Stochastic Processes & Time-Series,90.0
+987,Heckman,Stochastic Processes & Time-Series,90.0
+988,Heston-Hull-White,Stochastic Processes & Time-Series,90.0
+989,Hidden Markov Processes,Stochastic Processes & Time-Series,90.0
+990,Hierarchical (divisive: DIANA),Machine Learning Models,90.0
+991,Hierarchical Bayes,Stochastic Processes & Time-Series,90.0
+992,HMM parameters,"Statistics, Tests & Distributions",90.0
+993,"Holt-Winters (additive, multiplicative, damped)",Stochastic Processes & Time-Series,90.0
+994,Homogeneous Processes,Stochastic Processes & Time-Series,90.0
+995,Horseshoe,Stochastic Processes & Time-Series,90.0
+996,Hull-White,Stochastic Processes & Time-Series,90.0
+997,Illness-Death Models,Stochastic Processes & Time-Series,90.0
+998,Infinite Activity Jumps,Stochastic Processes & Time-Series,90.0
+999,Infinite Variation Jumps,Stochastic Processes & Time-Series,90.0
+1000,Information Time,Stochastic Processes & Time-Series,90.0
