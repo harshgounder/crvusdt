@@ -5,23 +5,32 @@
 > 30d roll), FROZEN params, no-lookahead shift once, 0.1% RT fee.
 > Data: CRV 1h 400d. Results: results/oos-cand/candidate-oos.csv.
 
-## THE VERDICT (after audit + exact-definition re-test + slice-based re-rank)
+## THE VERDICT (after audit + exact-definition re-test + slice-based re-rank + trade-weighted fix)
 
-**0 monsters. The gate's apen_low&hi_vol REAL is a fold-aggregation
-artifact. Under the deployment-honest slice-based definition, ALL
-candidates are dead. The zoo's 4 edges remain the only real edges.**
+**0 monsters. 0/6 REAL, 0/6 SURVIVES under the corrected
+trade-weighted aggregation. The gate's apen_low&hi_vol REAL was a
+fold-product artifact, now dead. The zoo's 4 edges remain the only
+real edges.**
 
-| cell | folds | agg | trades | wr | verdict | folds 1-8 |
-|------|-------|-----|--------|----|---------|-----------|
-| apen_low&hi_vol | 11 | +0.19% | 1049 | 43.7% | REAL* | +0.21% / 774 SURVIVES* |
-| zscore&lo_vol | 4 | +0.67% | 21 | 33.3% | NOT-PROVEN | +0.12% / 5 |
-| vol_runz_low | 3 | +0.53% | 19 | 42.1% | NOT-PROVEN | +0.53% / 19 |
-| vol_runz_low&lo_vol | 3 | +0.53% | 19 | 42.1% | NOT-PROVEN | +0.53% / 19 |
-| apen_low | 11 | -0.67% | 2540 | 43.0% | NOT-PROVEN | -0.44% / 1862 |
-| doji3 | 2 | -0.11% | 23 | 39.1% | NOT-PROVEN | -0.11% / 23 |
+| cell | folds | tw_net | trades | wr | verdict | folds 1-8 |
+|------|-------|--------|--------|----|---------|-----------|
+| zscore&lo_vol | 4 | +0.16% | 21 | 33.3% | NOT-PROVEN | +0.12% / 5 |
+| vol_runz_low | 3 | +0.13% | 19 | 42.1% | NOT-PROVEN | +0.13% / 19 |
+| vol_runz_low&lo_vol | 3 | +0.13% | 19 | 42.1% | NOT-PROVEN | +0.13% / 19 |
+| apen_low&hi_vol | 11 | -0.01% | 1049 | 43.7% | NOT-PROVEN | -0.01% / 774 |
+| doji3 | 2 | -0.06% | 23 | 39.1% | NOT-PROVEN | -0.06% / 23 |
+| apen_low | 11 | -0.06% | 2540 | 43.0% | NOT-PROVEN | -0.06% / 1862 |
 
-*REAL/SURVIVES under the gate's fold-product rule, but the
-trade-weighted full-window net is NEGATIVE (see below). Artifact.
+## THE TRADE-WEIGHTED FIX (the final layer of the audit)
+
+The gate's verdict rule was changed from fold-product aggregation
+(weights each fold equally) to trade-weighted aggregation (sum of
+net x n / total n). The fold-product rule could flip a negative
+trade-weighted edge into a positive verdict when trade counts vary
+across folds. Proof: apen_low&hi_vol was REAL (+0.19% agg) under
+fold-product, but tw_net = -0.01% (negative) under trade-weighting.
+The positive folds had few trades, the negative folds had many.
+After the fix: 0/6 REAL, 0/6 SURVIVES.
 
 ## THE SLICE-BASED RE-RANK (the final layer of the audit)
 
@@ -72,14 +81,12 @@ window. Results (funnel-window-local.csv):
 
 ## THE HONEST READ
 
-1. **The gate's apen_low&hi_vol REAL is a fold-product artifact.**
-   The gate aggregates per-fold nets multiplicatively, weighting
-   each fold equally. The trade-weighted full-window net is
-   -0.0996% (negative). The positive folds have few trades, the
-   negative folds have many. The gate's verdict rule is fragile
-   when trade counts vary across folds. This is a methodological
-   finding: fold-product aggregation can flip a negative
-   trade-weighted edge into a positive verdict.
+1. **The gate's apen_low&hi_vol REAL was a fold-product artifact,
+   now dead.** Trade-weighted aggregation (sum of net x n / total n)
+   gives tw_net = -0.01% (negative). The positive folds had few
+   trades, the negative folds had many. The verdict rule is fixed:
+   trade-weighted, so verdicts cannot flip on fold trade-count
+   imbalance.
 2. **The funnel's 3 thin candidates are all dead under the
    deployment-honest definition.** apen_low (slice-based: 2542
    trades, -0.098% net), doji3 (32 trades, -0.011%), vol_runz_low
@@ -98,9 +105,9 @@ window. Results (funnel-window-local.csv):
 ## WHAT THIS MEANS FOR THE HUNT
 
 - The top-1000 sweep + candidate funnel + gate are DONE. 0 monsters.
-- The gate's verdict rule needs a fix: trade-weighted aggregation
+- The gate's verdict rule is fixed: trade-weighted aggregation
   (sum of net x n) instead of fold-product, so verdicts cannot flip
-  on fold trade-count imbalance. This is the pending fix.
+  on fold trade-count imbalance.
 - The funnel now ranks slice-based (funnel-window-local.py), so
   future ranking and gate verdicts agree.
 - The 1-year arc continues: zoo-edge x regime combos (the tranche-1

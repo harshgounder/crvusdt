@@ -107,27 +107,24 @@ def run_cell(label, sig_names, cond, ts, o, h, lo, c, v):
     if not folds:
         print(f"{label:<40} NO FOLDS")
         return None
-    agg = 1.0
-    at = 0
-    aw = 0
-    for f in folds:
-        agg *= (1 + f["net"])
-        at += f["n"]
-        aw += f["wr"] * f["n"]
+    # TRADE-WEIGHTED aggregation (audit fix, FINDINGS-13): sum of
+    # (net x n) / total n, NOT fold-product. Fold-product weights each
+    # fold equally and can flip a negative trade-weighted edge into a
+    # positive verdict when trade counts vary across folds.
+    tw_net = sum(f["net"] * f["n"] for f in folds) / sum(f["n"] for f in folds)
+    at = sum(f["n"] for f in folds)
+    aw = sum(f["wr"] * f["n"] for f in folds)
     wr = aw / at if at else 0
     oos = folds[:-3] if len(folds) > 3 else folds
-    oos_agg = 1.0
-    oos_t = 0
-    for f in oos:
-        oos_agg *= (1 + f["net"])
-        oos_t += f["n"]
-    verdict = "REAL" if agg > 1.0 and at >= MIN_TRIG else "NOT-PROVEN"
-    print(f"{label:<40} folds={len(folds):>2} agg={agg-1:>+8.2%} trades={at:>4} wr={wr:>5.1%} -> {verdict}")
+    oos_tw = sum(f["net"] * f["n"] for f in oos) / sum(f["n"] for f in oos) if oos else 0
+    oos_t = sum(f["n"] for f in oos)
+    verdict = "REAL" if tw_net > 0 and at >= MIN_TRIG else "NOT-PROVEN"
+    print(f"{label:<40} folds={len(folds):>2} tw_net={tw_net:>+8.2%} trades={at:>4} wr={wr:>5.1%} -> {verdict}")
     print(f"  per-fold: " + " ".join(f"{f['net']:+.2%}" for f in folds))
-    print(f"  HONEST folds 1-8: agg={oos_agg-1:+.2%} trades={oos_t} -> "
-          f"{'SURVIVES' if oos_agg > 1.0 and oos_t >= 20 else 'NOT-PROVEN-OOS'}")
-    return {"label": label, "folds": len(folds), "agg": agg - 1, "trades": at, "wr": wr,
-            "verdict": verdict, "oos_agg": oos_agg - 1, "oos_trades": oos_t}
+    print(f"  HONEST folds 1-8: tw_net={oos_tw:+.2%} trades={oos_t} -> "
+          f"{'SURVIVES' if oos_tw > 0 and oos_t >= 20 else 'NOT-PROVEN-OOS'}")
+    return {"label": label, "folds": len(folds), "agg": tw_net, "trades": at, "wr": wr,
+            "verdict": verdict, "oos_agg": oos_tw, "oos_trades": oos_t}
 
 def main():
     import argparse
