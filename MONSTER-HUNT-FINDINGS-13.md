@@ -5,21 +5,49 @@
 > 30d roll), FROZEN params, no-lookahead shift once, 0.1% RT fee.
 > Data: CRV 1h 400d. Results: results/oos-cand/candidate-oos.csv.
 
-## THE VERDICT (after audit + exact-definition re-test)
+## THE VERDICT (after audit + exact-definition re-test + slice-based re-rank)
 
-**1 of 6 cells REAL + SURVIVES under the corrected definitions:
-apen_low&hi_vol. BUT it is a different signal than the funnel's thin
-apen_low: window-local entropy fires ~1049 trades, not 33. The
-funnel's thin candidates are all dead at the gate. NOT a monster.**
+**0 monsters. The gate's apen_low&hi_vol REAL is a fold-aggregation
+artifact. Under the deployment-honest slice-based definition, ALL
+candidates are dead. The zoo's 4 edges remain the only real edges.**
 
 | cell | folds | agg | trades | wr | verdict | folds 1-8 |
 |------|-------|-----|--------|----|---------|-----------|
-| apen_low&hi_vol | 11 | +0.19% | 1049 | 43.7% | REAL | +0.21% / 774 SURVIVES |
+| apen_low&hi_vol | 11 | +0.19% | 1049 | 43.7% | REAL* | +0.21% / 774 SURVIVES* |
 | zscore&lo_vol | 4 | +0.67% | 21 | 33.3% | NOT-PROVEN | +0.12% / 5 |
 | vol_runz_low | 3 | +0.53% | 19 | 42.1% | NOT-PROVEN | +0.53% / 19 |
 | vol_runz_low&lo_vol | 3 | +0.53% | 19 | 42.1% | NOT-PROVEN | +0.53% / 19 |
 | apen_low | 11 | -0.67% | 2540 | 43.0% | NOT-PROVEN | -0.44% / 1862 |
 | doji3 | 2 | -0.11% | 23 | 39.1% | NOT-PROVEN | -0.11% / 23 |
+
+*REAL/SURVIVES under the gate's fold-product rule, but the
+trade-weighted full-window net is NEGATIVE (see below). Artifact.
+
+## THE SLICE-BASED RE-RANK (the final layer of the audit)
+
+The funnel was re-run with SLICE-BASED computation (each signal
+computed on each 30d test window independently, exactly like the
+gate, then triggers aggregated). This is the deployment-honest
+definition: a live system computes on the data it has, a rolling
+window. Results (funnel-window-local.csv):
+
+| cell | n | lift | acc | net |
+|------|---|------|-----|-----|
+| zscore&lo_vol | 34 | +0.122% | 38.2% | +0.022% |
+| doji3 | 32 | +0.090% | 46.9% | -0.011% |
+| apen_low | 2542 | -0.001% | 43.0% | -0.098% |
+| apen_low&hi_vol | 1050 | +0.001% | 43.7% | -0.100% |
+
+- apen_low trigger rate: 45 (full-series) vs 2542 (slice-based).
+  The entropy function's trailing 100-bar window is truncated at
+  each slice boundary, so the first ~100 bars of every 30d window
+  fire spuriously. 10-50x trigger drift confirmed.
+- The gate's apen_low&hi_vol REAL (+0.19% agg) is a fold-product
+  artifact: the product weights each fold equally, but the
+  trade-weighted full-window net is -0.0996%. The positive folds
+  have few trades, the negative folds have many. The gate's verdict
+  rule is fragile when trade counts vary across folds.
+- zscore&lo_vol +0.022% net (n=34) is noise, not edge.
 
 ## THE AUDIT (3 real bugs found and fixed)
 
@@ -44,37 +72,37 @@ funnel's thin candidates are all dead at the gate. NOT a monster.**
 
 ## THE HONEST READ
 
-1. **apen_low&hi_vol is REAL under window-local definitions, but it
-   is NOT the funnel's apen_low.** The funnel ranked apen_low
-   (full-series entropy < 0.1, n=45, +0.248%). The gate tests
-   window-local entropy < 0.1 AND volume-hi, which fires 1049 times.
-   The gate validated a broad regime signal, not the thin candidate.
-   The thin apen_low itself is dead at the gate (2540 trades under
-   window-local entropy, -0.67% agg).
-2. **The funnel's 3 thin candidates are all dead at the gate.**
-   apen_low (window-local: -0.67% agg), doji3 (2 folds, -0.11%),
-   vol_runz_low (19 trades, below the 30 floor). Same as the
-   tranche-1 funnel: in-sample thin positives do not survive.
+1. **The gate's apen_low&hi_vol REAL is a fold-product artifact.**
+   The gate aggregates per-fold nets multiplicatively, weighting
+   each fold equally. The trade-weighted full-window net is
+   -0.0996% (negative). The positive folds have few trades, the
+   negative folds have many. The gate's verdict rule is fragile
+   when trade counts vary across folds. This is a methodological
+   finding: fold-product aggregation can flip a negative
+   trade-weighted edge into a positive verdict.
+2. **The funnel's 3 thin candidates are all dead under the
+   deployment-honest definition.** apen_low (slice-based: 2542
+   trades, -0.098% net), doji3 (32 trades, -0.011%), vol_runz_low
+   (19 trades, below the 30 floor). Same as the tranche-1 funnel:
+   in-sample thin positives do not survive.
 3. **The definitional drift is the real finding.** Full-series vs
-   window-local computation changes trigger rates by 10-50x for
-   absolute-threshold signals (entropy < 0.1: 45 vs 2540 trades).
-   The funnel must rank with the SAME window-local definitions the
+   slice-based computation changes trigger rates by 10-50x for
+   absolute-threshold signals (entropy < 0.1: 45 vs 2542 trades).
+   The funnel must rank with the SAME slice-based definitions the
    gate uses, or the gate verdicts are not comparable to the
-   ranking. This is now fixed in the gate; the funnel still ranks
-   full-series.
+   ranking. This is now fixed: funnel-window-local.py ranks
+   slice-based, matching the gate.
 4. **The zoo's validated edges remain the only robust edges** (CRV 1h
    candle3/rsi_fade/zscore/WR14 per ZOO-WALK-FORWARD-FINDINGS.md).
 
 ## WHAT THIS MEANS FOR THE HUNT
 
 - The top-1000 sweep + candidate funnel + gate are DONE. 0 monsters.
-- apen_low&hi_vol (window-local) is a candidate for the monster
-  registry ONLY if it survives a fresh-data re-test (it was found
-  and tested on the same 400d window). The honest next step: run
-  it on the next 30-60d of fresh data as it accrues, or on a
-  different coin's 400d.
-- The funnel must be re-run with window-local definitions so the
-  ranking and the gate agree. That is the pending fix.
+- The gate's verdict rule needs a fix: trade-weighted aggregation
+  (sum of net x n) instead of fold-product, so verdicts cannot flip
+  on fold trade-count imbalance. This is the pending fix.
+- The funnel now ranks slice-based (funnel-window-local.py), so
+  future ranking and gate verdicts agree.
 - The 1-year arc continues: zoo-edge x regime combos (the tranche-1
   funnel showed z_low+vol_exp pair&trend +0.48% IS, died at gate).
 
