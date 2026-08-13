@@ -225,7 +225,8 @@ def laguerre_rsi(c, gamma=0.5, n=14):
         cd3 = max(L3 - L2, 0.0)
         num = cu + cu2 + cu3
         den = num + cd + cd2 + cd3
-        vals.append(50.0 if den == 0 else 100.0 * num / den)
+        v = 50.0 if den == 0 else 100.0 * num / den
+        vals.append(min(max(v, 0.0), 100.0))
     return np.array(vals)
 
 def stoch_rsi(c, n=14, k=14):

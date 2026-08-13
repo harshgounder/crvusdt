@@ -9,7 +9,7 @@
 ## THE VERDICT
 
 **NO MONSTERS in indicators 1001-2000, and NO MONSTERS in the needs-data
-bucket.** 185 + 12 = 197 cells swept. 5 positive cells, all thin, all
+bucket.** 185 + 12 = 197 cells swept. 6 positive cells, all thin, all
 within the multiple-testing noise band. 2 clean kills (tranche 11 and
 needs-data both have zero cells that survive naive-baseline + thickness).
 
@@ -52,8 +52,9 @@ needs-data both have zero cells that survive naive-baseline + thickness).
 |-----------|---|------|-----|-----|
 | 5m oi_z_low | 31 | -0.134% | 38.7% | +0.034% |
 | 1h taker_low | 69 | +0.118% | 49.3% | +0.018% |
+| 1h tls_high | 156 | +0.110% | 51.3% | +0.010% |
 
-- 12 cells swept (5m + 1h), 2 positive, both thin
+- 12 cells swept (5m + 1h), 3 positive, all thin
 - Naive-baseline checks:
   - 5m oi_z_low: ARTIFACT-ADJACENT. 100% subset of dead oi<mean
     family (31/31 overlap, naive oi<mean net -0.049%). Sign flip on a
@@ -61,6 +62,9 @@ needs-data both have zero cells that survive naive-baseline + thickness).
   - 1h taker_low: REAL family signal. Naive taker<1 is itself positive
     (+0.095% net, n=238), stricter filter (taker<0.67) better
     (+0.118%, n=69). Aggressor-ratio fade on a range coin. Thin.
+  - 1h tls_high: REAL family signal. Naive tls>1 is itself positive
+    (+0.051% net, n=441), stricter filter (tls>1.5) better
+    (+0.110%, n=156). Top-trader positioning fade. Thin.
 - Data: funding 400d (8h), OI/taker/gls/tls/tlp 30d (1h + 5m).
   futures/data endpoints cap at 30 days of history, fundingRate allows
   400d. 5m klines refreshed (were stale by ~14h, zero overlap with
@@ -77,8 +81,8 @@ needs-data both have zero cells that survive naive-baseline + thickness).
    TTM, QQE, ADXR, Aroon) carry no net edge on CRV after fees.
 2. **The needs-data bucket is the first NEW data class tested, and it
    is also dead.** OI, taker ratio, long/short ratios: no edge after
-   fees on CRV. The one real-family signal (taker_low) is thin
-   (n=69) and within the noise band.
+   fees on CRV. The two real-family signals (taker_low, tls_high) are
+   thin (n=69, n=156) and within the noise band.
 3. **The catalog's 1001-2000 carries no standalone edge on CRV.**
    Same conclusion as the top-1000: the catalog is a naming registry,
    most entries are variants of the same families, and the zoo already
