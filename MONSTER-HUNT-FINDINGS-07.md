@@ -27,8 +27,8 @@ patterns, all thin, two exposed as selection artifacts:
    (33/33 overlap, same numbers to 4 decimals). The naive family
    itself is positive here: 3 dojis = extreme compression, next bar
    mean +0.198%. This is a real family signal, but the thinnest
-   sample of the whole hunt: 33 trades in 90d of 1h bars (1 per
-   ~3 days), acc 48.5% (coin flip), net +0.098% driven by mean on
+   sample of the whole hunt: 33 trades in 400d of 1h bars (1 per
+   ~12 days), acc 48.5% (coin flip), net +0.098% driven by mean on
    33 bars. Best of 54 cells at 5% FP expects ~3 spurious.
 3. **cdl_tasuki_gap**: naive "gap up then red bar" is DEAD (n=1207,
    net -0.062%). Pattern overlaps 185/345. Marginal +0.033% on a
@@ -36,8 +36,8 @@ patterns, all thin, two exposed as selection artifacts:
 
 ## THE EVIDENCE
 
-- 5m: all 34 cells net -0.06% to -0.10% (fee floor, as established)
-- 1h: 31 cells net -0.024% to -0.10%; the three cells above
+- 5m: all 27 cells net -0.06% to -0.10% (fee floor, as established)
+- 1h: 24 cells net -0.024% to -0.10%; the three cells above
 - Next best 1h: chaikin_z_low -0.024% (n=494), cdl_sticksandwich
   -0.057% (n=52), cdl_separating -0.059% (n=404)
 - Chaikin family (CMF, Chaikin Oscillator): all dead, best
@@ -71,7 +71,7 @@ patterns, all thin, two exposed as selection artifacts:
 ## WHAT THIS MEANS FOR THE HUNT
 
 - Tranches 1-6 (indicators 1-600): 0 monsters, 3 thin candidates
-  (vol_runz_low 1h short, apen_low 1h long, 3-doji compression 1h
+  (vol_runz_low 1h long, apen_low 1h long, 3-doji compression 1h
   long), 3 artifacts exposed (cdl_3black, cdl_xsidegap3,
   cdl_tasuki_gap).
 - Tranche 7 (601-700) continues into the C/D/E oscillator families

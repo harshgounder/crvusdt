@@ -30,8 +30,8 @@ artifact shape as cdl_3black in tranche 5. NOT a candidate.
 
 ## THE EVIDENCE
 
-- 5m: all 20 cells net -0.08% to -0.10% (fee floor, as established)
-- 1h: 19 cells net -0.004% to -0.10%; the samp_ent_high cell above
+- 5m: all 19 cells net -0.08% to -0.10% (fee floor, as established)
+- 1h: 17 cells net -0.004% to -0.10%; the samp_ent_high cell above
 - Next best 1h: perm_ent_high -0.004% (n=322), lmc_high -0.048%
   (n=558), renyi2_low -0.055% (n=679)
 - Families swept: permutation entropy, sample entropy, spectral
@@ -65,7 +65,7 @@ artifact shape as cdl_3black in tranche 5. NOT a candidate.
 ## WHAT THIS MEANS FOR THE HUNT
 
 - Tranches 1-9 (indicators 1-900): 0 monsters, 3 thin candidates
-  (vol_runz_low 1h short, apen_low 1h long, 3-doji compression 1h
+  (vol_runz_low 1h long, apen_low 1h long, 3-doji compression 1h
   long), 4 artifacts exposed (cdl_3black, cdl_xsidegap3,
   cdl_tasuki_gap, samp_ent_high), 3 hypotheses closed (novel-
   signal, exotic-mean, entropy).

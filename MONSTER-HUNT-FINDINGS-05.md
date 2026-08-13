@@ -19,9 +19,9 @@ net-negative after 0.1% RT fees. One positive cell:
 | apen_low 1h (long) | 45 | +0.348% | 55.6% | **+0.248%** |
 
 apen_low = Approximate Entropy of close < 0.1 (highly structured,
-low-complexity regime), traded long. n=45 = 45 trades in 90d of 1h
-bars, about 1 per 2 days. Second thin positive cell in a row
-(vol_runz_low 1h short was the tranche-3 one).
+low-complexity regime), traded long. n=45 = 45 trades in 400d of 1h
+bars, about 1 per 9 days. Second thin positive cell in a row
+(vol_runz_low 1h long was the tranche-3 one).
 
 ## THE EVIDENCE
 
@@ -61,7 +61,7 @@ bars, about 1 per 2 days. Second thin positive cell in a row
 ## WHAT THIS MEANS FOR THE HUNT
 
 - Tranches 1-4 (indicators 1-400): 0 monsters, 2 thin candidates
-  (vol_runz_low 1h short, apen_low 1h long).
+  (vol_runz_low 1h long, apen_low 1h long).
 - Tranche 5 (401-500) continues into the ATR-variant tail, moving
   averages (ALMA variants, Andrew's), and the first pattern-based
   families. The ATR tail collapses to the same 5 representatives.

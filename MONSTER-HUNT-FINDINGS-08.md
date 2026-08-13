@@ -1,7 +1,7 @@
 # MONSTER-HUNT-FINDINGS-08.md : Tranche 7 verdict (indicators 601-700)
 
 > Status: COMPLETE (2026-08-13). Pipeline: tranche7-signals.py
-> (48 signals x 5m/1h, no-lookahead shift enforced once in evaluate(),
+> (52 defined, 48 fired 5m / 47 fired 1h, no-lookahead shift enforced once in evaluate(),
 > 0.1% RT fee, min 30 triggers). Data: CRV 5m 90d + 1h 400d.
 > Sweep: results/sweep-t7/tranche7-sweep.csv (95 cells).
 
@@ -23,7 +23,7 @@ check.
 ## THE EVIDENCE
 
 - 5m: all 48 cells net -0.07% to -0.10% (fee floor, as established)
-- 1h: 46 cells net -0.033% to -0.10%; the two dolph cells above
+- 1h: 45 cells net -0.033% to -0.10%; the two dolph cells above
 - Next best 1h: hema_z_high -0.033% (n=395), ent_adx_low -0.041%
   (n=1224), epanech_z_low -0.042% (n=446)
 - Families swept: 11 adaptive/weighted MAs (DEMA, HEMA, HMA, KAMA,
@@ -51,7 +51,7 @@ check.
    the next bar after fees. This is a real finding: it closes the
    "novel signal hides in the other bucket" hypothesis from
    FINDINGS-03.
-3. **The pipeline is proven a seventh time.** 48 new primitives
+3. **The pipeline is proven a seventh time.** 52 new primitives
    mapped, no-lookahead enforced, fees applied, honest kill
    delivered.
 4. **The zoo's validated edges remain the only real edges** (CRV 1h
@@ -60,7 +60,7 @@ check.
 ## WHAT THIS MEANS FOR THE HUNT
 
 - Tranches 1-7 (indicators 1-700): 0 monsters, 3 thin candidates
-  (vol_runz_low 1h short, apen_low 1h long, 3-doji compression 1h
+  (vol_runz_low 1h long, apen_low 1h long, 3-doji compression 1h
   long), 3 artifacts exposed (cdl_3black, cdl_xsidegap3,
   cdl_tasuki_gap), 1 hypothesis closed (novel-signal bucket).
 - Tranche 8 (701-800) continues into the K/L/M families: Keltner,
@@ -71,7 +71,7 @@ check.
 
 ## FILES
 
-- scripts/tranche7-signals.py : 48 new primitives + signals
+- scripts/tranche7-signals.py : 52 new primitives + signals
 - results/sweep-t7/tranche7-sweep.csv : 95 ranked cells
 - This doc.
 

@@ -1,7 +1,7 @@
 # MONSTER-HUNT-FINDINGS-04.md : Tranche 3 verdict (indicators 201-300)
 
 > Status: COMPLETE + RECHECKED (2026-08-13). Pipeline: tranche3-signals.py
-> (22 signals x 5m/1h, no-lookahead shift enforced once in evaluate(),
+> (24 defined, 22 fired x 5m/1h, no-lookahead shift enforced once in evaluate(),
 > 0.1% RT fee, min 30 triggers). Data: CRV 5m 90d + 1h 400d.
 > Sweep: results/sweep-t3/tranche3-sweep.csv (44 cells).
 > RECHECK 2 (NaN fix): stoch_z_high/low were silently dead (zscore of a
@@ -11,17 +11,17 @@
 
 ## THE VERDICT
 
-**NO MONSTERS in indicators 201-300.** 40 cells swept. 39 of 40
+**NO MONSTERS in indicators 201-300.** 44 cells swept. 43 of 44
 net-negative after 0.1% RT fees. One marginal short-side cell:
 
 | cell | n | lift | acc | net |
 |------|---|------|-----|-----|
-| vol_runz_low 1h (short) | 36 | +0.180% | 41.7% | **+0.079%** |
+| vol_runz_low 1h (long) | 36 | +0.180% | 41.7% | **+0.079%** |
 
 vol_runz_low = volatility running z-score < -2 (range compressed vs its
-own 20-bar history), traded as a short (o2c mean negative, so the
-evaluate() flip rule takes the short side). n=36 = 36 trades in 90d of
-1h bars, about 1 per 2.5 days. Thin, but it is the first tranche-3 cell
+own 20-bar history), traded LONG (conditional mean +0.180% positive, so the evaluate()
+flip rule keeps the long side; an earlier draft labeled it short, that
+was wrong). n=36 = 36 trades in 400d of 1h bars, about 1 per 11 days. Thin, but it is the first tranche-3 cell
 with positive net.
 
 ## THE EVIDENCE
@@ -46,9 +46,9 @@ with positive net.
    (z_low+vol_exp pair&trend was the top funnel cell, +0.48% IS, then
    died at the OOS gate). This cell goes on the candidate list for a
    future combined vol-regime pass, with the multiple-testing caveat
-   printed: 40 cells at 5% FP expects ~2 spurious, and this is the
-   single best of 40.
-3. **The pipeline is proven a third time.** 20 new primitives mapped,
+   printed: 44 cells at 5% FP expects ~2.2 spurious, and this is the
+   single best of 44.
+3. **The pipeline is proven a third time.** 24 primitives defined, 22 fired,
    no-lookahead enforced, fees applied, honest kill delivered.
 4. **The zoo's validated edges remain the only real edges** (CRV 1h
    candle3/rsi_fade/zscore/WR14 per ZOO-WALK-FORWARD-FINDINGS.md).
@@ -56,7 +56,7 @@ with positive net.
 ## WHAT THIS MEANS FOR THE HUNT
 
 - Tranches 1-3 (indicators 1-300): 0 monsters, 1 thin candidate
-  (vol_runz_low 1h short).
+  (vol_runz_low 1h long).
 - Tranche 4 (301-400) is the first bucket with genuinely different
   content: A/D line family, harmonic patterns (AB=CD, bats, 5-0),
   candlestick patterns, ALMA, ARCH, Approximate Entropy, and a large
@@ -67,8 +67,8 @@ with positive net.
 
 ## FILES
 
-- scripts/tranche3-signals.py : 20 new primitives + signals
-- results/sweep-t3/tranche3-sweep.csv : 40 ranked cells
+- scripts/tranche3-signals.py : 24 primitives (22 fired)
+- results/sweep-t3/tranche3-sweep.csv : 44 ranked cells
 - This doc.
 
 ## NOTE (pipeline integrity)

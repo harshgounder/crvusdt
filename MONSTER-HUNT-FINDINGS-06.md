@@ -1,19 +1,19 @@
 # MONSTER-HUNT-FINDINGS-06.md : Tranche 5 verdict (indicators 401-500)
 
 > Status: COMPLETE (2026-08-13). Pipeline: tranche5-signals.py
-> (35 signals x 5m/1h, no-lookahead shift enforced once in evaluate(),
+> (48 defined, 35 fired x 5m/1h, no-lookahead shift enforced once in evaluate(),
 > 0.1% RT fee, min 30 triggers). Data: CRV 5m 90d + 1h 400d.
 > Sweep: results/sweep-t5/tranche5-sweep.csv (70 cells).
 
 ## THE VERDICT
 
-**NO MONSTERS in indicators 401-500.** 70 cells swept. 69 of 70
+**NO MONSTERS in indicators 401-500.** 70 cells swept. 68 of 70
 net-negative after 0.1% RT fees. One positive cell, EXPOSED as a
 selection artifact:
 
 | cell | n | lift | acc | net |
 |------|---|------|-----|-----|
-| cdl_3black 1h (short) | 36 | +0.316% | 63.9% | **+0.216%** |
+| cdl_3black 1h (long) | 36 | +0.316% | 63.9% | **+0.216%** |
 
 ## THE ARTIFACT EXPOSURE (honest check)
 
@@ -35,15 +35,15 @@ family (3 consecutive red bars) carries nothing on CRV 1h.
 
 ## THE EVIDENCE
 
-- 5m: all 35 cells net -0.08% to -0.10% (fee floor, as established)
+- 5m: all 36 cells net -0.08% to -0.10% (fee floor, as established)
 - 1h: 34 cells net -0.017% to -0.10%; the cdl_3black cell above
-- Next best 1h: cdl_advance_block -0.018% (n=144), cdl_hanging_man
+- Next best 1h: cdl_advance_block +0.018% (n=144), cdl_hanging_man
   -0.000% (n=290), cdl_2crows -0.017% (n=71), cdl_shooting_star
   -0.037% (n=300)
 - CDL family overall: 19 patterns x 1h, all dead or artifact
 - Families swept: ATR tail (percentile/ratio/slope), Bartlett/Blackman
   weighted MAs, flag/pennant consolidation, bowl turn, broadening,
-  entropy-on-returns, 30 CDL candlestick patterns (TA-Lib definitions)
+  entropy-on-returns, 33 CDL candlestick patterns (TA-Lib definitions)
 - Skipped honestly: GARCH/IV families (420-432, 454-461) need
   options/vol surface data, not kline-computable; rare CDL patterns
   (hikkake, mat hold, concealing baby, breakaway, ladder bottom,
@@ -60,8 +60,8 @@ family (3 consecutive red bars) carries nothing on CRV 1h.
    cell whose family baseline is dead gets the naive-baseline
    comparison before it can be called a candidate. cdl_3black is the
    first cell to fail it.
-3. **The pipeline is proven a fifth time.** 35 new primitives mapped
-   (30 CDL patterns + 5 structure/MA families), no-lookahead
+3. **The pipeline is proven a fifth time.** 48 new primitives mapped
+   (33 CDL patterns + 15 structure/MA/ATR families), no-lookahead
    enforced, fees applied, honest kill delivered. One dtype bug
    fixed (prev() upcast bool to float via NaN fill, breaking `&`).
 4. **The zoo's validated edges remain the only real edges** (CRV 1h
@@ -70,7 +70,7 @@ family (3 consecutive red bars) carries nothing on CRV 1h.
 ## WHAT THIS MEANS FOR THE HUNT
 
 - Tranches 1-5 (indicators 1-500): 0 monsters, 2 thin candidates
-  (vol_runz_low 1h short, apen_low 1h long), 1 artifact exposed
+  (vol_runz_low 1h long, apen_low 1h long), 1 artifact exposed
   (cdl_3black).
 - Tranche 6 (501-600) continues into the CDL tail, moving-average
   variants, and the first oscillator families (C, D, E...).
@@ -79,7 +79,7 @@ family (3 consecutive red bars) carries nothing on CRV 1h.
 
 ## FILES
 
-- scripts/tranche5-signals.py : 35 new primitives + signals
+- scripts/tranche5-signals.py : 48 new primitives + signals
 - results/sweep-t5/tranche5-sweep.csv : 70 ranked cells
 - This doc.
 
