@@ -27,3 +27,27 @@
 - Tape accumulating; harness fires at 20h anchored span (~11.7h out).
 - Next real event: ofi-nightly-extract 08-14 02:00 IST, or harness
   fire when tape matures (cron checks nightly).
+
+## Session 2 — tape health check (10:09-10:15 IST)
+
+- Repo clean at e0c55f2, local == origin.
+- Recorder (l2-recorder.py, PID 1624202) LIVE: trades flowing (last
+  trade 10:10:37 IST, ~1.5 min fresh at check), u/U seq ids present,
+  60s full-book snaps flowing.
+- Tape state: 606 snaps, 10.38h anchored span (first 08-12 23:47 IST,
+  last 08-13 10:09 IST). 2 reconnect gaps >90s (256.8s, 97.6s) —
+  expected, on_open re-anchors. 20h harness threshold: ~9.6h to go
+  (~19:45 IST tonight).
+- Harness sanity run: correctly reports NO EXACT OFI CSV YET, exits
+  (span < 20h). No false fire.
+- ofi-nightly-extract cron healthy (next 08-14 02:00 IST).
+- USER-IDEAS-LOG tail: all ideas through #29 closed with results.
+  No open user ideas. Phase 3 OFI is the only active phase.
+
+## State at close
+
+- Repo clean, local == origin (pushed).
+- Tape accumulating; harness fires at 20h anchored span (~19:45 IST
+  tonight, or nightly cron 08-14 02:00 catches it).
+- Pending user decision: paper-trade 55.3% baseline on Lighter/USDC-M
+  (S3 shelved item) while OFI cooks.
