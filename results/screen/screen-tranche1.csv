@@ -1,0 +1,223 @@
+tf,indicator,signal,n_trig,cond_mean,base_mean,lift,acc,net_edge
+5m,Adaptive RSI (Ehlers),rsi_fade_70,2836,-0.000117,-3e-06,-0.000114,0.4055,-0.000883
+5m,Adaptive RSI (Ehlers),rsi_bounce_30,3011,2e-06,-3e-06,5e-06,0.4696,-0.000998
+5m,Adaptive RSI (Ehlers),rsi_fade_80,692,-0.000387,-3e-06,-0.000384,0.3873,-0.000613
+5m,Adaptive RSI (Ehlers),rsi_bounce_20,736,0.000168,-3e-06,0.000171,0.4946,-0.000832
+5m,ATR envelope,atr_low,22384,-1.9e-05,-3e-06,-1.6e-05,0.4298,-0.000981
+5m,ATR z-score,atr_low,22384,-1.9e-05,-3e-06,-1.6e-05,0.4298,-0.000981
+5m,Bollinger Band of RSI,rsi_fade_70,2836,-0.000117,-3e-06,-0.000114,0.4055,-0.000883
+5m,Bollinger Band of RSI,rsi_bounce_30,3011,2e-06,-3e-06,5e-06,0.4696,-0.000998
+5m,Bollinger Band of RSI,rsi_fade_80,692,-0.000387,-3e-06,-0.000384,0.3873,-0.000613
+5m,Bollinger Band of RSI,rsi_bounce_20,736,0.000168,-3e-06,0.000171,0.4946,-0.000832
+5m,CCI adaptive,cci_over_100,5051,4e-06,-3e-06,7e-06,0.4233,-0.000996
+5m,CCI adaptive,cci_under_-100,5445,1.9e-05,-3e-06,2.2e-05,0.4659,-0.000981
+5m,CCI band,cci_over_100,5051,4e-06,-3e-06,7e-06,0.4233,-0.000996
+5m,CCI band,cci_under_-100,5445,1.9e-05,-3e-06,2.2e-05,0.4659,-0.000981
+5m,CCI crossover,cci_over_100,5051,4e-06,-3e-06,7e-06,0.4233,-0.000996
+5m,CCI crossover,cci_under_-100,5445,1.9e-05,-3e-06,2.2e-05,0.4659,-0.000981
+5m,CCI divergence,cci_over_100,5051,4e-06,-3e-06,7e-06,0.4233,-0.000996
+5m,CCI divergence,cci_under_-100,5445,1.9e-05,-3e-06,2.2e-05,0.4659,-0.000981
+5m,CCI envelope,cci_over_100,5051,4e-06,-3e-06,7e-06,0.4233,-0.000996
+5m,CCI envelope,cci_under_-100,5445,1.9e-05,-3e-06,2.2e-05,0.4659,-0.000981
+5m,CCI of MACD,cci_over_100,5051,4e-06,-3e-06,7e-06,0.4233,-0.000996
+5m,CCI of MACD,cci_under_-100,5445,1.9e-05,-3e-06,2.2e-05,0.4659,-0.000981
+5m,CCI of MACD,macd_cross_up,1018,-8.8e-05,-3e-06,-8.5e-05,0.4224,-0.000912
+5m,CCI of MACD,macd_cross_down,1019,2e-06,-3e-06,5e-06,0.4357,-0.000998
+5m,CCI of RSI,rsi_fade_70,2836,-0.000117,-3e-06,-0.000114,0.4055,-0.000883
+5m,CCI of RSI,rsi_bounce_30,3011,2e-06,-3e-06,5e-06,0.4696,-0.000998
+5m,CCI of RSI,rsi_fade_80,692,-0.000387,-3e-06,-0.000384,0.3873,-0.000613
+5m,CCI of RSI,rsi_bounce_20,736,0.000168,-3e-06,0.000171,0.4946,-0.000832
+5m,CCI of RSI,cci_over_100,5051,4e-06,-3e-06,7e-06,0.4233,-0.000996
+5m,CCI of RSI,cci_under_-100,5445,1.9e-05,-3e-06,2.2e-05,0.4659,-0.000981
+5m,CCI of stochastic,cci_over_100,5051,4e-06,-3e-06,7e-06,0.4233,-0.000996
+5m,CCI of stochastic,cci_under_-100,5445,1.9e-05,-3e-06,2.2e-05,0.4659,-0.000981
+5m,CCI percentile,cci_over_100,5051,4e-06,-3e-06,7e-06,0.4233,-0.000996
+5m,CCI percentile,cci_under_-100,5445,1.9e-05,-3e-06,2.2e-05,0.4659,-0.000981
+5m,CCI regime-filtered,cci_over_100,5051,4e-06,-3e-06,7e-06,0.4233,-0.000996
+5m,CCI regime-filtered,cci_under_-100,5445,1.9e-05,-3e-06,2.2e-05,0.4659,-0.000981
+5m,CCI smoothed,cci_over_100,5051,4e-06,-3e-06,7e-06,0.4233,-0.000996
+5m,CCI smoothed,cci_under_-100,5445,1.9e-05,-3e-06,2.2e-05,0.4659,-0.000981
+5m,CCI volatility-adjusted,cci_over_100,5051,4e-06,-3e-06,7e-06,0.4233,-0.000996
+5m,CCI volatility-adjusted,cci_under_-100,5445,1.9e-05,-3e-06,2.2e-05,0.4659,-0.000981
+5m,CCI volume-weighted,cci_over_100,5051,4e-06,-3e-06,7e-06,0.4233,-0.000996
+5m,CCI volume-weighted,cci_under_-100,5445,1.9e-05,-3e-06,2.2e-05,0.4659,-0.000981
+5m,CCI z-score,cci_over_100,5051,4e-06,-3e-06,7e-06,0.4233,-0.000996
+5m,CCI z-score,cci_under_-100,5445,1.9e-05,-3e-06,2.2e-05,0.4659,-0.000981
+5m,"Connors RSI (CRSI, 3-component)",rsi_fade_70,2836,-0.000117,-3e-06,-0.000114,0.4055,-0.000883
+5m,"Connors RSI (CRSI, 3-component)",rsi_bounce_30,3011,2e-06,-3e-06,5e-06,0.4696,-0.000998
+5m,"Connors RSI (CRSI, 3-component)",rsi_fade_80,692,-0.000387,-3e-06,-0.000384,0.3873,-0.000613
+5m,"Connors RSI (CRSI, 3-component)",rsi_bounce_20,736,0.000168,-3e-06,0.000171,0.4946,-0.000832
+5m,Connors RSI variants,rsi_fade_70,2836,-0.000117,-3e-06,-0.000114,0.4055,-0.000883
+5m,Connors RSI variants,rsi_bounce_30,3011,2e-06,-3e-06,5e-06,0.4696,-0.000998
+5m,Connors RSI variants,rsi_fade_80,692,-0.000387,-3e-06,-0.000384,0.3873,-0.000613
+5m,Connors RSI variants,rsi_bounce_20,736,0.000168,-3e-06,0.000171,0.4946,-0.000832
+5m,Connors RSI-2,rsi_fade_70,2836,-0.000117,-3e-06,-0.000114,0.4055,-0.000883
+5m,Connors RSI-2,rsi_bounce_30,3011,2e-06,-3e-06,5e-06,0.4696,-0.000998
+5m,Connors RSI-2,rsi_fade_80,692,-0.000387,-3e-06,-0.000384,0.3873,-0.000613
+5m,Connors RSI-2,rsi_bounce_20,736,0.000168,-3e-06,0.000171,0.4946,-0.000832
+5m,Connors RSI-3,rsi_fade_70,2836,-0.000117,-3e-06,-0.000114,0.4055,-0.000883
+5m,Connors RSI-3,rsi_bounce_30,3011,2e-06,-3e-06,5e-06,0.4696,-0.000998
+5m,Connors RSI-3,rsi_fade_80,692,-0.000387,-3e-06,-0.000384,0.3873,-0.000613
+5m,Connors RSI-3,rsi_bounce_20,736,0.000168,-3e-06,0.000171,0.4946,-0.000832
+5m,Connors RSI-4,rsi_fade_70,2836,-0.000117,-3e-06,-0.000114,0.4055,-0.000883
+5m,Connors RSI-4,rsi_bounce_30,3011,2e-06,-3e-06,5e-06,0.4696,-0.000998
+5m,Connors RSI-4,rsi_fade_80,692,-0.000387,-3e-06,-0.000384,0.3873,-0.000613
+5m,Connors RSI-4,rsi_bounce_20,736,0.000168,-3e-06,0.000171,0.4946,-0.000832
+5m,Connors RSI-5,rsi_fade_70,2836,-0.000117,-3e-06,-0.000114,0.4055,-0.000883
+5m,Connors RSI-5,rsi_bounce_30,3011,2e-06,-3e-06,5e-06,0.4696,-0.000998
+5m,Connors RSI-5,rsi_fade_80,692,-0.000387,-3e-06,-0.000384,0.3873,-0.000613
+5m,Connors RSI-5,rsi_bounce_20,736,0.000168,-3e-06,0.000171,0.4946,-0.000832
+5m,Conversion-Dependent Vol,vol_expansion,4524,-3.7e-05,-3e-06,-3.4e-05,0.4434,-0.000963
+5m,Conversion-Dependent Vol,vol_contraction,7283,-9e-06,-3e-06,-6e-06,0.4272,-0.000991
+5m,Conversion-Reversal-Dependent Vol,vol_expansion,4524,-3.7e-05,-3e-06,-3.4e-05,0.4434,-0.000963
+5m,Conversion-Reversal-Dependent Vol,vol_contraction,7283,-9e-06,-3e-06,-6e-06,0.4272,-0.000991
+5m,Doubly Stochastic Vol,vol_expansion,4524,-3.7e-05,-3e-06,-3.4e-05,0.4434,-0.000963
+5m,Doubly Stochastic Vol,vol_contraction,7283,-9e-06,-3e-06,-6e-06,0.4272,-0.000991
+5m,Entropy of CCI,cci_over_100,5051,4e-06,-3e-06,7e-06,0.4233,-0.000996
+5m,Entropy of CCI,cci_under_-100,5445,1.9e-05,-3e-06,2.2e-05,0.4659,-0.000981
+5m,Entropy of RSI,rsi_fade_70,2836,-0.000117,-3e-06,-0.000114,0.4055,-0.000883
+5m,Entropy of RSI,rsi_bounce_30,3011,2e-06,-3e-06,5e-06,0.4696,-0.000998
+5m,Entropy of RSI,rsi_fade_80,692,-0.000387,-3e-06,-0.000384,0.3873,-0.000613
+5m,Entropy of RSI,rsi_bounce_20,736,0.000168,-3e-06,0.000171,0.4946,-0.000832
+5m,Everything of CCI,cci_over_100,5051,4e-06,-3e-06,7e-06,0.4233,-0.000996
+5m,Everything of CCI,cci_under_-100,5445,1.9e-05,-3e-06,2.2e-05,0.4659,-0.000981
+5m,Fisher Transform of CCI,cci_over_100,5051,4e-06,-3e-06,7e-06,0.4233,-0.000996
+5m,Fisher Transform of CCI,cci_under_-100,5445,1.9e-05,-3e-06,2.2e-05,0.4659,-0.000981
+5m,Fisher Transform of RSI,rsi_fade_70,2836,-0.000117,-3e-06,-0.000114,0.4055,-0.000883
+5m,Fisher Transform of RSI,rsi_bounce_30,3011,2e-06,-3e-06,5e-06,0.4696,-0.000998
+5m,Fisher Transform of RSI,rsi_fade_80,692,-0.000387,-3e-06,-0.000384,0.3873,-0.000613
+5m,Fisher Transform of RSI,rsi_bounce_20,736,0.000168,-3e-06,0.000171,0.4946,-0.000832
+5m,Fractal RSI,rsi_fade_70,2836,-0.000117,-3e-06,-0.000114,0.4055,-0.000883
+5m,Fractal RSI,rsi_bounce_30,3011,2e-06,-3e-06,5e-06,0.4696,-0.000998
+5m,Fractal RSI,rsi_fade_80,692,-0.000387,-3e-06,-0.000384,0.3873,-0.000613
+5m,Fractal RSI,rsi_bounce_20,736,0.000168,-3e-06,0.000171,0.4946,-0.000832
+5m,LSV (Local-Stochastic Vol),vol_expansion,4524,-3.7e-05,-3e-06,-3.4e-05,0.4434,-0.000963
+5m,LSV (Local-Stochastic Vol),vol_contraction,7283,-9e-06,-3e-06,-6e-06,0.4272,-0.000991
+5m,MACD envelope,macd_cross_up,1018,-8.8e-05,-3e-06,-8.5e-05,0.4224,-0.000912
+5m,MACD envelope,macd_cross_down,1019,2e-06,-3e-06,5e-06,0.4357,-0.000998
+5m,MACD of CCI,cci_over_100,5051,4e-06,-3e-06,7e-06,0.4233,-0.000996
+5m,MACD of CCI,cci_under_-100,5445,1.9e-05,-3e-06,2.2e-05,0.4659,-0.000981
+5m,MACD of CCI,macd_cross_up,1018,-8.8e-05,-3e-06,-8.5e-05,0.4224,-0.000912
+5m,MACD of CCI,macd_cross_down,1019,2e-06,-3e-06,5e-06,0.4357,-0.000998
+5m,MACD of stochastic,macd_cross_up,1018,-8.8e-05,-3e-06,-8.5e-05,0.4224,-0.000912
+5m,MACD of stochastic,macd_cross_down,1019,2e-06,-3e-06,5e-06,0.4357,-0.000998
+5m,MACD z-score,macd_cross_up,1018,-8.8e-05,-3e-06,-8.5e-05,0.4224,-0.000912
+5m,MACD z-score,macd_cross_down,1019,2e-06,-3e-06,5e-06,0.4357,-0.000998
+5m,MFI Envelope,mfi_over_80,1474,-0.000193,-3e-06,-0.000189,0.4064,-0.000807
+5m,MFI Envelope,mfi_under_20,1927,5.2e-05,-3e-06,5.5e-05,0.467,-0.000948
+5m,MFI Reversion,mfi_over_80,1474,-0.000193,-3e-06,-0.000189,0.4064,-0.000807
+5m,MFI Reversion,mfi_under_20,1927,5.2e-05,-3e-06,5.5e-05,0.467,-0.000948
+5m,MFI Z-Score,mfi_over_80,1474,-0.000193,-3e-06,-0.000189,0.4064,-0.000807
+5m,MFI Z-Score,mfi_under_20,1927,5.2e-05,-3e-06,5.5e-05,0.467,-0.000948
+5m,OBV Z-Score,obv_up,11349,-3.1e-05,-3e-06,-2.8e-05,0.4226,-0.000969
+1h,Adaptive RSI (Ehlers),rsi_fade_70,999,-0.000419,-3e-06,-0.000416,0.4114,-0.000581
+1h,Adaptive RSI (Ehlers),rsi_bounce_30,1126,-3.8e-05,-3e-06,-3.5e-05,0.4538,-0.000962
+1h,Adaptive RSI (Ehlers),rsi_fade_80,260,-0.000387,-3e-06,-0.000384,0.4077,-0.000613
+1h,Adaptive RSI (Ehlers),rsi_bounce_20,303,-4.2e-05,-3e-06,-3.9e-05,0.4884,-0.000958
+1h,ATR envelope,atr_high,1693,-7.8e-05,-3e-06,-7.5e-05,0.44,-0.000922
+1h,ATR z-score,atr_high,1693,-7.8e-05,-3e-06,-7.5e-05,0.44,-0.000922
+1h,Bollinger Band of RSI,rsi_fade_70,999,-0.000419,-3e-06,-0.000416,0.4114,-0.000581
+1h,Bollinger Band of RSI,rsi_bounce_30,1126,-3.8e-05,-3e-06,-3.5e-05,0.4538,-0.000962
+1h,Bollinger Band of RSI,rsi_fade_80,260,-0.000387,-3e-06,-0.000384,0.4077,-0.000613
+1h,Bollinger Band of RSI,rsi_bounce_20,303,-4.2e-05,-3e-06,-3.9e-05,0.4884,-0.000958
+1h,CCI adaptive,cci_over_100,1800,2.8e-05,-3e-06,3.1e-05,0.425,-0.000972
+1h,CCI adaptive,cci_under_-100,1998,0.000321,-3e-06,0.000324,0.467,-0.000679
+1h,CCI band,cci_over_100,1800,2.8e-05,-3e-06,3.1e-05,0.425,-0.000972
+1h,CCI band,cci_under_-100,1998,0.000321,-3e-06,0.000324,0.467,-0.000679
+1h,CCI crossover,cci_over_100,1800,2.8e-05,-3e-06,3.1e-05,0.425,-0.000972
+1h,CCI crossover,cci_under_-100,1998,0.000321,-3e-06,0.000324,0.467,-0.000679
+1h,CCI divergence,cci_over_100,1800,2.8e-05,-3e-06,3.1e-05,0.425,-0.000972
+1h,CCI divergence,cci_under_-100,1998,0.000321,-3e-06,0.000324,0.467,-0.000679
+1h,CCI envelope,cci_over_100,1800,2.8e-05,-3e-06,3.1e-05,0.425,-0.000972
+1h,CCI envelope,cci_under_-100,1998,0.000321,-3e-06,0.000324,0.467,-0.000679
+1h,CCI of MACD,cci_over_100,1800,2.8e-05,-3e-06,3.1e-05,0.425,-0.000972
+1h,CCI of MACD,cci_under_-100,1998,0.000321,-3e-06,0.000324,0.467,-0.000679
+1h,CCI of MACD,macd_cross_up,396,-0.000587,-3e-06,-0.000584,0.4141,-0.000413
+1h,CCI of MACD,macd_cross_down,395,0.000404,-3e-06,0.000406,0.4785,-0.000596
+1h,CCI of RSI,rsi_fade_70,999,-0.000419,-3e-06,-0.000416,0.4114,-0.000581
+1h,CCI of RSI,rsi_bounce_30,1126,-3.8e-05,-3e-06,-3.5e-05,0.4538,-0.000962
+1h,CCI of RSI,rsi_fade_80,260,-0.000387,-3e-06,-0.000384,0.4077,-0.000613
+1h,CCI of RSI,rsi_bounce_20,303,-4.2e-05,-3e-06,-3.9e-05,0.4884,-0.000958
+1h,CCI of RSI,cci_over_100,1800,2.8e-05,-3e-06,3.1e-05,0.425,-0.000972
+1h,CCI of RSI,cci_under_-100,1998,0.000321,-3e-06,0.000324,0.467,-0.000679
+1h,CCI of stochastic,cci_over_100,1800,2.8e-05,-3e-06,3.1e-05,0.425,-0.000972
+1h,CCI of stochastic,cci_under_-100,1998,0.000321,-3e-06,0.000324,0.467,-0.000679
+1h,CCI percentile,cci_over_100,1800,2.8e-05,-3e-06,3.1e-05,0.425,-0.000972
+1h,CCI percentile,cci_under_-100,1998,0.000321,-3e-06,0.000324,0.467,-0.000679
+1h,CCI regime-filtered,cci_over_100,1800,2.8e-05,-3e-06,3.1e-05,0.425,-0.000972
+1h,CCI regime-filtered,cci_under_-100,1998,0.000321,-3e-06,0.000324,0.467,-0.000679
+1h,CCI smoothed,cci_over_100,1800,2.8e-05,-3e-06,3.1e-05,0.425,-0.000972
+1h,CCI smoothed,cci_under_-100,1998,0.000321,-3e-06,0.000324,0.467,-0.000679
+1h,CCI volatility-adjusted,cci_over_100,1800,2.8e-05,-3e-06,3.1e-05,0.425,-0.000972
+1h,CCI volatility-adjusted,cci_under_-100,1998,0.000321,-3e-06,0.000324,0.467,-0.000679
+1h,CCI volume-weighted,cci_over_100,1800,2.8e-05,-3e-06,3.1e-05,0.425,-0.000972
+1h,CCI volume-weighted,cci_under_-100,1998,0.000321,-3e-06,0.000324,0.467,-0.000679
+1h,CCI z-score,cci_over_100,1800,2.8e-05,-3e-06,3.1e-05,0.425,-0.000972
+1h,CCI z-score,cci_under_-100,1998,0.000321,-3e-06,0.000324,0.467,-0.000679
+1h,"Connors RSI (CRSI, 3-component)",rsi_fade_70,999,-0.000419,-3e-06,-0.000416,0.4114,-0.000581
+1h,"Connors RSI (CRSI, 3-component)",rsi_bounce_30,1126,-3.8e-05,-3e-06,-3.5e-05,0.4538,-0.000962
+1h,"Connors RSI (CRSI, 3-component)",rsi_fade_80,260,-0.000387,-3e-06,-0.000384,0.4077,-0.000613
+1h,"Connors RSI (CRSI, 3-component)",rsi_bounce_20,303,-4.2e-05,-3e-06,-3.9e-05,0.4884,-0.000958
+1h,Connors RSI variants,rsi_fade_70,999,-0.000419,-3e-06,-0.000416,0.4114,-0.000581
+1h,Connors RSI variants,rsi_bounce_30,1126,-3.8e-05,-3e-06,-3.5e-05,0.4538,-0.000962
+1h,Connors RSI variants,rsi_fade_80,260,-0.000387,-3e-06,-0.000384,0.4077,-0.000613
+1h,Connors RSI variants,rsi_bounce_20,303,-4.2e-05,-3e-06,-3.9e-05,0.4884,-0.000958
+1h,Connors RSI-2,rsi_fade_70,999,-0.000419,-3e-06,-0.000416,0.4114,-0.000581
+1h,Connors RSI-2,rsi_bounce_30,1126,-3.8e-05,-3e-06,-3.5e-05,0.4538,-0.000962
+1h,Connors RSI-2,rsi_fade_80,260,-0.000387,-3e-06,-0.000384,0.4077,-0.000613
+1h,Connors RSI-2,rsi_bounce_20,303,-4.2e-05,-3e-06,-3.9e-05,0.4884,-0.000958
+1h,Connors RSI-3,rsi_fade_70,999,-0.000419,-3e-06,-0.000416,0.4114,-0.000581
+1h,Connors RSI-3,rsi_bounce_30,1126,-3.8e-05,-3e-06,-3.5e-05,0.4538,-0.000962
+1h,Connors RSI-3,rsi_fade_80,260,-0.000387,-3e-06,-0.000384,0.4077,-0.000613
+1h,Connors RSI-3,rsi_bounce_20,303,-4.2e-05,-3e-06,-3.9e-05,0.4884,-0.000958
+1h,Connors RSI-4,rsi_fade_70,999,-0.000419,-3e-06,-0.000416,0.4114,-0.000581
+1h,Connors RSI-4,rsi_bounce_30,1126,-3.8e-05,-3e-06,-3.5e-05,0.4538,-0.000962
+1h,Connors RSI-4,rsi_fade_80,260,-0.000387,-3e-06,-0.000384,0.4077,-0.000613
+1h,Connors RSI-4,rsi_bounce_20,303,-4.2e-05,-3e-06,-3.9e-05,0.4884,-0.000958
+1h,Connors RSI-5,rsi_fade_70,999,-0.000419,-3e-06,-0.000416,0.4114,-0.000581
+1h,Connors RSI-5,rsi_bounce_30,1126,-3.8e-05,-3e-06,-3.5e-05,0.4538,-0.000962
+1h,Connors RSI-5,rsi_fade_80,260,-0.000387,-3e-06,-0.000384,0.4077,-0.000613
+1h,Connors RSI-5,rsi_bounce_20,303,-4.2e-05,-3e-06,-3.9e-05,0.4884,-0.000958
+1h,Conversion-Dependent Vol,vol_expansion,1583,1.6e-05,-3e-06,1.9e-05,0.4536,-0.000984
+1h,Conversion-Dependent Vol,vol_contraction,1467,-0.000113,-3e-06,-0.00011,0.4042,-0.000887
+1h,Conversion-Reversal-Dependent Vol,vol_expansion,1583,1.6e-05,-3e-06,1.9e-05,0.4536,-0.000984
+1h,Conversion-Reversal-Dependent Vol,vol_contraction,1467,-0.000113,-3e-06,-0.00011,0.4042,-0.000887
+1h,Doubly Stochastic Vol,vol_expansion,1583,1.6e-05,-3e-06,1.9e-05,0.4536,-0.000984
+1h,Doubly Stochastic Vol,vol_contraction,1467,-0.000113,-3e-06,-0.00011,0.4042,-0.000887
+1h,Entropy of CCI,cci_over_100,1800,2.8e-05,-3e-06,3.1e-05,0.425,-0.000972
+1h,Entropy of CCI,cci_under_-100,1998,0.000321,-3e-06,0.000324,0.467,-0.000679
+1h,Entropy of RSI,rsi_fade_70,999,-0.000419,-3e-06,-0.000416,0.4114,-0.000581
+1h,Entropy of RSI,rsi_bounce_30,1126,-3.8e-05,-3e-06,-3.5e-05,0.4538,-0.000962
+1h,Entropy of RSI,rsi_fade_80,260,-0.000387,-3e-06,-0.000384,0.4077,-0.000613
+1h,Entropy of RSI,rsi_bounce_20,303,-4.2e-05,-3e-06,-3.9e-05,0.4884,-0.000958
+1h,Everything of CCI,cci_over_100,1800,2.8e-05,-3e-06,3.1e-05,0.425,-0.000972
+1h,Everything of CCI,cci_under_-100,1998,0.000321,-3e-06,0.000324,0.467,-0.000679
+1h,Fisher Transform of CCI,cci_over_100,1800,2.8e-05,-3e-06,3.1e-05,0.425,-0.000972
+1h,Fisher Transform of CCI,cci_under_-100,1998,0.000321,-3e-06,0.000324,0.467,-0.000679
+1h,Fisher Transform of RSI,rsi_fade_70,999,-0.000419,-3e-06,-0.000416,0.4114,-0.000581
+1h,Fisher Transform of RSI,rsi_bounce_30,1126,-3.8e-05,-3e-06,-3.5e-05,0.4538,-0.000962
+1h,Fisher Transform of RSI,rsi_fade_80,260,-0.000387,-3e-06,-0.000384,0.4077,-0.000613
+1h,Fisher Transform of RSI,rsi_bounce_20,303,-4.2e-05,-3e-06,-3.9e-05,0.4884,-0.000958
+1h,Fractal RSI,rsi_fade_70,999,-0.000419,-3e-06,-0.000416,0.4114,-0.000581
+1h,Fractal RSI,rsi_bounce_30,1126,-3.8e-05,-3e-06,-3.5e-05,0.4538,-0.000962
+1h,Fractal RSI,rsi_fade_80,260,-0.000387,-3e-06,-0.000384,0.4077,-0.000613
+1h,Fractal RSI,rsi_bounce_20,303,-4.2e-05,-3e-06,-3.9e-05,0.4884,-0.000958
+1h,LSV (Local-Stochastic Vol),vol_expansion,1583,1.6e-05,-3e-06,1.9e-05,0.4536,-0.000984
+1h,LSV (Local-Stochastic Vol),vol_contraction,1467,-0.000113,-3e-06,-0.00011,0.4042,-0.000887
+1h,MACD envelope,macd_cross_up,396,-0.000587,-3e-06,-0.000584,0.4141,-0.000413
+1h,MACD envelope,macd_cross_down,395,0.000404,-3e-06,0.000406,0.4785,-0.000596
+1h,MACD of CCI,cci_over_100,1800,2.8e-05,-3e-06,3.1e-05,0.425,-0.000972
+1h,MACD of CCI,cci_under_-100,1998,0.000321,-3e-06,0.000324,0.467,-0.000679
+1h,MACD of CCI,macd_cross_up,396,-0.000587,-3e-06,-0.000584,0.4141,-0.000413
+1h,MACD of CCI,macd_cross_down,395,0.000404,-3e-06,0.000406,0.4785,-0.000596
+1h,MACD of stochastic,macd_cross_up,396,-0.000587,-3e-06,-0.000584,0.4141,-0.000413
+1h,MACD of stochastic,macd_cross_down,395,0.000404,-3e-06,0.000406,0.4785,-0.000596
+1h,MACD z-score,macd_cross_up,396,-0.000587,-3e-06,-0.000584,0.4141,-0.000413
+1h,MACD z-score,macd_cross_down,395,0.000404,-3e-06,0.000406,0.4785,-0.000596
+1h,MFI Envelope,mfi_over_80,377,0.00045,-3e-06,0.000453,0.4297,-0.00055
+1h,MFI Envelope,mfi_under_20,395,1.3e-05,-3e-06,1.6e-05,0.4911,-0.000987
+1h,MFI Reversion,mfi_over_80,377,0.00045,-3e-06,0.000453,0.4297,-0.00055
+1h,MFI Reversion,mfi_under_20,395,1.3e-05,-3e-06,1.6e-05,0.4911,-0.000987
+1h,MFI Z-Score,mfi_over_80,377,0.00045,-3e-06,0.000453,0.4297,-0.00055
+1h,MFI Z-Score,mfi_under_20,395,1.3e-05,-3e-06,1.6e-05,0.4911,-0.000987
+1h,OBV Z-Score,obv_up,4194,-5.1e-05,-3e-06,-4.8e-05,0.4206,-0.000949
