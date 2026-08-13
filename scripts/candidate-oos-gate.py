@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""candidate-oos-gate.py — phase 5b: 11-fold walk-forward on the candidate
+"""candidate-oos-gate.py : phase 5b: 11-fold walk-forward on the candidate
 funnel survivors (3 thin candidates + regime combos).
 
 Same harness as funnel-oos-gate.py: 60d train / 30d test / 30d roll,

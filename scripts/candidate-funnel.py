@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""candidate-funnel.py — Phase 4b: combo funnel on the 3 thin candidates
+"""candidate-funnel.py : Phase 4b: combo funnel on the 3 thin candidates
 + zoo edges, x regime x time-of-day. Extends combo-funnel.py.
 
 Candidates (from tranches 3-10, all 1h long):

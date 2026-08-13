@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tranche10-signals.py — Phase 2j: NEW primitives + signals for tranche 10
+"""tranche10-signals.py : Phase 2j: NEW primitives + signals for tranche 10
 (indicators 901-1000). Extends the proven pipeline. FINAL catalog tranche.
 
 Actual catalog content of 901-1000 (verified against MASTERLIST):
