@@ -1,9 +1,13 @@
 # MONSTER-HUNT-FINDINGS-04.md — Tranche 3 verdict (indicators 201-300)
 
-> Status: COMPLETE (2026-08-13). Pipeline: tranche3-signals.py
-> (20 signals x 5m/1h, no-lookahead shift enforced once in evaluate(),
+> Status: COMPLETE + RECHECKED (2026-08-13). Pipeline: tranche3-signals.py
+> (22 signals x 5m/1h, no-lookahead shift enforced once in evaluate(),
 > 0.1% RT fee, min 30 triggers). Data: CRV 5m 90d + 1h 400d.
-> Sweep: results/sweep-t3/tranche3-sweep.csv (40 cells).
+> Sweep: results/sweep-t3/tranche3-sweep.csv (44 cells).
+> RECHECK 2 (NaN fix): stoch_z_high/low were silently dead (zscore of a
+> NaN-warmup series = all-NaN via cumsum propagation in sma()). Fixed
+> sma() to be NaN-aware in indicator-screen.py; recovered cells are
+> dead too (net -0.077% to -0.100%), verdict unchanged.
 
 ## THE VERDICT
 
@@ -22,8 +26,8 @@ with positive net.
 
 ## THE EVIDENCE
 
-- 5m: all 20 cells net -0.091% to -0.100% (fee floor, as established)
-- 1h: 19 cells net -0.034% to -0.098%; the vol_runz_low cell above
+- 5m: all 22 cells net -0.085% to -0.100% (fee floor, as established)
+- 1h: 21 cells net -0.034% to -0.100%; the vol_runz_low cell above
 - Lifts: all within +/-0.18% (noise band except the one cell)
 - Accuracies: 39.4-51.3%, no directional edge anywhere
 - Families swept: SMI, stochastic-of-CCI/MACD/RSI, stochastic z-score,

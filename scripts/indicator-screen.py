@@ -46,8 +46,13 @@ def load(tf):
 def sma(x, n):
     out = np.full(len(x), np.nan)
     if len(x) >= n:
-        cs = np.cumsum(np.insert(x, 0, 0.0))
+        xf = np.nan_to_num(x)
+        cs = np.cumsum(np.insert(xf, 0, 0.0))
         out[n-1:] = (cs[n:] - cs[:-n]) / n
+        # NaN-aware: windows containing NaN stay NaN (prevents cumsum
+        # NaN propagation poisoning the whole series)
+        bad = np.convolve(np.isnan(x).astype(int), np.ones(n, dtype=int), mode="valid") > 0
+        out[n-1:][bad] = np.nan
     return out
 
 def ema(x, n):
