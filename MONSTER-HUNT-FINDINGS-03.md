@@ -1,8 +1,13 @@
 # MONSTER-HUNT-FINDINGS-03.md — Tranche 2 verdict (indicators 101-200)
 
-> Status: COMPLETE (2026-08-13). Pipeline: tranche2-signals.py (16 new
-> signals x 5m/1h, no-lookahead shift enforced once, 0.1% RT fee).
+> Status: COMPLETE + RECHECKED (2026-08-13). Pipeline: tranche2-signals.py
+> (14 signals x 5m/1h, no-lookahead shift enforced once, 0.1% RT fee).
 > Data: CRV 5m 90d + 1h 400d.
+> RECHECK CATCH: QQE signals removed — standard 4.238 multiplier produces
+> bands the RSI never crosses on CRV 5m (within-bands = 1.0, 0 triggers in
+> 25,920 bars). Tuning the multiplier until it fires would be p-hacking.
+> Honest finding: QQE never triggers on this data. The sweep is 14 signals
+> x 2 TFs = 28 cells (QQE contributed 0).
 
 ## THE VERDICT
 
@@ -22,7 +27,8 @@ Worst: rev_dep_vol_high 5m at -0.100% net (n=6450).
 | ... (all others) | ... | ... | -0.070% to -0.100% |
 
 - Lifts: all within +/-0.07% (noise band)
-- Accuracies: 40-51% (no directional edge)
+- Accuracies: 39.4-51.3% (no directional edge; doc's earlier "40-51%" was
+  a rounding exaggeration, corrected)
 - 5m cells uniformly worse than 1h (fee floor, as established)
 
 ## THE HONEST READ

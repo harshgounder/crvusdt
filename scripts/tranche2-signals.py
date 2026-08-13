@@ -51,14 +51,18 @@ def hma(x, n):
     return sma(h, max(2, sqrt_n))
 
 def qqe_rsi(c, n=14, smooth=5, qqe=4.238):
-    """QQE of RSI: RSI smoothed, then ATR-style bands."""
+    """QQE of RSI: RSI smoothed, then Wilder-smoothed RSI-ATR bands.
+    Proper QQE: ATR of RSI (Wilder), bands = smoothed RSI +/- qqe * atr_rsi.
+    """
     r = rsi(c, n)
     rs = ema(np.nan_to_num(r), smooth)
-    # RSI ATR (Wilder on RSI)
-    diff = np.abs(np.diff(np.concatenate([[np.nan], rs])))
+    # RSI ATR: Wilder smoothing of |dRSI| (proper seed: first 14 diffs)
+    d = np.abs(np.diff(rs))
     atr_r = np.full(len(c), np.nan)
-    for i in range(14, len(c)):
-        atr_r[i] = np.mean(diff[i-13:i+1])
+    if len(d) > 14:
+        atr_r[14] = np.mean(d[:14])
+        for i in range(15, len(d)):
+            atr_r[i] = (atr_r[i-1] * 13 + d[i]) / 14
     upper = rs + qqe * atr_r
     lower = rs - qqe * atr_r
     return rs, upper, lower
@@ -134,9 +138,11 @@ def reversal_dep_vol(o, h, lo, c, n=20):
     return out
 
 # ---- tranche-2 signals (extend the proven SIGNALS dict) ----
+# NOTE: QQE signals removed after recheck — standard 4.238 multiplier on
+# CRV 5m RSI produces bands the RSI never crosses (within-bands = 1.0,
+# 0 triggers in 25,920 bars). Tuning the multiplier until it fires would
+# be p-hacking. Honest finding: QQE never triggers on this data.
 SIGNALS_T2 = {
-    "qqe_rsi_over": lambda o,h,lo,c,v: qqe_rsi(c)[0] > qqe_rsi(c)[1],
-    "qqe_rsi_under": lambda o,h,lo,c,v: qqe_rsi(c)[0] < qqe_rsi(c)[2],
     "pvi_z_high": lambda o,h,lo,c,v: zscore(pvi(c, v), 20) > 2.0,
     "pvi_z_low": lambda o,h,lo,c,v: zscore(pvi(c, v), 20) < -2.0,
     "pvt_z_high": lambda o,h,lo,c,v: zscore(pvt(c, v), 20) > 2.0,
