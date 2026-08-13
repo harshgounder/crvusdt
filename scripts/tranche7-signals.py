@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tranche7-signals.py — Phase 2g: NEW primitives + signals for tranche 7
+"""tranche7-signals.py : Phase 2g: NEW primitives + signals for tranche 7
 (indicators 601-700). Extends the proven pipeline.
 
 New families mapped from catalog ranks 601-700:
@@ -16,7 +16,7 @@ New families mapped from catalog ranks 601-700:
   - Fractal dimension (663-666): Higuchi implementation.
   - Robust means (679-682, 693-695): Huber, Hodges-Lehmann. Jackknife/
     James-Stein/empirical-Bayes collapse to the sample mean (already
-    swept as zscore in tranche 1) — skipped with honest note.
+    swept as zscore in tranche 1) : skipped with honest note.
   - Skipped honestly: IV/vol-surface families (603-611, 613-619,
     624-628, 636-642, 656-657, 659-662, 691-692, 700) need options
     data or are non-kline signals.

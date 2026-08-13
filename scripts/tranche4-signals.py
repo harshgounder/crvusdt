@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""tranche4-signals.py — Phase 2d: NEW primitives + signals for tranche 4
+"""tranche4-signals.py : Phase 2d: NEW primitives + signals for tranche 4
 (indicators 301-400). Extends the proven pipeline.
 
 New families mapped from catalog ranks 301-400:
   - A/D line (Accumulation/Distribution) + z-score + slope (310-324)
   - ALMA (Arnaud Legoux MA) cross + z-score (341)
-  - Approximate Entropy (350) — regime signal
-  - ARCH(1) vol estimate (353) — vol regime
+  - Approximate Entropy (350) : regime signal
+  - ARCH(1) vol estimate (353) : vol regime
   - ATR variants (358-400): 43 entries, same signal different smoothing.
     Collapse to representative implementations: ATR(EMA-based),
     ATR(median-based), ATR(HMA-based), ATR(log-based), ATR(robust).

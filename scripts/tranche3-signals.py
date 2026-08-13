@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tranche3-signals.py — Phase 2c: NEW primitives + signals for tranche 3
+"""tranche3-signals.py : Phase 2c: NEW primitives + signals for tranche 3
 (indicators 201-300). Extends the proven pipeline.
 
 New families mapped from catalog ranks 201-300:

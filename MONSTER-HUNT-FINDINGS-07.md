@@ -1,4 +1,4 @@
-# MONSTER-HUNT-FINDINGS-07.md — Tranche 6 verdict (indicators 501-600)
+# MONSTER-HUNT-FINDINGS-07.md : Tranche 6 verdict (indicators 501-600)
 
 > Status: COMPLETE (2026-08-13). Pipeline: tranche6-signals.py
 > (34 signals x 5m/1h, no-lookahead shift enforced once in evaluate(),
@@ -81,8 +81,8 @@ patterns, all thin, two exposed as selection artifacts:
 
 ## FILES
 
-- scripts/tranche6-signals.py — 34 new primitives + signals
-- results/sweep-t6/tranche6-sweep.csv — 54 ranked cells
+- scripts/tranche6-signals.py : 34 new primitives + signals
+- results/sweep-t6/tranche6-sweep.csv : 54 ranked cells
 - This doc.
 
 ## NOTE (pipeline integrity)

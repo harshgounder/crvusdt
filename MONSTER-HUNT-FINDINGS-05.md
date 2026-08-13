@@ -1,4 +1,4 @@
-# MONSTER-HUNT-FINDINGS-05.md — Tranche 4 verdict (indicators 301-400)
+# MONSTER-HUNT-FINDINGS-05.md : Tranche 4 verdict (indicators 301-400)
 
 > Status: COMPLETE (2026-08-13). Pipeline: tranche4-signals.py
 > (30 signals x 5m/1h, no-lookahead shift enforced once in evaluate(),
@@ -70,8 +70,8 @@ bars, about 1 per 2 days. Second thin positive cell in a row
 
 ## FILES
 
-- scripts/tranche4-signals.py — 30 new primitives + signals
-- results/sweep-t4/tranche4-sweep.csv — 59 ranked cells
+- scripts/tranche4-signals.py : 30 new primitives + signals
+- results/sweep-t4/tranche4-sweep.csv : 59 ranked cells
 - This doc.
 
 ## NOTE (pipeline integrity)

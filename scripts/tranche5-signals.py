@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tranche5-signals.py — Phase 2e: NEW primitives + signals for tranche 5
+"""tranche5-signals.py : Phase 2e: NEW primitives + signals for tranche 5
 (indicators 401-500). Extends the proven pipeline.
 
 New families mapped from catalog ranks 401-500:
@@ -16,7 +16,7 @@ New families mapped from catalog ranks 401-500:
     breakaway, ladder bottom, gap side-by-side, 3 line strike, kicking
     by length) skipped with honest note.
   - GARCH/IV families (420-432, 454-461): NOT kline-computable
-    (needs options/vol surface data) — skipped honestly.
+    (needs options/vol surface data) : skipped honestly.
 
 Usage: python3 tranche5-signals.py [--tfs 5m,1h] [--out results/sweep-t5/]
 """

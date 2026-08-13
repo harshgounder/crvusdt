@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tranche8-signals.py — Phase 2h: NEW primitives + signals for tranche 8
+"""tranche8-signals.py : Phase 2h: NEW primitives + signals for tranche 8
 (indicators 701-800). Extends the proven pipeline.
 
 Actual catalog content of 701-800 (verified against MASTERLIST):
@@ -10,7 +10,7 @@ Actual catalog content of 701-800 (verified against MASTERLIST):
     p=1/2 geometric-adjacent, p=2 contraharmonic)
   - 714-715: LSMA (least squares MA), LWMA (linear weighted MA)
   - 716-718: Lyapunov exponents (finite-time, largest, spectrum)
-  - 721-800: "MA cross X filter" — 80 meta-entries. Base signal is
+  - 721-800: "MA cross X filter" : 80 meta-entries. Base signal is
     the MA cross (already swept in tranche 1 as sma_cross_up/down);
     the "filter" is a meta-layer (fee, drawdown, ML, Bayesian, etc.)
     that requires backtest infrastructure, not a kline primitive.

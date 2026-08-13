@@ -1,4 +1,4 @@
-# MONSTER-HUNT-FINDINGS-06.md — Tranche 5 verdict (indicators 401-500)
+# MONSTER-HUNT-FINDINGS-06.md : Tranche 5 verdict (indicators 401-500)
 
 > Status: COMPLETE (2026-08-13). Pipeline: tranche5-signals.py
 > (35 signals x 5m/1h, no-lookahead shift enforced once in evaluate(),
@@ -79,8 +79,8 @@ family (3 consecutive red bars) carries nothing on CRV 1h.
 
 ## FILES
 
-- scripts/tranche5-signals.py — 35 new primitives + signals
-- results/sweep-t5/tranche5-sweep.csv — 70 ranked cells
+- scripts/tranche5-signals.py : 35 new primitives + signals
+- results/sweep-t5/tranche5-sweep.csv : 70 ranked cells
 - This doc.
 
 ## NOTE (pipeline integrity)

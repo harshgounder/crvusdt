@@ -1,4 +1,4 @@
-# MONSTER-HUNT-FINDINGS-08.md — Tranche 7 verdict (indicators 601-700)
+# MONSTER-HUNT-FINDINGS-08.md : Tranche 7 verdict (indicators 601-700)
 
 > Status: COMPLETE (2026-08-13). Pipeline: tranche7-signals.py
 > (48 signals x 5m/1h, no-lookahead shift enforced once in evaluate(),
@@ -71,8 +71,8 @@ check.
 
 ## FILES
 
-- scripts/tranche7-signals.py — 48 new primitives + signals
-- results/sweep-t7/tranche7-sweep.csv — 95 ranked cells
+- scripts/tranche7-signals.py : 48 new primitives + signals
+- results/sweep-t7/tranche7-sweep.csv : 95 ranked cells
 - This doc.
 
 ## NOTE (pipeline integrity)

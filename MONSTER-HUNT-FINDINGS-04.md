@@ -1,4 +1,4 @@
-# MONSTER-HUNT-FINDINGS-04.md — Tranche 3 verdict (indicators 201-300)
+# MONSTER-HUNT-FINDINGS-04.md : Tranche 3 verdict (indicators 201-300)
 
 > Status: COMPLETE + RECHECKED (2026-08-13). Pipeline: tranche3-signals.py
 > (22 signals x 5m/1h, no-lookahead shift enforced once in evaluate(),
@@ -67,8 +67,8 @@ with positive net.
 
 ## FILES
 
-- scripts/tranche3-signals.py — 20 new primitives + signals
-- results/sweep-t3/tranche3-sweep.csv — 40 ranked cells
+- scripts/tranche3-signals.py : 20 new primitives + signals
+- results/sweep-t3/tranche3-sweep.csv : 40 ranked cells
 - This doc.
 
 ## NOTE (pipeline integrity)
