@@ -3,15 +3,18 @@
 > Status: COMPLETE (2026-08-13). Pipeline: tranche11-signals.py (185 cells)
 > + needs-data-signals.py (12 cells). No-lookahead shift enforced once in
 > evaluate(), 0.1% RT fee, min 30 triggers. Data: CRV 5m 90d + 1h 400d
-> (klines), 30d OI/taker/ratios + 400d funding (needs-data).
+> (klines), OI/taker/ratios 1h 20.8d + 5m 41.6h (endpoint availability,
+> not the requested 30d) + 400d funding (needs-data).
 > Sweeps: results/sweep-t11/tranche11-sweep.csv, results/sweep-nd/needs-data-sweep.csv.
 
 ## THE VERDICT
 
 **NO MONSTERS in indicators 1001-2000, and NO MONSTERS in the needs-data
 bucket.** 185 + 12 = 197 cells swept. 6 positive cells, all thin, all
-within the multiple-testing noise band. 2 clean kills (tranche 11 and
-needs-data both have zero cells that survive naive-baseline + thickness).
+within the multiple-testing noise band. ALL 6 show the sign-flip-on-
+dead-family artifact signature (family nets are negative or fee-floor
+dead, the stricter cells flip to positive). ZERO cells survive
+naive-baseline + thickness. Clean kills in both buckets.
 
 ## THE EVIDENCE
 
@@ -24,12 +27,16 @@ needs-data both have zero cells that survive naive-baseline + thickness).
 | rsi50_high 1h | 81 | -0.121% | 43.2% | +0.021% |
 
 - 185 cells swept (5m + 1h), 3 positive, all thin (n=81-151)
-- Naive-baseline checks:
-  - rsi50_low: NOT a subset of dead family (51% overlap with dead
-    rsi14<30, its own family is the signal). Real but thin.
-  - adxr_low: stricter filter on weakly-positive family (77% overlap
-    with adx<15 which is +0.02%, not dead). Real but thin.
-  - rsi50_high: short-side signal, thin.
+- Naive-baseline checks (family net, not lift):
+  - rsi50_low: 51% overlap with dead rsi14<30 (net -0.096%), sign flip
+    to +0.035%. 49% of triggers are outside the dead family (slow drift
+    vs sharp drop), so not a pure subset, but the flip pattern is the
+    same artifact signature seen in oi_z_low. Thin, noise-band.
+  - adxr_low: 77% overlap with adx<15 which nets -0.080% (lift +0.02%,
+    net dead). Stricter filter with sign flip on a dead family =
+    ARTIFACT-ADJACENT by the same standard as oi_z_low.
+  - rsi50_high: short-side, 70% overlap with dead rsi14>70 (short net
+    -0.058%), sign flip to +0.021%. ARTIFACT-ADJACENT.
 - Families swept: power/Lehmer/Heronian/Identric/contraharmonic means,
   trimmed/winsorized means, T3/ZLEMA/LSMA/QEMA, median/quantile MA,
   RSI period sweep (2,3,5,21,50,100), Laguerre RSI, StochRSI,
@@ -55,17 +62,22 @@ needs-data both have zero cells that survive naive-baseline + thickness).
 | 1h tls_high | 156 | +0.110% | 51.3% | +0.010% |
 
 - 12 cells swept (5m + 1h), 3 positive, all thin
-- Naive-baseline checks:
-  - 5m oi_z_low: ARTIFACT-ADJACENT. 100% subset of dead oi<mean
-    family (31/31 overlap, naive oi<mean net -0.049%). Sign flip on a
-    dead family = selection artifact.
-  - 1h taker_low: REAL family signal. Naive taker<1 is itself positive
-    (+0.095% net, n=238), stricter filter (taker<0.67) better
-    (+0.118%, n=69). Aggressor-ratio fade on a range coin. Thin.
-  - 1h tls_high: REAL family signal. Naive tls>1 is itself positive
-    (+0.051% net, n=441), stricter filter (tls>1.5) better
-    (+0.110%, n=156). Top-trader positioning fade. Thin.
-- Data: funding 400d (8h), OI/taker/gls/tls/tlp 30d (1h + 5m).
+- Naive-baseline checks (family NET, re-derived fresh):
+  - 5m oi_z_low: ARTIFACT. 100% subset of dead oi<rollmean20 family
+    (31/31 overlap, naive net -0.051%). Sign flip on a dead family =
+    selection artifact.
+  - 1h taker_low: ARTIFACT-ADJACENT. 100% subset of taker<1, which
+    nets -0.005% (dead at the fee floor; the earlier "+0.095%" was the
+    LIFT, not the net). Stricter subset flips to +0.018% (n=69). Same
+    sign-flip pattern. Thin, noise-band.
+  - 1h tls_high: ARTIFACT-ADJACENT. LONG when tls>1.5 (follow, not
+    fade: cond.mean > 0, evaluate() picks long). 100% subset of tls>1
+    LONG which nets -0.049% (earlier "+0.051%" was the lift). Sign flip
+    to +0.010% (n=156). Thin, noise-band.
+- Data: funding 400d (8h), OI/taker/gls/tls/tlp 1h 20.8d + 5m 41.6h
+  (endpoint availability; the requested 30d was not returned for CRV).
+  The 5m needs-data sample is short (~1.7 days), so 5m cells are
+  weakly informative.
   futures/data endpoints cap at 30 days of history, fundingRate allows
   400d. 5m klines refreshed (were stale by ~14h, zero overlap with
   fresh needs-data).
@@ -81,8 +93,9 @@ needs-data both have zero cells that survive naive-baseline + thickness).
    TTM, QQE, ADXR, Aroon) carry no net edge on CRV after fees.
 2. **The needs-data bucket is the first NEW data class tested, and it
    is also dead.** OI, taker ratio, long/short ratios: no edge after
-   fees on CRV. The two real-family signals (taker_low, tls_high) are
-   thin (n=69, n=156) and within the noise band.
+   fees on CRV. All three needs-data positives (oi_z_low, taker_low,
+   tls_high) are artifact-adjacent: sign flips on dead families, thin
+   (n=31-156), within the noise band.
 3. **The catalog's 1001-2000 carries no standalone edge on CRV.**
    Same conclusion as the top-1000: the catalog is a naming registry,
    most entries are variants of the same families, and the zoo already
@@ -122,4 +135,9 @@ needs-data both have zero cells that survive naive-baseline + thickness).
 - 5m klines refreshed (fetch-klines-any.py CRVUSDT 5m 90) because the
   old file was stale by ~14h and had zero overlap with fresh
   needs-data.
-- Naive-baseline check applied to all 5 positive cells.
+- Naive-baseline check applied to all 6 positive cells.
+- Hostile audit (2026-08-13): tranche11-sweep.csv 5m rows regenerated
+  on the refreshed klines (90/185 rows shifted; 1h rows and all 3
+  positive cells unchanged); naive-baseline section corrected to use
+  family NETS (earlier numbers were lifts); needs-data spans corrected
+  (1h 20.8d, 5m 41.6h); tls_high direction corrected (LONG, follow).

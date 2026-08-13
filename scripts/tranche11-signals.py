@@ -4,10 +4,10 @@
 
 Actual catalog content of 1001-2000 (verified against MASTERLIST):
   - 1001-1300: means family (power means, Lehmer, Heronian, Identric,
-    robust means, running means). Many are naming variants of sma/ema
+    resilient means, running means). Many are naming variants of sma/ema
     already swept in t1/t7; the genuinely new computable ones:
     power means (p=-1,0,2,3), Lehmer, Heronian, Identric, Contraharmonic,
-    trimmed/winsorized means, Hodges-Lehmann (t7 had robust means).
+    trimmed/winsorized means, Hodges-Lehmann (t7 had resilient means).
   - 1301-1500: MA cross meta-entries (filters, validation, ML-based).
     SKIPPED honestly: same class as t8's 80 meta-entries, base already
     swept dead.
