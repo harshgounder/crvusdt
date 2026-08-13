@@ -42,7 +42,7 @@ need their specific zoo params (defaults here are dead).**
 1. **The candidates are real but thin.** apen_low (+0.248%, n=45),
    doji3 (+0.098%, n=33), vol_runz_low (+0.080%, n=36). All 1h long.
    All within the multiple-testing noise band for 28 cells (~1
-   spurious expected), but they are the best of 545 cells across
+   spurious expected), but they are the best of 673 cells across
    10 tranches, and they are regime/compression signals, not
    artifacts (naive-baseline checked in tranches 4-6).
 2. **The funnel cannot make them thicker.** Regime filters thin

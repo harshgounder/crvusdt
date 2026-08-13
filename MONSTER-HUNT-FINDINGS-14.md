@@ -73,7 +73,7 @@ reimplementation was wrong 6 ways.
    only NOT-PROVEN-OOS is wr14&trend (-0.5% on folds 1-8, thin).
    The edges are robust to vol/trend conditioning.
 3. **The monster hunt's honest conclusion**: the top-1000 catalog
-   sweep (545 cells) found 0 monsters. The 3 thin candidates died at
+   sweep (673 cells) found 0 monsters. The 3 thin candidates died at
    the gate. The zoo's 4 edges, found by the original zoo sweep,
    remain the ONLY real edges on CRV 1h. The hunt validated the
    pipeline and re-validated the zoo.

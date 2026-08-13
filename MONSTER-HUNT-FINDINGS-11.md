@@ -36,7 +36,8 @@ cells), same as tranche 8.
    kline-computable subset (HW, Hill, cross-cov, tail dep, AC1)
    carries no net edge on CRV after fees.
 2. **THE TOP-1000 CATALOG SWEEP IS COMPLETE.** 10 tranches, 1000
-   indicators, 10 scripts, 545 cells swept. Final tally:
+   indicators, 10 scripts, 673 cells swept (222 screen + 451 sweep;
+   665 fired with >=30 triggers). Final tally:
    - 0 monsters
    - 3 thin candidates: vol_runz_low 1h long (+0.079% net, n=36),
      apen_low 1h long (+0.248% net, n=45), 3-doji compression 1h
