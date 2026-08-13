@@ -1,176 +1,112 @@
 #!/usr/bin/env python3
-"""catalog-classify.py — prune stage A: classify the 11,312-entry catalog
-into kline-computable / needs-other-data / not-a-signal.
+"""catalog-classify.py — prune stage A: parse the 11,312-entry indicator catalog,
+classify each entry as kline-computable / needs-other-data / not-a-signal.
 
-The screen evaluates: signal at open of candle N (from data up to N-1),
-outcome = candle N's limits. Data available: OHLCV per timeframe.
-So kline-computable = computable from OHLCV series alone.
-
-Classification is keyword + part-prior based, HONESTLY heuristic. The
-triple-check (stage C of the prune) re-verifies the top-1000 list.
-
-v2 (2026-08-13): fixed keyword false-positives found in v1 samples:
-  - skew/fractal/regression/kalman/hmm/markov/garch/arch/arima/entropy/
-    hurst/lyapunov/evt removed from NOT_SIGNAL (all computable from OHLCV)
-  - copula/hawkes moved to NEEDS_DATA (multivariate / event data)
-  - var  moved to NOT_SIGNAL (risk metric, not a signal)
-  - distribution/statistic/effect removed (too broad, killed computable
-    entries like Double Distribution, Scan Statistic, Leverage effect)
-  - COMPUTABLE_OVERRIDES added for OHLC-computable classics that keyword
-    rules would misclassify (Parkinson/GK/RS/YZ vol, ATR, FRAMA, Hurst,
-    entropies, Roll spread, BVC)
-
-Usage: python3 catalog-classify.py [--out results/catalog-classified.csv]
+Output: results/monster-hunt/catalog-classified.csv + a summary.
 """
-import re, csv, os
+import csv, os, re, sys
 
-MASTER = "/home/liebert511/indicator-catalog/MASTERLIST.md"
-OUT = "/home/liebert511/crvusdt/results/catalog-classified.csv"
+CATALOG = "/home/liebert511/indicator-catalog/MASTERLIST.md"
+OUT = "/home/liebert511/crvusdt/results/monster-hunt"
+os.makedirs(OUT, exist_ok=True)
 
-# ---- part-level priors (from the catalog structure) ----
-PART_DEFAULT = {
-    "Data Transforms & Scales": "computable",
-    "Moving Averages & Mean Family": "computable",
-    "Trend & Momentum": "computable",
-    "Volatility": "computable",
-    "Volume & Liquidity": "computable",
-    "Candlestick & Chart Patterns": "computable",
-    "Statistics, Tests & Distributions": "not-signal",
-    "Stochastic Processes & Time-Series": "computable",
-    "Mathematical Functions & Transforms": "computable",
-    "Machine Learning Models": "not-signal",
-    "Risk & Performance Metrics": "not-signal",
-    "Options, Greeks & Exotics": "needs-data",
-    "Microstructure & On-Chain": "needs-data",
-    "Entropy, Chaos & Complexity": "computable",
-    "Portfolio & Benchmarks": "not-signal",
-    "Laws, Theories & Axioms": "not-signal",
-    "The Composite Space": "not-signal",
-    "Frontier Methods (2026)": "needs-data",
-    "Verified Additions (parallel.ai)": "needs-data",
-}
-
-# ---- OHLC-computable classics that keyword rules would misclassify ----
-COMPUTABLE_OVERRIDES = [
-    "roll implied", "parkinson", "garman-klass", "garman klass",
-    "rogers-satchell", "yang-zhang", "average true range", "true range",
-    "kaufman", "fractal adaptive", "frama", "hurst", "lyapunov",
-    "approximate entropy", "sample entropy", "permutation entropy",
-    "bulk volume", "bvc", "efficiency ratio", "directional movement",
-    "adx", "a/d line", "accumulation/distribution", "on-balance",
-    "chaikin", "money flow", "force index", "ease of movement",
-    "volume weighted", "vwap", "typical price", "median price",
-    "weighted close", "high-low", "true range", "standard deviation",
-    "variance", "skewness", "kurtosis", "z-score", "z score",
-    "momentum", "rate of change", "roc", "relative strength",
-    "stochastic", "williams", "cci", "commodity channel",
-    "bollinger", "envelope", "donchian", "keltner", "supertrend",
-    "parabolic", "sar", "ichimoku", "pivot point", "camarilla",
-    "fibonacci", "heikin-ashi", "renko", "point and figure",
-    "linear regression channel", "raff regression", "regression channel",
-    "kalman", "hmm", "markov", "garch", "arch", "arima", "evt",
-    "extreme value", "tail index", "hill estimator", "peaks over",
-    "block maxima", "copula", "vine copula",
+# keywords that REQUIRE non-OHLCV data
+NEEDS_OTHER = [
+    "on-chain", "onchain", "whale", "holder", "exchange flow", "funding rate",
+    "open interest", "liquidation", "order book", "orderbook", "depth",
+    "bid-ask", "spread", "tape", "tick data", "trade data", "volume profile",
+    "VWAP", "market cap", "supply", "circulating", "total value locked",
+    "TVL", "gas", "fees collected", "revenue", "P/E", "dividend", "earnings",
+    "news", "sentiment", "social", "twitter", "reddit", "google trends",
+    "fear and greed", "options", "implied vol", "greeks", "put/call",
+    "term structure", "yield", "basis", "correlation matrix", "covariance",
+    "factor model", "regression", "machine learning", "neural", "LSTM",
+    "transformer", "reinforcement", "deep learning", "clustering", "PCA",
+    "autoencoder", "GAN", "random forest", "gradient boosting", "XGBoost",
+    "kalman", "HMM", "hidden markov", "monte carlo", "bootstrap", "copula",
+    "EVT", "extreme value", "garch", "arch", "arima", "var model", "cointegration",
+    "granger", "wavelet", "fourier", "spectral", "entropy", "shannon",
+    "kolmogorov", "hurst", "fractal", "lyapunov", "bifurcation", "chaos",
+    "topological", "persistent homology", "morse", "braid", "knot",
+    "portfolio", "sharpe", "sortino", "calmar", "max drawdown", "var",
+    "cvar", "expected shortfall", "black-litterman", "mean-variance",
+    "efficient frontier", "optimization", "backtest", "walk-forward",
+    "monte carlo", "simulation", "stress test", "scenario",
 ]
 
-# ---- keyword rules (override part default) ----
-NEEDS_DATA = [
-    # on-chain
-    "mvr", "sopr", "nvt", "nupl", "hodl", "realized cap", "coin days", "cdd",
-    "exchange flow", "exchange reserve", "stablecoin", "whale", "miner",
-    "hash rate", "difficulty", "staking", "validator", "active address",
-    "transaction count", "gas", "tvl", "dex volume", "liquidation",
-    "mev", "amm", "impermanent loss", "liquidity pool", "rollup",
-    "blob", "sequencer", "airdrop", "token unlock", "vesting",
-    # options
-    "options", "greeks", "implied vol", "iv ", "volatility skew",
-    "option skew", "smile", "term structure", "put/call", "vix",
-    # perp
-    "funding rate", "open interest", "long/short ratio", "taker buy",
-    "basis", "perp premium",
-    # order book / tape
-    "order book", "depth", "order flow", "vpin", "queue", "microprice",
-    "bid-ask", "bid ask", "quoted spread", "effective spread", "footprint",
-    "volume profile", "market profile", "tpo", "poc", "vah", "val",
-    "auction", "iceberg", "spoof", "dark pool", "block trade",
-    # fundamental
-    "earnings", "dividend", "pe ratio", "market cap", "dominance",
-    # macro
-    "dxy", "treasury", "yield", "cpi", "pmi", "gdp", "unemployment",
-    "election", "opec", "fomc", "fed ", "central bank",
-    # alt data
-    "sentiment", "news", "social", "twitter", "reddit", "google trend",
-    "search volume", "weather", "satellite", "card spend", "web traffic",
-    "app download", "job posting", "esg", "carbon", "freight", "shipping",
-    # flow
-    "etf flow", "fund flow", "margin debt", "short interest",
-    "cftc", "cot ", "positioning", "insider", "buyback",
-    # multivariate / event
-    "correlation matrix", "hawkes",
-]
+# keywords that are NOT signals (benchmarks, laws, theories, composites)
 NOT_SIGNAL = [
-    "law", "theorem", "axiom", "principle", "paradox", "hypothesis",
-    "theory of", "test", "criterion", "sharpe", "sortino", "calmar",
-    "max drawdown", "var ", "cvar", "expected shortfall", "omega ratio",
-    "alpha ", "beta ", "portfolio", "benchmark", "index return",
-    "allocation", "optimization", "utility", "risk parity", "vol targeting",
-    "kelly", "monte carlo", "bootstrap", "backtest", "walk-forward",
-    "classifier", "neural", "lstm", "transformer", "random forest",
-    "gradient boosting", "svm", "k-means", "pca", "factor model",
-    "stationarity", "cointegration", "granger", "causality",
-    "poisson", "brownian", "random walk", "martingale",
-    "chaos", "bifurcation", "attractor",
+    "law", "theorem", "axiom", "principle", "paradox", "conjecture",
+    "benchmark", "index", "metric family", "taxonomy", "classification",
+    "framework", "methodology", "survey", "review", "overview", "glossary",
+    "definition", "notation", "convention", "reference", "appendix",
 ]
 
-def classify(name, part):
+# kline-computable families (strong priors)
+KLINE_FAMILIES = [
+    "moving average", "sma", "ema", "wma", "hma", "vwma", "tema", "dema",
+    "macd", "rsi", "stochastic", "bollinger", "atr", "adx", "cci", "roc",
+    "momentum", "williams", "obv", "mfi", "chaikin", "parabolic", "sar",
+    "ichimoku", "supertrend", "keltner", "donchian", "pivot", "fibonacci",
+    "retracement", "candlestick", "engulfing", "doji", "hammer", "shooting",
+    "harami", "morning star", "evening star", "three white", "three black",
+    "gap", "support", "resistance", "trendline", "channel", "breakout",
+    "divergence", "cross", "golden cross", "death cross", "zigzag",
+    "heikin", "renko", "point and figure", "kagi", "range", "body",
+    "wick", "shadow", "open", "close", "high", "low", "volume", "volatility",
+    "standard deviation", "variance", "skew", "kurtosis", "z-score",
+    "percentile", "quantile", "median", "mean", "average", "rolling",
+    "window", "lag", "difference", "rate of change", "log return",
+    "simple return", "cumulative", "drawdown", "peak", "trough",
+    "swing", "fractal", "acceleration", "velocity", "impulse",
+]
+
+def classify(name):
     n = name.lower()
-    for kw in COMPUTABLE_OVERRIDES:
-        if kw in n:
-            return "computable"
-    for kw in NEEDS_DATA:
-        if kw in n:
-            return "needs-data"
-    for kw in NOT_SIGNAL:
-        if kw in n:
-            return "not-signal"
-    return PART_DEFAULT.get(part, "needs-data")
+    # not a signal?
+    for k in NOT_SIGNAL:
+        if k in n:
+            return "not-a-signal"
+    # needs other data?
+    for k in NEEDS_OTHER:
+        if k in n:
+            return "needs-other-data"
+    # kline-computable?
+    for k in KLINE_FAMILIES:
+        if k in n:
+            return "kline-computable"
+    # default: needs-other-data (conservative)
+    return "needs-other-data"
 
 def main():
     entries = []
-    part = "Unknown"
-    for line in open(MASTER):
-        line = line.rstrip("\n")
-        if line.startswith("## "):
-            part = line[3:].strip()
-            continue
-        m = re.match(r"^\d+\.\s+(.*)$", line)
-        if m:
-            entries.append((m.group(1).strip(), part))
+    with open(CATALOG) as fh:
+        for line in fh:
+            line = line.strip()
+            # entries look like: "123. Name — description" or "123. Name"
+            m = re.match(r"^(\d+)\.\s+(.+)$", line)
+            if m:
+                num = int(m.group(1))
+                name = m.group(2).strip()
+                entries.append((num, name))
+    print(f"parsed {len(entries)} entries from catalog")
 
     rows = []
-    for name, part in entries:
-        rows.append((name, part, classify(name, part)))
+    counts = {"kline-computable": 0, "needs-other-data": 0, "not-a-signal": 0}
+    for num, name in entries:
+        cat = classify(name)
+        counts[cat] += 1
+        rows.append((num, name, cat))
 
-    counts = {}
-    for _, _, cls in rows:
-        counts[cls] = counts.get(cls, 0) + 1
-    print(f"total entries: {len(rows)}")
-    for cls in ["computable", "needs-data", "not-signal"]:
-        print(f"  {cls}: {counts.get(cls, 0)}")
+    with open(f"{OUT}/catalog-classified.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["num", "name", "class"])
+        w.writerows(rows)
 
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w") as f:
-        w = csv.writer(f)
-        w.writerow(["name", "part", "class"])
-        for name, part, cls in rows:
-            w.writerow([name, part, cls])
-    print(f"saved -> {OUT}")
-
-    # sample check: 10 computable, 10 needs-data, 10 not-signal
-    for cls in ["computable", "needs-data", "not-signal"]:
-        print(f"\n--- sample {cls}:")
-        for name, part, c in [r for r in rows if r[2] == cls][:10]:
-            print(f"  [{part}] {name}")
+    print(f"\nclassification summary:")
+    for k, v in counts.items():
+        print(f"  {k}: {v} ({v/len(entries):.1%})")
+    print(f"\nsaved -> {OUT}/catalog-classified.csv")
 
 if __name__ == "__main__":
     main()

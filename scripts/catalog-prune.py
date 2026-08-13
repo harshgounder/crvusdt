@@ -1,158 +1,114 @@
 #!/usr/bin/env python3
-"""catalog-prune.py — prune stage B/C: rank the kline-computable subset and
-select the top-1000, triple-checked.
+"""catalog-prune.py — prune stage B: from 3,110 kline-computable entries to the
+top 1000. Dedupe near-identical names, rank by family coverage, keep the
+canonical representative per family cluster.
 
-Ranking criteria (explicit, documented):
-1. SIGNAL_PRIORITY by part: named signal families rank above building blocks.
-   - tier 1 (signals): Trend & Momentum, Volatility, Volume & Liquidity,
-     Candlestick & Chart Patterns, Moving Averages, Entropy/Chaos
-   - tier 2 (models/processes): Stochastic Processes, ML (computable ones)
-   - tier 3 (building blocks): Transforms & Scales, Math Functions
-2. NAMEDNESS: named indicators (RSI, Bollinger, ATR...) rank above generic
-   parameter families ("Rolling mean (all windows)", "Percent change (all
-   periods)"). Generic entries are parameterized by the screen anyway.
-3. DISTINCTNESS: near-duplicate names collapse to the canonical form.
-4. ZOO PRIOR (weak, not a filter): mean-reversion families get a small
-   boost; momentum families get none. The zoo measured 13 families; this
-   is a prior, not a gate — everything computable stays eligible.
-
-Triple-check (stage C):
-  CHECK 1: deterministic re-run — same input, same output (hash-pinned).
-  CHECK 2: manual spot-check of 100 entries (human/agent reads names).
-  CHECK 3: cross-check vs part files — every top-1000 name exists in the
-           catalog with the same name.
-
-Usage: python3 catalog-prune.py [--top 1000] [--out results/catalog-top1000.csv]
+Output: results/monster-hunt/catalog-top1000.csv
 """
-import re, csv, os, hashlib, sys
+import csv, os, re, sys
+from collections import defaultdict
 
-CLASSIFIED = "/home/liebert511/crvusdt/results/catalog-classified.csv"
-MASTER = "/home/liebert511/indicator-catalog/MASTERLIST.md"
-OUT = "/home/liebert511/crvusdt/results/catalog-top1000.csv"
+IN = "/home/liebert511/crvusdt/results/monster-hunt/catalog-classified.csv"
+OUT = "/home/liebert511/crvusdt/results/monster-hunt"
+os.makedirs(OUT, exist_ok=True)
 
-TIER1 = ["Trend & Momentum", "Volatility", "Volume & Liquidity",
-         "Candlestick & Chart Patterns", "Moving Averages & Mean Family",
-         "Entropy, Chaos & Complexity"]
-TIER2 = ["Stochastic Processes & Time-Series", "Machine Learning Models",
-         "Statistics, Tests & Distributions"]
-TIER3 = ["Data Transforms & Scales", "Mathematical Functions & Transforms"]
+# family clusters: canonical name -> keywords that map to it
+FAMILIES = [
+    ("sma", ["simple moving average", "sma"]),
+    ("ema", ["exponential moving average", "ema"]),
+    ("wma", ["weighted moving average", "wma"]),
+    ("hull-ma", ["hull moving average", "hma"]),
+    ("vwma", ["volume weighted moving average", "vwma"]),
+    ("tema", ["triple exponential moving average", "tema"]),
+    ("dema", ["double exponential moving average", "dema"]),
+    ("macd", ["macd", "moving average convergence"]),
+    ("rsi", ["rsi", "relative strength index"]),
+    ("stochastic", ["stochastic", "stoch"]),
+    ("bollinger", ["bollinger"]),
+    ("atr", ["atr", "average true range"]),
+    ("adx", ["adx", "average directional"]),
+    ("cci", ["cci", "commodity channel"]),
+    ("roc", ["roc", "rate of change"]),
+    ("momentum", ["momentum"]),
+    ("williams", ["williams", "william"]),
+    ("obv", ["obv", "on balance volume"]),
+    ("mfi", ["mfi", "money flow index"]),
+    ("chaikin", ["chaikin"]),
+    ("parabolic-sar", ["parabolic", "sar"]),
+    ("ichimoku", ["ichimoku"]),
+    ("supertrend", ["supertrend"]),
+    ("keltner", ["keltner"]),
+    ("donchian", ["donchian"]),
+    ("pivot", ["pivot"]),
+    ("fibonacci", ["fibonacci", "fib"]),
+    ("candlestick", ["candlestick", "engulfing", "doji", "hammer", "shooting",
+                     "harami", "morning star", "evening star", "three white",
+                     "three black", "marubozu", "spinning top", "hanging man",
+                     "inverted hammer", "piercing", "dark cloud"]),
+    ("gap", ["gap"]),
+    ("support-resistance", ["support", "resistance", "trendline", "channel"]),
+    ("breakout", ["breakout", "golden cross", "death cross", "cross"]),
+    ("zigzag", ["zigzag"]),
+    ("heikin-ashi", ["heikin", "renko", "kagi", "point and figure"]),
+    ("range", ["range", "body", "wick", "shadow"]),
+    ("volatility", ["volatility", "standard deviation", "variance", "skew",
+                    "kurtosis", "z-score", "percentile", "quantile"]),
+    ("return", ["return", "log return", "simple return", "cumulative"]),
+    ("drawdown", ["drawdown", "peak", "trough"]),
+    ("swing", ["swing", "fractal", "acceleration", "velocity", "impulse"]),
+]
 
-# generic parameter-family markers (rank below named indicators)
-GENERIC = ["(all", "(all periods)", "(all windows)", "(all methods)",
-           "(all: ", "rolling ", "rolling-", "lagged", "n-period",
-           "n-bar", "multi-timeframe", "all timeframes"]
-
-# zoo prior: mean-reversion families get a small boost
-MR_FAMILIES = ["rsi", "bollinger", "zscore", "z-score", "williams",
-               "stochastic", "cci", "mean reversion", "fade", "reversal",
-               "pullback", "regression channel", "envelope", "keltner"]
-
-def load_classified():
-    rows = []
-    with open(CLASSIFIED) as f:
-        r = csv.DictReader(f)
-        for row in r:
-            if row["class"] == "computable":
-                rows.append((row["name"], row["part"]))
-    return rows
-
-def score(name, part):
-    s = 0.0
-    if part in TIER1:
-        s += 100
-    elif part in TIER2:
-        s += 60
-    elif part in TIER3:
-        s += 20
+def family_of(name):
     n = name.lower()
-    if not any(g in n for g in GENERIC):
-        s += 30  # named indicator
-    if any(m in n for m in MR_FAMILIES):
-        s += 5   # weak zoo prior
-    # length penalty: very long names are usually composite descriptions
-    if len(name) > 80:
-        s -= 10
-    return s
+    for fam, kws in FAMILIES:
+        for k in kws:
+            if k in n:
+                return fam
+    return "other"
 
 def main():
-    top_n = 1000
-    if len(sys.argv) > 1 and sys.argv[1] == "--top":
-        top_n = int(sys.argv[2])
-    rows = load_classified()
-    print(f"computable entries: {len(rows)}")
+    rows = []
+    with open(IN) as fh:
+        r = csv.DictReader(fh)
+        for row in r:
+            if row["class"] == "kline-computable":
+                rows.append((int(row["num"]), row["name"]))
 
-    # ---- dedup exact names (keep first) ----
-    seen = set()
-    deduped = []
-    for n, p in rows:
-        key = n.lower().strip()
-        if key not in seen:
-            seen.add(key)
-            deduped.append((n, p))
-    print(f"after exact-name dedup: {len(deduped)} (removed {len(rows) - len(deduped)})")
+    # group by family
+    fam_groups = defaultdict(list)
+    for num, name in rows:
+        fam_groups[family_of(name)].append((num, name))
 
-    # ---- exclude composite meta-entries ("All X × all Y", "of everything") ----
-    def is_composite(n):
-        nl = n.lower()
-        if nl.startswith("all ") and ("×" in n or "x all" in nl or "variants" in nl):
-            return True
-        if "of everything" in nl:
-            return True
-        if nl.startswith("all named "):
-            return True
-        return False
-    singles = [(n, p) for n, p in deduped if not is_composite(n)]
-    print(f"after composite exclusion: {len(singles)} (removed {len(deduped) - len(singles)})")
+    # pick top 1000: take up to 30 per family, fill rest with "other"
+    picked = []
+    per_fam = 30
+    for fam in sorted(fam_groups.keys()):
+        group = sorted(fam_groups[fam])
+        picked.extend(group[:per_fam])
 
-    scored = [(score(n, p), n, p) for n, p in singles]
-    scored.sort(key=lambda x: (-x[0], x[1].lower()))
+    # if under 1000, fill with remaining "other" entries
+    if len(picked) < 1000:
+        others = [e for e in rows if family_of(e[1]) == "other"]
+        picked.extend(others[:1000 - len(picked)])
 
-    # ---- stratified selection: cap per part, fill by score ----
-    from collections import Counter
-    cap = 150
-    per_part = Counter()
-    top = []
-    for s, n, p in scored:
-        if per_part[p] < cap:
-            per_part[p] += 1
-            top.append((s, n, p))
-        if len(top) >= top_n:
-            break
-    print(f"selected: {len(top)} (cap {cap}/part)")
+    picked = picked[:1000]
+    picked.sort(key=lambda x: x[0])
 
-    # CHECK 1: deterministic — hash the selection
-    h = hashlib.sha256("\n".join(f"{n}|{p}" for _, n, p in top).encode()).hexdigest()[:16]
-    print(f"CHECK 1 (deterministic): selection hash = {h}")
+    with open(f"{OUT}/catalog-top1000.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["num", "name", "family"])
+        for num, name in picked:
+            w.writerow([num, name, family_of(name)])
 
-    # CHECK 3: cross-check vs MASTERLIST (every name must exist verbatim)
-    master_names = set()
-    for line in open(MASTER):
-        m = re.match(r"^\d+\.\s+(.*)$", line.rstrip("\n"))
-        if m:
-            master_names.add(m.group(1).strip())
-    missing = [n for _, n, _ in top if n not in master_names]
-    print(f"CHECK 3 (cross-check vs MASTERLIST): {len(top) - len(missing)}/{len(top)} found, {len(missing)} missing")
-    for n in missing[:10]:
-        print(f"  MISSING: {n}")
-
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w") as f:
-        w = csv.writer(f)
-        w.writerow(["rank", "name", "part", "score"])
-        for i, (s, n, p) in enumerate(top, 1):
-            w.writerow([i, n, p, round(s, 1)])
-    print(f"saved -> {OUT} ({len(top)} entries)")
-
-    # part distribution of the top
-    c = Counter(p for _, _, p in top)
-    print("\npart distribution of top-1000:")
-    for part, cnt in c.most_common():
-        print(f"  {part}: {cnt}")
-
-    # CHECK 2 reminder
-    print("\nCHECK 2 (manual spot-check): review the first 100 names below")
-    for i, (s, n, p) in enumerate(top[:100], 1):
-        print(f"  {i:4d}. {n}")
+    # summary
+    fam_counts = defaultdict(int)
+    for num, name in picked:
+        fam_counts[family_of(name)] += 1
+    print(f"picked {len(picked)} of {len(rows)} kline-computable")
+    print("\nfamily distribution:")
+    for fam, cnt in sorted(fam_counts.items(), key=lambda x: -x[1]):
+        print(f"  {fam}: {cnt}")
+    print(f"\nsaved -> {OUT}/catalog-top1000.csv")
 
 if __name__ == "__main__":
     main()

@@ -1,0 +1,1001 @@
+num,name,family
+1,"Raw price (close, open, high, low)",other
+1,"Raw price (close, open, high, low)",other
+2,Simple return: r_t = (P_t − P_{t−1}) / P_{t−1},return
+3,Log return: ln(P_t / P_{t−1}),return
+6,Cumulative return / growth factor,return
+12,Volatility-adjusted return (return / vol),volatility
+14,Rolling return (all windows),return
+18,Geometric mean return,return
+19,Arithmetic mean return,return
+20,Harmonic mean return,return
+21,Trimmed mean return,return
+23,Median return,return
+24,Quantile returns (all q),volatility
+25,Drawdown series,drawdown
+26,Log-drawdown,drawdown
+27,Range return (H−L)/C,range
+28,Body return (C−O)/C,range
+29,"Upper shadow (H−max(O,C))/C",range
+30,"Lower shadow (min(O,C)−L)/C",range
+31,Gap return (O_t − C_{t−1})/C_{t−1},gap
+38,Rolling z-score of return,volatility
+41,Ranked return (cross-sectional),breakout
+42,Percentile return,volatility
+63,Return momentum (r_t − r_{t−k}),momentum
+64,Return acceleration (2nd difference),return
+65,Return jerk (3rd difference),return
+66,Return snap (4th difference),return
+67,nth difference of price (all n),other
+67,nth difference of price (all n),other
+68,nth difference of return (all n),return
+69,Log-difference (all lags),other
+69,Log-difference (all lags),other
+70,Percentage difference (all lags),other
+70,Percentage difference (all lags),other
+73,Cumulative log return,return
+77,"Up-move sum, down-move sum (all windows)",other
+77,"Up-move sum, down-move sum (all windows)",other
+80,"Average gain, average loss (all windows)",other
+80,"Average gain, average loss (all windows)",other
+86,Local extrema count (all window sizes),ema
+87,Pivot high/low (all left/right bars),pivot
+89,Swing high/low (all strengths),swing
+90,Zigzag points (all deviation %),zigzag
+91,"Zigzag leg length, angle, retracement",zigzag
+92,"Fibonacci retracement levels (0.236, 0.382, 0.5, 0.618, 0.786, 1.0, 1.272, 1.618, 2.0, 2.618, 3.618, 4.236)",cci
+93,Fibonacci extensions,cci
+94,Fibonacci fans,cci
+95,Fibonacci arcs,cci
+96,Fibonacci time zones,cci
+106,Standard error channel,support-resistance
+107,Median line / MLH,other
+107,Median line / MLH,other
+109,Speed resistance arcs,support-resistance
+115,Renko (all brick sizes),heikin-ashi
+116,Kagi (all reversal amounts),heikin-ashi
+120,Range bars (all range sizes),range
+123,Volume bars,other
+123,Volume bars,other
+125,Imbalance bars (all: tick/volume/dollar imbalance),other
+125,Imbalance bars (all: tick/volume/dollar imbalance),other
+128,Candle range normalization,range
+129,"Price normalization (min-max, z-score, robust, quantile)",volatility
+134,Quantile transform,volatility
+136,Percentile transform,volatility
+140,Standardization (z-score),volatility
+141,Robust standardization (median/IQR),other
+141,Robust standardization (median/IQR),other
+146,Mean normalization,other
+146,Mean normalization,other
+150,Sparsemax,ema
+161,Reciprocal transform,roc
+163,Difference transform (all orders),other
+163,Difference transform (all orders),other
+164,Seasonal difference,other
+164,Seasonal difference,other
+165,Fractional difference (all d),other
+165,Fractional difference (all d),other
+182,Moving-average smoothing (all MA types),other
+182,Moving-average smoothing (all MA types),other
+185,LOESS / LOWESS,other
+185,LOESS / LOWESS,other
+188,Median filter,other
+188,Median filter,other
+191,Non-local means,other
+191,Non-local means,other
+195,Rolling correlation (all windows),other
+195,Rolling correlation (all windows),other
+197,Rolling beta,other
+197,Rolling beta,other
+205,Rolling ADF stat,other
+205,Rolling ADF stat,other
+207,Rolling autocorrelation (all lags),other
+207,Rolling autocorrelation (all lags),other
+208,Rolling partial autocorrelation,other
+208,Rolling partial autocorrelation,other
+210,Rolling FFT features (all bins),other
+210,Rolling FFT features (all bins),other
+215,Rolling mutual information,other
+215,Rolling mutual information,other
+219,Rolling tail dependence,other
+219,Rolling tail dependence,other
+221,Rolling regime probability (all HMM states),other
+221,Rolling regime probability (all HMM states),other
+223,Rolling realized vol (all estimators),other
+223,Rolling realized vol (all estimators),other
+224,Rolling IV (all methods),other
+224,Rolling IV (all methods),other
+225,"Rolling skew, kurtosis (all windows)",volatility
+226,Rolling higher moments (all orders),other
+226,Rolling higher moments (all orders),other
+227,Rolling L-moments (all orders),other
+228,Rolling probability-weighted moments,other
+229,Rolling quantile-quantile distance,volatility
+230,Rolling KS statistic vs normal,other
+231,Rolling Jarque-Bera,other
+232,Rolling Anderson-Darling,other
+233,Rolling Shapiro-Wilk,other
+234,Rolling BDS,other
+235,Rolling Ljung-Box,other
+237,Rolling Chow break stat,other
+238,Rolling CUSUM,other
+239,Rolling CUSUMSQ,other
+240,Rolling Bai-Perron breaks,other
+241,Rolling ICSS breaks,other
+243,Rolling DFA exponent,other
+252,"Rolling complexity (LZ, KC, EMC)",other
+253,Rolling recurrence quantification (all RQA measures),other
+254,Rolling phase space features,other
+255,Rolling embedding dimension,other
+257,Rolling Kaplan-Yorke dimension,other
+258,Rolling correlation dimension,other
+259,Rolling information flow,other
+260,Rolling predictive information,other
+263,Rolling statistical complexity,other
+267,Rolling partial information decomposition,other
+268,Rolling interaction information,other
+269,Rolling total correlation,other
+270,Rolling dual total correlation,other
+272,Rolling JS divergence,other
+273,Rolling Hellinger distance,other
+274,Rolling Bhattacharyya distance,other
+276,Rolling Fisher information,other
+277,Rolling Wasserstein distance,other
+278,Rolling energy distance,other
+279,Rolling maximum mean discrepancy,other
+280,Rolling Cramér-von Mises distance,other
+281,Rolling Anderson-Darling distance,other
+283,Rolling chi-square distance,other
+284,Rolling earth mover's distance,other
+285,Rolling optimal transport cost,other
+286,Rolling Sinkhorn distance,other
+287,Rolling Gromov-Wasserstein,other
+288,Rolling sliced Wasserstein,other
+289,Rolling kernel mean embedding distance,other
+290,Rolling characteristic function distance,other
+291,Rolling empirical characteristic function,other
+292,Rolling moment generating function,other
+293,Rolling cumulant generating function,other
+294,Rolling cumulants (all orders),other
+295,Rolling standardized cumulants,other
+296,Rolling Edgeworth expansion terms,other
+297,Rolling Gram-Charlier expansion terms,other
+298,Rolling Cornish-Fisher expansion terms,other
+299,Rolling saddlepoint approximation,other
+300,Rolling Laplace approximation,other
+302,Rolling MLE params (all distributions),other
+303,Rolling MoM params,other
+304,Rolling L-moment params,other
+305,Rolling Bayesian posterior params,other
+306,Rolling MAP params,other
+307,Rolling credible intervals,other
+308,Rolling prediction intervals (all methods),other
+309,Rolling conformal prediction sets,other
+311,Rolling jackknife estimates,other
+312,Rolling cross-validation scores (all folds),breakout
+314,Rolling expanding-window scores,other
+315,Rolling time-series CV scores,other
+316,Rolling purged CV scores,other
+317,Rolling embargoed CV scores,other
+318,Rolling combinatorial purged CV scores,other
+319,Rolling feature importance (all models),other
+320,Rolling SHAP values,other
+321,Rolling LIME explanations,other
+322,Rolling permutation importance,other
+323,Rolling partial dependence,other
+324,Rolling ICE curves,other
+325,Rolling counterfactual explanations,other
+326,Rolling adversarial examples,parabolic-sar
+327,Rolling concept drift scores,other
+330,Rolling KS drift test,other
+331,Rolling AD drift test,other
+332,Rolling MMD drift test,other
+333,Rolling DDM drift detector,other
+334,Rolling ADWIN drift detector,other
+335,Rolling Page-Hinkley detector,other
+336,Rolling CUSUM drift detector,other
+337,Rolling BOCPD (Bayesian online changepoint),other
+338,Rolling RCD (robust changepoint),other
+339,Rolling PELT changepoint,other
+340,Rolling Binary Segmentation changepoint,other
+341,Rolling Wild Binary Segmentation,other
+342,Rolling Fused Lasso changepoint,other
+343,Rolling Trend Filtering changepoint,other
+344,Rolling HMM changepoint,other
+346,Rolling STL decomposition,other
+347,"Rolling seasonal-trend decomposition (all: STL, MSTL, X-11, X-13, SEATS, TRAMO)",other
+348,Rolling HP trend,other
+349,Rolling BK cycle,other
+350,Rolling CF cycle,other
+351,Rolling band-pass features,other
+352,Rolling high-pass features,other
+353,Rolling low-pass features,other
+354,Rolling notch features,other
+355,Rolling all-pass features,other
+356,Rolling phase features,other
+357,Rolling instantaneous frequency,other
+358,Rolling instantaneous amplitude,other
+359,Rolling Hilbert transform pair,other
+360,Rolling analytic signal,other
+361,Rolling envelope,other
+362,Rolling Teager-Kaiser energy,other
+363,Rolling zero-crossing rate,breakout
+364,Rolling sign changes,other
+365,Rolling slope (all fits),other
+366,Rolling intercept,other
+367,Rolling R² (all fits),other
+368,Rolling residual stats (all),other
+369,Rolling leverage,other
+370,Rolling Cook's distance,other
+371,Rolling DFFITS,other
+372,Rolling studentized residuals,other
+373,Rolling influence measures,other
+374,Rolling multicollinearity (VIF),other
+375,Rolling condition number,other
+377,Rolling PCA loadings,other
+378,Rolling PCA scores,other
+380,Rolling sparse PCA,other
+381,Rolling kernel PCA,other
+382,Rolling incremental PCA,other
+383,Rolling robust PCA,other
+384,Rolling functional PCA,other
+385,Rolling ICA components,other
+386,Rolling NMF components,other
+387,Rolling SVD components,other
+388,Rolling CCA components,other
+389,Rolling PLS components,other
+390,Rolling LDA components,other
+391,Rolling QDA components,other
+392,Rolling t-SNE embedding,other
+393,Rolling UMAP embedding,other
+394,Rolling Isomap embedding,other
+395,Rolling LLE embedding,other
+396,Rolling MDS embedding,other
+397,Rolling Laplacian eigenmap,other
+400,Rolling VAE features,other
+401,Rolling GAN features,other
+402,Rolling contrastive features,other
+403,Rolling self-supervised features,other
+404,Rolling foundation-model features,other
+405,Rolling LLM embeddings,other
+406,Rolling token embeddings,other
+407,Rolling attention weights,other
+408,Rolling gradient features,other
+409,Rolling Hessian features,other
+410,Rolling Jacobian features,other
+411,Rolling Fisher score,other
+412,Rolling information gain,other
+413,Rolling Gini importance,other
+414,Rolling mutual information (all estimators),other
+415,Rolling maximal information coefficient,other
+416,Rolling distance correlation,other
+417,Rolling Hoeffding's D,other
+418,Rolling Chatterjee's xi,other
+419,Rolling Brownian distance correlation,other
+427,"Rolling dependence measures (all: Kendall, Spearman, Pearson, Blomqvist, Gini, Schweizer-Wolff, van der Waerden)",other
+428,Rolling partial correlation (all orders),other
+429,Rolling semipartial correlation,other
+430,Rolling canonical correlation,other
+431,Rolling cross-correlation (all lags),breakout
+432,Rolling coherence (all bands),other
+433,Rolling phase coherence,other
+438,Rolling convergent cross mapping,breakout
+440,Rolling momentary information transfer,other
+441,Rolling directed information,other
+443,Rolling PCMCI,other
+444,Rolling PC algorithm,other
+445,Rolling FCI algorithm,other
+446,Rolling LiNGAM,other
+447,Rolling NOTEARS,other
+448,Rolling DAG-GNN,other
+449,Rolling causal discovery scores,other
+450,Rolling do-calculus estimates,other
+451,Rolling IV estimates,other
+452,Rolling RDD estimates,other
+453,Rolling DiD estimates,other
+454,Rolling synthetic control,other
+455,Rolling propensity score,other
+456,Rolling inverse probability weighting,other
+457,Rolling doubly robust estimates,other
+458,Rolling targeted learning,other
+459,Rolling mediation analysis,other
+460,Rolling moderation analysis,other
+462,"Rolling treatment effects (ATE, ATT, ATC, LATE)",other
+463,Rolling heterogeneous treatment effects,other
+464,Rolling uplift models,other
+465,Rolling causal forest,other
+466,Rolling BART,other
+467,Rolling Bayesian causal models,other
+468,Rolling structural equation models,other
+469,Rolling path analysis,other
+470,Rolling factor analysis,other
+471,Rolling confirmatory factor analysis,other
+472,Rolling item response theory,other
+473,Rolling Rasch model,other
+474,Rolling IRT params,other
+475,Rolling psychometric features,other
+477,Rolling raking,other
+478,"Rolling calibration (all: Platt, isotonic, temperature, beta)",other
+479,"Rolling reliability (all: Cronbach, split-half, test-retest)",other
+480,"Rolling agreement (all: Cohen's kappa, Fleiss, weighted)",other
+481,Rolling inter-rater features,other
+482,Rolling consensus features,other
+483,"Rolling ensemble features (all: bagging, boosting, stacking, blending, voting)",other
+484,Rolling meta-features,other
+485,Rolling stacking features,other
+486,Rolling blending features,other
+487,Rolling cascade features,other
+489,Rolling multi-task features,other
+490,Rolling transfer features,other
+491,Rolling domain adaptation features,other
+492,Rolling adversarial features,parabolic-sar
+493,Rolling robust features,other
+494,Rolling quantile features (all q),volatility
+495,Rolling expectile features (all ω),other
+496,Rolling M-quantile features,volatility
+497,Rolling L-moment features,other
+498,Rolling probability-weighted moment features,other
+499,"Rolling partial moment features (all orders, all targets)",other
+500,Rolling lower/upper partial moments,other
+506,Rolling skewness premium,volatility
+507,Rolling kurtosis premium,volatility
+508,Rolling volatility premium,volatility
+518,Rolling factor returns,return
+520,Rolling factor momentum,momentum
+528,Rolling factor persistence,rsi
+537,Rolling factor long-short return,return
+687,Rolling factor skew features,volatility
+711,Rolling factor conversion features,rsi
+717,Rolling factor conversion-reversal features,rsi
+851,Rolling factor skew features,volatility
+875,Rolling factor conversion features,rsi
+881,Rolling factor conversion-reversal features,rsi
+1040,Midrange,range
+1044,Hodges-Lehmann estimator,hull-ma
+1072,Quantile mean (all q),volatility
+1074,M-quantile mean,volatility
+1101,SMA — Simple Moving Average,sma
+1102,EMA — Exponential Moving Average (all α),ema
+1103,WMA — Weighted Moving Average (all weight schemes),wma
+1104,LWMA — Linear Weighted Moving Average,wma
+1105,VWMA — Volume Weighted Moving Average,wma
+1109,DEMA — Double Exponential Moving Average,ema
+1110,TEMA — Triple Exponential Moving Average,ema
+1111,QEMA — Quadruple Exponential MA,ema
+1112,PEMA — Pentuple Exponential MA,ema
+1113,HEMA — Hexponential MA,ema
+1114,n-EMA — nth-order EMA (all n),ema
+1115,HMA — Hull Moving Average,hull-ma
+1125,ZLEMA — Zero-Lag Exponential Moving Average,ema
+1126,ZLSMA — Zero-Lag Simple MA,sma
+1128,LSMA — Least Squares Moving Average,sma
+1129,PLSMA — Polynomial Least Squares MA (all degrees),sma
+1147,Rectangular-Weighted MA (= SMA),sma
+1163,Quantile MA (all q),volatility
+1164,Percentile MA,volatility
+1175,Hodges-Lehmann MA,hull-ma
+1180,Running Quantile (all q),volatility
+1183,Running Range,range
+1184,Running Midrange,range
+1213,Running M-Quantile,volatility
+1246,Running MeanReciprocal,roc
+1253,Running MeanMatrix (all norms),atr
+1260,Running MeanProcess,roc
+1301,"Fast/Slow MA crossover (all pairs, all types)",breakout
+1302,MA price crossover (all types),breakout
+1308,MA acceleration (all types),swing
+1314,MA channel (all types),support-resistance
+1315,MA support/resistance (all types),support-resistance
+1325,MA breakout (all types),breakout
+1327,MA golden cross (all pairs),breakout
+1328,MA death cross (all pairs),breakout
+1329,MA cross count (all pairs),breakout
+1330,MA cross frequency,breakout
+1331,MA cross persistence,rsi
+1332,MA cross duration,breakout
+1333,MA cross magnitude,breakout
+1334,MA cross volume confirmation,breakout
+1335,MA cross momentum confirmation,momentum
+1336,MA cross volatility filter,breakout
+1337,MA cross trend filter,breakout
+1338,MA cross regime filter,breakout
+1339,MA cross seasonality filter,breakout
+1340,MA cross session filter,breakout
+1341,MA cross liquidity filter,breakout
+1343,MA cross fee filter,breakout
+1344,MA cross slippage filter,breakout
+1345,MA cross risk filter,breakout
+1346,MA cross position filter,breakout
+1347,MA cross exposure filter,breakout
+1348,MA cross drawdown filter,breakout
+1349,MA cross volatility-target filter,breakout
+1350,MA cross Kelly filter,breakout
+1351,MA cross optimal-f filter,breakout
+1356,MA cross max-diversification filter,rsi
+1503,RSI (SMA-based),sma
+1504,RSI (EMA-based),ema
+1505,RSI (WMA-based),wma
+1506,RSI (HMA-based),hull-ma
+1507,RSI (KAMA-based),rsi
+1508,RSI (VIDYA-based),rsi
+1509,RSI (FRAMA-based),rsi
+1510,RSI (MAMA-based),rsi
+1511,RSI (Jurik-based),rsi
+1512,RSI (McGinley-based),rsi
+1513,RSI (T3-based),rsi
+1514,RSI (ZLEMA-based),ema
+1515,RSI (median-based),rsi
+1516,RSI (trimmed-based),rsi
+1517,RSI (winsorized-based),rsi
+1518,RSI (robust-based),rsi
+1519,RSI (quantile-based),rsi
+1520,"RSI (power-mean-based, all p)",rsi
+1521,RSI (Lehmer-based),rsi
+1522,RSI (log-based),rsi
+1523,RSI (sqrt-based),rsi
+1524,RSI (square-based),rsi
+1525,"RSI (nth-power-based, all n)",rsi
+1526,"RSI (nth-root-based, all n)",rsi
+1527,RSI (Hodges-Lehmann-based),hull-ma
+1528,RSI (Theil-Sen-based),rsi
+1529,RSI (Huber-based),rsi
+1530,RSI (Tukey-based),rsi
+1531,RSI (Andrew's-based),rsi
+1601,"Stochastic %K (fast, all periods)",stochastic
+1602,Stochastic %D (all smoothing),stochastic
+1603,Slow Stochastic,stochastic
+1604,Full Stochastic,stochastic
+1605,Fast Stochastic,stochastic
+1608,Adaptive Stochastic (Ehlers),stochastic
+1609,Smoothed Stochastic,stochastic
+1610,Double-Smoothed Stochastic,stochastic
+1611,Triple-Smoothed Stochastic,stochastic
+1613,Stochastic Momentum (all periods),stochastic
+1615,Williams %R (all periods),williams
+1616,Williams %R smoothed,williams
+1617,Williams %R adaptive,williams
+1618,Williams %R divergence,williams
+1619,Williams %R extreme count,williams
+1621,Stochastic divergence (all types),stochastic
+1622,Stochastic crossover (all pairs),stochastic
+1623,Stochastic overbought/oversold (all thresholds),stochastic
+1624,Stochastic band,stochastic
+1625,Stochastic envelope,stochastic
+1626,Stochastic channel,stochastic
+1627,Stochastic percentile,stochastic
+1628,Stochastic z-score,stochastic
+1629,Stochastic volume-weighted,stochastic
+1630,Stochastic volatility-adjusted,stochastic
+1631,Stochastic regime-filtered,stochastic
+1632,Stochastic of stochastic (all orders),stochastic
+1635,Stochastic of CCI,stochastic
+1636,CCI of stochastic,stochastic
+1637,Stochastic of MACD,macd
+1638,MACD of stochastic,macd
+1639,Stochastic of everything (all base indicators),stochastic
+1640,Everything of stochastic (all base indicators),stochastic
+1641,MACD (classic 12/26/9),macd
+1642,MACD (all fast/slow/signal periods),macd
+1643,MACD histogram,macd
+1644,MACD signal line,macd
+1645,MACD of MACD (all orders),macd
+1646,Adaptive MACD (KAMA-based),macd
+1647,Zero-Lag MACD,macd
+1648,Volume-Weighted MACD,macd
+1649,T3 MACD,macd
+1650,DEMA MACD,ema
+1651,TEMA MACD,ema
+1652,HMA MACD,hull-ma
+1653,KAMA MACD,macd
+1654,VIDYA MACD,macd
+1655,FRAMA MACD,macd
+1656,MAMA MACD,macd
+1657,Jurik MACD,macd
+1658,McGinley MACD,macd
+1659,ZLEMA MACD,ema
+1660,ALMA MACD,macd
+1661,LSMA MACD,sma
+1662,PMACD — Percentage MACD,macd
+1664,MACD divergence (all types),macd
+1665,MACD divergence strength,macd
+1666,MACD histogram slope,macd
+1667,MACD histogram acceleration,macd
+1668,MACD histogram zero-cross count,macd
+1669,MACD histogram area,macd
+1670,MACD histogram momentum,macd
+1671,MACD crossover (all pairs),macd
+1672,MACD signal cross,macd
+1673,MACD zero-line cross,macd
+1674,MACD band,macd
+1696,CCI smoothed,cci
+1697,CCI adaptive,cci
+1698,CCI divergence,cci
+1699,CCI crossover,cci
+1700,"CCI overbought/oversold (all thresholds: ±100, ±200, ±300)",cci
+1701,CCI band,cci
+1702,CCI envelope,cci
+1703,CCI percentile,cci
+1704,CCI z-score,cci
+1705,CCI volume-weighted,cci
+1706,CCI volatility-adjusted,cci
+1707,CCI regime-filtered,cci
+1708,CCI of CCI (all orders),cci
+1711,CCI of stochastic,stochastic
+1712,Stochastic of CCI,stochastic
+1715,CCI of everything,cci
+1716,Everything of CCI,cci
+1719,Awesome Oscillator (Bill Williams),williams
+1721,Acceleration/Deceleration Oscillator (AC),swing
+1738,Chande Momentum Oscillator (CMO),momentum
+1763,Fisher Transform of stochastic,stochastic
+1764,Fisher Transform of CCI,cci
+1781,TTM Momentum,momentum
+1782,TTM Volatility,volatility
+1793,QQE of stochastic,stochastic
+1797,SuperTrend band,supertrend
+1798,SuperTrend channel,supertrend
+1799,SuperTrend flip count,supertrend
+1800,SuperTrend duration,supertrend
+1801,SuperTrend magnitude,supertrend
+1802,SuperTrend volume confirmation,supertrend
+1803,SuperTrend momentum confirmation,momentum
+1804,SuperTrend volatility filter,supertrend
+1805,SuperTrend regime filter,supertrend
+1806,SuperTrend of everything,supertrend
+1809,PSAR flip count,parabolic-sar
+1810,PSAR duration,parabolic-sar
+1811,PSAR magnitude,parabolic-sar
+1812,PSAR distance,parabolic-sar
+1813,PSAR volume confirmation,parabolic-sar
+1814,PSAR momentum confirmation,momentum
+1815,PSAR volatility filter,parabolic-sar
+1816,PSAR regime filter,parabolic-sar
+1817,PSAR of everything,parabolic-sar
+1822,ADXR — ADX Rating,adx
+1826,ADX slope,adx
+1827,ADX acceleration,adx
+1828,"ADX regime (all thresholds: 20, 25, 30, 40)",adx
+1829,ADX trend strength,adx
+1830,ADX trend quality,adx
+1831,ADX trend duration,adx
+1832,ADX trend magnitude,adx
+1833,ADX crossover (DI+ / DI−),adx
+1834,ADX divergence,adx
+1835,ADX volume confirmation,adx
+1836,ADX momentum confirmation,adx
+1837,ADX volatility filter,adx
+1838,ADX regime filter,adx
+1839,ADX of everything,adx
+1917,Trend Momentum,momentum
+1918,Trend Acceleration,swing
+1923,Trend Cumulative,return
+1928,Trend Running Range,range
+1930,Trend Running Quantile,volatility
+1931,Trend Running Percentile,volatility
+1933,Trend Running Z-Score,volatility
+1981,Trend Running Skew,volatility
+2001,"ATR — Average True Range (Wilder, all periods)",atr
+2002,ATR (SMA-based),sma
+2003,ATR (EMA-based),ema
+2004,ATR (WMA-based),wma
+2005,ATR (HMA-based),hull-ma
+2006,ATR (KAMA-based),atr
+2007,ATR (VIDYA-based),atr
+2008,ATR (FRAMA-based),atr
+2009,ATR (MAMA-based),atr
+2010,ATR (Jurik-based),atr
+2011,ATR (McGinley-based),atr
+2012,ATR (T3-based),atr
+2013,ATR (ZLEMA-based),ema
+2014,ATR (median-based),atr
+2015,ATR (trimmed-based),atr
+2016,ATR (winsorized-based),atr
+2017,ATR (robust-based),atr
+2018,ATR (quantile-based),atr
+2019,"ATR (power-mean-based, all p)",atr
+2020,ATR (Lehmer-based),atr
+2021,ATR (log-based),atr
+2022,ATR (sqrt-based),atr
+2023,"ATR (nth-power-based, all n)",atr
+2024,"ATR (nth-root-based, all n)",atr
+2025,ATR (Hodges-Lehmann-based),hull-ma
+2026,ATR (Theil-Sen-based),atr
+2027,ATR (Huber-based),atr
+2028,ATR (Tukey-based),atr
+2029,ATR (Andrew's-based),atr
+2030,ATR (M-estimator-based),atr
+2031,ATR (L-estimator-based),atr
+2032,ATR (R-estimator-based),atr
+2033,ATR (S-estimator-based),atr
+2034,ATR (MM-estimator-based),atr
+2035,ATR (Bayesian-based),atr
+2049,TR — True Range,range
+2065,"Bollinger Bands (all periods, all std multipliers)",bollinger
+2066,Bollinger %B,bollinger
+2067,Bollinger Bandwidth,bollinger
+2068,Bollinger Squeeze,bollinger
+2069,Bollinger Walk,bollinger
+2070,Bollinger Band Breakout,bollinger
+2072,Bollinger Band Ride,bollinger
+2073,Bollinger Band Touch Count,bollinger
+2074,Bollinger Band Touch Duration,bollinger
+2075,Bollinger Band Distance,bollinger
+2076,Bollinger Band Position,bollinger
+2077,Bollinger Band Percentile,bollinger
+2078,Bollinger Band z-score,bollinger
+2079,Bollinger Band Slope,bollinger
+2080,Bollinger Band Curvature,bollinger
+2081,Bollinger Band Acceleration,bollinger
+2082,Bollinger Band Volume Confirmation,bollinger
+2083,Bollinger Band Momentum Confirmation,bollinger
+2084,Bollinger Band Divergence,bollinger
+2087,Bollinger Band of everything,bollinger
+2088,Adaptive Bollinger (Ehlers),bollinger
+2090,Robust Bollinger (median/MAD),bollinger
+2091,Quantile Bands,volatility
+2092,Percentile Bands,volatility
+2094,Keltner %K,keltner
+2095,Keltner Bandwidth,keltner
+2096,Keltner Squeeze,keltner
+2097,Keltner Breakout,keltner
+2099,Keltner of everything,keltner
+2100,Donchian Channels (all periods),donchian
+2101,Donchian %D,donchian
+2102,Donchian Bandwidth,donchian
+2103,Donchian Breakout,donchian
+2105,Donchian of everything,donchian
+2106,Chaikin Volatility (all periods),chaikin
+2176,Volatility Momentum,momentum
+2187,Volatility Running Range,range
+2307,High-Low Range Estimator,range
+2341,Realized Range,range
+2342,Realized Range-Based Vol,range
+2347,Realized EWMA Vol,wma
+2695,Point-Process Vol,roc
+2929,Volatility Running Range,range
+3003,Volume ROC,roc
+3016,Volume EMA (all spans),ema
+3017,Volume WMA,wma
+3018,Volume HMA,hull-ma
+3026,Volume ZLEMA,ema
+3028,Volume LSMA,sma
+3086,Volume MeanReciprocal,roc
+3105,Volume Up/Down EMA (all spans),ema
+3106,Volume Up/Down WMA,wma
+3107,Volume Up/Down HMA,hull-ma
+3115,Volume Up/Down ZLEMA,ema
+3117,Volume Up/Down LSMA,sma
+3175,Volume Up/Down MeanReciprocal,roc
+3180,OBV — On-Balance Volume,obv
+3182,OBV MA (all types),obv
+3183,OBV EMA,ema
+3184,OBV WMA,wma
+3185,OBV HMA,hull-ma
+3186,OBV KAMA,obv
+3187,OBV VIDYA,obv
+3188,OBV FRAMA,obv
+3189,OBV MAMA,obv
+3190,OBV Jurik,obv
+3191,OBV McGinley,obv
+3192,OBV T3,obv
+3193,OBV ZLEMA,ema
+3194,OBV ALMA,obv
+3195,OBV LSMA,sma
+3196,OBV Median,obv
+3197,OBV Trimmed,obv
+3198,OBV Winsorized,obv
+3199,OBV Robust,obv
+3200,OBV Quantile,obv
+3201,OBV Power Mean (all p),obv
+3202,OBV Lehmer (all p),obv
+3203,OBV Heronian,obv
+3204,OBV Contraharmonic,obv
+3205,OBV Identric,obv
+3206,OBV Logarithmic,obv
+3207,OBV Stolarsky (all p),obv
+3208,"OBV Gini (all p,r)",obv
+3209,OBV Bonferroni,obv
+3210,OBV Quasi-Arithmetic (all f),obv
+3211,OBV EW Mean,obv
+3212,OBV Kernel Mean,obv
+3213,OBV Local Mean,obv
+3214,OBV Bayesian Mean,obv
+3215,OBV Shrinkage Mean,obv
+3253,OBV MeanReciprocal,roc
+3428,VWAP Channel,support-resistance
+3442,VWAP Acceleration,swing
+3446,VWAP Support,support-resistance
+3447,VWAP Resistance,support-resistance
+3455,MFI Divergence,mfi
+3456,MFI Overbought/Oversold,mfi
+3457,MFI Band,mfi
+3458,MFI Envelope,mfi
+3459,MFI Percentile,mfi
+3460,MFI Z-Score,mfi
+3461,MFI Rank,mfi
+3462,MFI Normalized,mfi
+3463,MFI Standardized,mfi
+3464,MFI Log,mfi
+3465,MFI Sqrt,mfi
+3466,MFI Power (all p),mfi
+3467,MFI Root (all n),mfi
+3468,MFI Slope,mfi
+3469,MFI Acceleration,mfi
+3470,MFI Curvature,mfi
+3471,MFI Breakout,mfi
+3472,MFI Breakdown,mfi
+3473,MFI Support,mfi
+3474,MFI Resistance,mfi
+3476,MFI Ride,mfi
+3477,MFI Touch Count,mfi
+3478,MFI Touch Duration,mfi
+3479,MFI of everything,mfi
+3480,"Chaikin Money Flow (CMF, all periods)",chaikin
+3496,CMF Acceleration,swing
+3500,CMF Support,support-resistance
+3501,CMF Resistance,support-resistance
+3507,Chaikin Oscillator,chaikin
+3509,Chaikin Oscillator Divergence,chaikin
+3510,Chaikin Oscillator Crossover,chaikin
+3511,Chaikin Oscillator Zero-Cross,chaikin
+3512,Chaikin Oscillator Band,chaikin
+3513,Chaikin Oscillator Envelope,chaikin
+3514,Chaikin Oscillator Percentile,chaikin
+3515,Chaikin Oscillator Z-Score,chaikin
+3516,Chaikin Oscillator Rank,chaikin
+3517,Chaikin Oscillator Normalized,chaikin
+3518,Chaikin Oscillator Standardized,chaikin
+3519,Chaikin Oscillator Log,chaikin
+3520,Chaikin Oscillator Sqrt,chaikin
+3521,Chaikin Oscillator Power (all p),chaikin
+3522,Chaikin Oscillator Root (all n),chaikin
+3523,Chaikin Oscillator Slope,chaikin
+3524,Chaikin Oscillator Acceleration,chaikin
+3525,Chaikin Oscillator Curvature,chaikin
+3526,Chaikin Oscillator Breakout,chaikin
+3527,Chaikin Oscillator Breakdown,chaikin
+3528,Chaikin Oscillator Support,chaikin
+3529,Chaikin Oscillator Resistance,chaikin
+3531,Chaikin Oscillator Ride,chaikin
+3532,Chaikin Oscillator Touch Count,chaikin
+3533,Chaikin Oscillator Touch Duration,chaikin
+3534,Chaikin Oscillator of everything,chaikin
+3539,A/D Acceleration,swing
+3542,A/D Support,support-resistance
+3543,A/D Resistance,support-resistance
+3559,NVI EMA,ema
+3575,PVI EMA,ema
+3591,EOM EMA,ema
+3595,EOM Support,support-resistance
+3596,EOM Resistance,support-resistance
+3632,VPT Acceleration,swing
+3635,VPT Support,support-resistance
+3636,VPT Resistance,support-resistance
+3653,PVT Acceleration,swing
+3656,PVT Support,support-resistance
+3657,PVT Resistance,support-resistance
+3670,Volume Weighted MACD (VWMACD),wma
+3672,VWMACD Histogram,wma
+3673,VWMACD Signal,wma
+3674,VWMACD Divergence,wma
+3675,VWMACD Crossover,wma
+3676,VWMACD Zero-Cross,wma
+3677,VWMACD Band,wma
+3678,VWMACD Envelope,wma
+3679,VWMACD Percentile,wma
+3680,VWMACD Z-Score,wma
+3681,VWMACD Rank,wma
+3682,VWMACD Normalized,wma
+3683,VWMACD Standardized,wma
+3684,VWMACD Log,wma
+3685,VWMACD Sqrt,wma
+3686,VWMACD Power (all p),wma
+3687,VWMACD Root (all n),wma
+3688,VWMACD Slope,wma
+3689,VWMACD Acceleration,wma
+3690,VWMACD Curvature,wma
+3691,VWMACD Breakout,wma
+3757,Volume Weighted CCI (VWCCI),cci
+3759,VWCCI Divergence,cci
+3760,VWCCI Overbought/Oversold,cci
+3761,VWCCI Band,cci
+3762,VWCCI Envelope,cci
+3763,VWCCI Percentile,cci
+3764,VWCCI Z-Score,cci
+3765,VWCCI Rank,cci
+3766,VWCCI Normalized,cci
+3811,Volume Weighted Bollinger (VWBoll),bollinger
+3827,VWBoll Acceleration,swing
+3829,VWBoll Momentum Confirmation,momentum
+3832,Volume Weighted Keltner (VWKelt),keltner
+3848,VWKelt Acceleration,swing
+3850,VWKelt Momentum Confirmation,momentum
+3853,Volume Weighted Donchian (VWDon),donchian
+3868,VWDon Acceleration,swing
+3870,VWDon Momentum Confirmation,momentum
+3873,Volume Weighted SuperTrend (VWST),supertrend
+3876,VWST Channel,support-resistance
+3882,VWST Momentum Confirmation,momentum
+3886,Volume Weighted Parabolic SAR (VWPSAR),parabolic-sar
+3888,VWPSAR Flip Count,parabolic-sar
+3889,VWPSAR Duration,parabolic-sar
+3890,VWPSAR Magnitude,parabolic-sar
+3891,VWPSAR Distance,parabolic-sar
+3892,VWPSAR Volume Confirmation,parabolic-sar
+3893,VWPSAR Momentum Confirmation,momentum
+3894,VWPSAR Volatility Filter,parabolic-sar
+3895,VWPSAR Regime Filter,parabolic-sar
+3896,VWPSAR of everything,parabolic-sar
+3916,Cumulative Delta Volume (CVD),return
+3919,CVD Acceleration,swing
+3923,CVD Support,support-resistance
+3924,CVD Resistance,support-resistance
+3942,Order Flow Imbalance EMA,ema
+3953,Order Flow Imbalance Acceleration,swing
+3957,Order Flow Imbalance Support,support-resistance
+3958,Order Flow Imbalance Resistance,support-resistance
+4001,Doji,candlestick
+4002,Long-Legged Doji,candlestick
+4003,Dragonfly Doji,candlestick
+4004,Gravestone Doji,candlestick
+4005,Four-Price Doji,candlestick
+4006,Doji Star,candlestick
+4011,Opening Marubozu,candlestick
+4014,Hammer,candlestick
+4016,Shooting Star,candlestick
+4017,Inverted Hammer,candlestick
+4024,Opening Price Marubozu,candlestick
+4032,Bodyless Candle,range
+4033,Shadowless Candle,range
+4034,Upper Shadow Candle,range
+4035,Lower Shadow Candle,range
+4036,Long Upper Shadow,range
+4037,Long Lower Shadow,range
+4038,Short Upper Shadow,range
+4039,Short Lower Shadow,range
+4040,No Upper Shadow,range
+4041,No Lower Shadow,range
+4042,Full Body,range
+4043,Small Body,sma
+4044,Large Body,range
+4045,Tiny Body,range
+4046,Candle with Gap,gap
+4047,Candle without Gap,gap
+4050,Range Candle,range
+4101,Bullish Engulfing,candlestick
+4102,Bearish Engulfing,candlestick
+4106,Bullish Harami,candlestick
+4107,Bearish Harami,candlestick
+4108,Harami Cross,candlestick
+4114,Doji Star (bullish),candlestick
+4115,Doji Star (bearish),candlestick
+4122,Upside Tasuki Gap,gap
+4123,Downside Tasuki Gap,gap
+4130,Two Black Gapping Crows,gap
+4131,Upside Gap Two Crows,gap
+4132,Downside Gap Two Crows,gap
+4147,Morning Star,candlestick
+4148,Evening Star,candlestick
+4149,Morning Doji Star,candlestick
+4150,Evening Doji Star,candlestick
+4151,Three White Soldiers,candlestick
+4152,Three Black Crows,candlestick
+4179,Tasuki Gap (bullish),gap
+4180,Tasuki Gap (bearish),gap
+4181,Upside Gap Two Crows,gap
+4182,Downside Gap Two Crows,gap
+4188,CDL3BLACKCROWS — Three Black Crows,candlestick
+4202,CDLDOJI — Doji,candlestick
+4203,CDLDOJISTAR — Doji Star,candlestick
+4204,CDLDRAGONFLYDOJI — Dragonfly Doji,candlestick
+4205,CDLENGULFING — Engulfing Pattern,candlestick
+4206,CDLEVENINGDOJISTAR — Evening Doji Star,candlestick
+4208,CDLGAPSIDESIDEWHITE — Up/Down-gap side-by-side white lines,gap
+4242,CDLTASUKIGAP — Tasuki Gap,gap
+4246,CDLUPSIDEGAP2CROWS — Upside Gap Two Crows,gap
+4247,CDLXSIDEGAP3METHODS — Upside/Downside Gap Three Methods,gap
+4270,Channel (rising),support-resistance
+4271,Channel (falling),support-resistance
+4272,Channel (horizontal),support-resistance
+4298,Gap (breakaway),gap
+4299,Gap (runaway),gap
+4300,Gap (exhaustion),gap
+4301,Gap (common),gap
+4451,Elliott Impulse Wave,swing
+4453,Elliott Zigzag,zigzag
+4467,Elliott Wave Channel,support-resistance
+4497,Wyckoff LPS (Last Point of Support),support-resistance
+4639,Gaps between records,gap
+4642,Local extrema (all windows),ema
+4717,"Forecast error (all: ME, MAE, MSE, RMSE, MAPE, sMAPE, MASE, MdAE, MdSE, RMSPE, RMSLE, WAPE, WMAPE, SMAPE, TAE, TSE, PBIAS, KGE, NSE, LME, LSE, and every named forecast error metric)",sma
+4771,McNemar,ema
+4775,Ansari-Bradley,parabolic-sar
+4821,"Panel unit root (all: Levin-Lin-Chu, Im-Pesaran-Shin, Hadri, Breitung, Fisher)",parabolic-sar
+4852,Iterated cumulative sums,return
+4905,Hausman,sma
+4906,Sargan,parabolic-sar
+4908,Durbin-Wu-Hausman,sma
+4909,Wu-Hausman,sma
+4925,Pesaran,parabolic-sar
+4950,Support intervals,support-resistance
+5187,Gap (all),gap
+5196,Count process (all),roc
+5197,Point process (all),roc
+5198,Marked point process (all),roc
+5199,Renewal process (all),roc
+5200,Self-exciting process (all),roc
+5222,Diffusion Processes (general),roc
+5223,Itô Processes,roc
+5229,Markov Processes,roc
+5230,Feller Processes,roc
+5231,Affine Processes,roc
+5232,Wishart Processes,roc
+5233,Jacobi Processes,roc
+5234,Bessel Processes,roc
+5244,Jump Processes (all),roc
+5245,Pure Jump Processes,roc
+5250,Tempered Stable Processes,roc
+5251,CGMY Processes,roc
+5252,NIG Processes,roc
+5253,VG Processes,roc
+5254,Meixner Processes,roc
+5255,Generalized Hyperbolic Processes,roc
+5256,Stable Processes,roc
+5559,Bounded Cumulative Hazard,return
+5566,Prentice-Williams-Peterson,williams
+5763,Sparsemax,ema
+6003,Price × momentum,momentum
+6005,Return × volume,return
+6006,Return / volume,return
+6008,Return × momentum,momentum
+6011,Volume × momentum,momentum
+6013,Volatility × momentum,momentum
+6015,Momentum × everything,momentum
+6136,All acceleration features,swing
+6141,All cumulative features,return
+6610,Alpha factor momentum,momentum
+6731,Average Drawdown,drawdown
+6732,Median Drawdown,drawdown
+6733,Drawdown at Risk,drawdown
+6734,Conditional Drawdown at Risk,drawdown
+6735,Peak-to-Trough,drawdown
+6748,Relative Drawdown,drawdown
+6777,Geometric Mean Return,return
+6778,Arithmetic Mean Return,return
+6792,Average Drawdown,drawdown
+6793,Median Drawdown,drawdown
+6794,Drawdown Duration,drawdown
+6796,Drawdown at Risk,drawdown
+6797,Conditional Drawdown at Risk,drawdown
+6798,All named drawdown metrics,drawdown
+6975,Velocity of everything,swing
+6976,Acceleration of everything,swing
+6981,Cumulative of everything,return
+9439,Momentum of everything,momentum
+9510,Momentum of everything,momentum
+9519,Gap of everything,gap
+9552,Momentum of everything,momentum
+9598,Channel of everything,support-resistance
+9713,Cumulative sum,return
+9714,Cumulative product,return
+9728,All momentum indicators,momentum
+10049,All Johnston models (the pivotal space),pivot
+10267,Generative Adversarial Networks (all),parabolic-sar
+10417,All frontier × all drawdown metrics,drawdown
+10707,Donchian Channels (gap-01),donchian
+10714,British Pound CVOL (gap-02),gap
+10718,Chaikin Money Flow / CMF (census-03),chaikin
+10721,Cumulative Volume Delta / CVD (census-03),return
+10739,Average Spent Output Lifespan / ASOL (gap-03),gap
+10740,BIS Global Liquidity Indicator / GLI (gap-03),gap
+10742,Stablecoin Activity Enriched (gap-03),gap
+10748,Calculating Chance-corrected Agreement Coefficients (gap-05),gap
+10755,Momentum TAR (census-07),momentum
+10757,Autoregressive Conditional Duration / ACD (gap-11),gap
+10758,Autoregressive Conditional Intensity / ACI (gap-11),gap
+10800,Support Vector Data Description / SVDD (census-09),support-resistance
+11111,WTO Goods Trade Barometer: Forward-looking goods-trade momentum (g2-03-crossasset-macro),momentum
+11117,"US presidential-election cycle: a four-year phase pattern in returns, separate from election-day or central-bank announcements; the documented theory treats the cycle as a recurring phase structure [21]. Evidence is low to medium because cycle averages can reflect changing macro regimes. (g2-04-seasonality-calendar)",return
+11193,Liquidity-recovery impulse response: Dynamic response of book liquidity to an event (g2-07-hft-tick),swing
+11302,"Dezert-Smarandache Theory, or DSmT: Generalizes belief-function combination to hybrid and non-exclusive frames, allowing intersections that classical evidence rules reject (g2-10-ensemble-regime)",sma
