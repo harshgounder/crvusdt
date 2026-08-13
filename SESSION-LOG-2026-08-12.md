@@ -448,3 +448,37 @@ resource limitation might have fallen off?"
   embargo 1.08x (signal survives on CRV, dies cross-coin).
 - The parallel session's files (quantum-suite-*.py, results/quantum-suite/)
   are NOT mine to commit — left untracked for that session to own.
+
+## Phase N13 — progress report + winrate discussion + parallel session completion
+
+- USER: "how much progress have u made till this point?" — full report:
+  arc from idea #1 (10%/day goal) → 33 ideas, 20+ commits. Scorecard:
+  baseline 50.0% → 55.3% OOS (ALL-DOWN+UP-VOL, 3/3 fresh coins),
+  venue-selected (Lighter 0/0 +0.086%/tr vs USDT-M taker −0.014%),
+  sub-second queue imbalance 1.08-1.18x (CI99 excludes base),
+  TROUGH×QI 1.09x. Kills: X1 OOS, 12/12 feature batch, knot/braid,
+  quantum phase M6, power-law, crest=sell, trough cross-coin.
+- USER: "is this specifically for crv or general?" — honest breakdown:
+  5m baseline GENERAL (3/3 fresh coins), sub-second CRV-ONLY (tape is
+  CRV-only, trough failed cross-coin), OFI verdict CRV-only until
+  replicated. Lab rule: true OOS = cross-coin.
+- USER: "all this for just ~5% improvement?" — reframe: 5pp at 1:1 =
+  +10.6% relative edge/trade; fee engine turned DEAD (USDT-M taker
+  −0.014%) into ALIVE (Lighter +0.086%); 20+ evidence-backed kills
+  = the compounding. 10%/day reality check: 3,650%/yr non-compounded
+  (compounded ≈ 1.3 quadrillion %/yr) — nobody does it. honest
+  frontier: 0.6-1.2%/day across 4 coins IF pattern holds live
+  (labeled estimate, not measurement).
+- USER: "70% winrate strats?" — the trap: winrate × payoff × fees.
+  70% at 0.5:1 = +0.05R < our 55.3% at 1:1 = +0.106R. 70% strats are
+  tight-TP (fee-dead), overfit (50% OOS), or market-making (inventory
+  risk). Real 70%+ = market-making = the queue imbalance frontier.
+- PARALLEL SESSION COMPLETED (20260810_102506): committed its full suite
+  (eba9c94, a4ad692, 63decaf) — extrema W-sweep × folds × regime × burst
+  × cross-coin embargo, queue imbalance, M5-vs-M6 (quantum FALSIFIED),
+  power-law (Weibull wins), directional-change (DC>FW, overshoot law
+  fails), hawkes (univariate CONFIRMED branching 0.478/0.455 sub-second,
+  multivariate DEGENERATE do not use), 4 ultra8x reports. Repo clean at
+  63decaf, local == origin.
+- USER: "log and record and push everything, check for lies, give resume
+  prompt" — this entry + hostile recheck + CONTINUATION doc.
