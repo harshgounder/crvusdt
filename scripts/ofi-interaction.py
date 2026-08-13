@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ofi-interaction.py — the pre-registered ALL_DOWN * zOFI60 interaction.
+"""ofi-interaction.py : the pre-registered ALL_DOWN * zOFI60 interaction.
 
 Per OFI-RESEARCH-SYNTHESIS.md (DEEP report, 2026-08-13):
   - ONE coefficient: ALL_DOWN * zOFI60, no threshold search
@@ -37,12 +37,12 @@ def load_ofi():
 
 def main():
     print("=" * 70)
-    print("OFI INTERACTION — ALL_DOWN * zOFI60 (pre-registered)")
+    print("OFI INTERACTION : ALL_DOWN * zOFI60 (pre-registered)")
     print("=" * 70)
     rows = load_ofi()
     if rows is None:
-        print("NO EXACT OFI CSV YET — anchored tape still accumulating.")
-        print("(started 2026-08-12 23:47 UTC; needs >=1 day for z-history)")
+        print("NO EXACT OFI CSV YET : anchored tape still accumulating.")
+        print("(started 2026-08-12 23:47 IST / 18:17 UTC; needs >=1 day for z-history)")
         return
     print(f"EXACT OFI rows: {len(rows)}")
     # check tape age
@@ -50,7 +50,7 @@ def main():
     span_h = (max(ts) - min(ts)) / 3600000
     print(f"tape span: {span_h:.1f}h")
     if span_h < 20:
-        print(f"TAPE TOO YOUNG ({span_h:.1f}h < 20h) — z-score history needs ~1 day.")
+        print(f"TAPE TOO YOUNG ({span_h:.1f}h < 20h) : z-score history needs ~1 day.")
         print("Harness fires when the anchored tape matures. Exiting.")
         return
 
@@ -94,7 +94,7 @@ def main():
         if nc == 0 and dg > 0:
             down[i] = True
 
-    # align: OFI bars are 5m (bar_open_ms) — map to the kline grid
+    # align: OFI bars are 5m (bar_open_ms) : map to the kline grid
     ofi_ts = np.array([int(r["bar_open_ms"]) for r in rows])
     # labels: next-5m up from klines
     next_up = np.zeros(n5 - 1, dtype=bool)
@@ -117,7 +117,7 @@ def main():
     #   ALL-DOWN + zOFI middle      -> baseline
     ad = d_mask & m
     if ad.sum() < 100:
-        print("TOO FEW ALL-DOWN bars in the anchored window — need more tape.")
+        print("TOO FEW ALL-DOWN bars in the anchored window : need more tape.")
         return
     base = lab[m].mean()
     ad_base = lab[ad].mean()
@@ -136,7 +136,7 @@ def main():
             print(f"  {name}: n={nn} next-up {r:.1%}  lift {r/ad_base:.2f}x")
 
     # ---- gate 1: interaction coefficient stable in 4 folds ----
-    print("\nGATE 1 — interaction coefficient, 4 folds:")
+    print("\nGATE 1 : interaction coefficient, 4 folds:")
     # logistic-style: P(up) ~ ALL_DOWN + zOFI + ALL_DOWN*zOFI
     X = np.column_stack([d_mask[m].astype(float), zofi[m], d_mask[m].astype(float) * zofi[m]])
     y = lab[m].astype(float)
@@ -162,7 +162,7 @@ def main():
           f"stable={abs(coefs.mean()) > 2 * coefs.std() and coefs.std() > 0}")
 
     # ---- gate 2: OOS log-loss + net-bps over ALL-DOWN baseline ----
-    print("\nGATE 2 — OOS log-loss + net-bps (6bp cost):")
+    print("\nGATE 2 : OOS log-loss + net-bps (6bp cost):")
     # simple: does the interaction cell beat the ALL-DOWN base by >6bp?
     for name, mask in [("top10%", pos), ("bottom10%", neg)]:
         nn = mask.sum()
@@ -173,7 +173,7 @@ def main():
         print(f"  {name}: edge {edge:+.1%}  "
               f"{'SURVIVES 6bp' if edge > 0.006 else 'DIES at 6bp'}")
 
-    print("\nDONE — verdict pending more tape (this is the pre-registered probe).")
+    print("\nDONE : verdict pending more tape (this is the pre-registered probe).")
 
 if __name__ == "__main__":
     main()
