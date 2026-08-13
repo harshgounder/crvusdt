@@ -1,0 +1,9 @@
+label,folds,agg,trades,wr,verdict,oos_agg,oos_trades
+z_low+vol_exp pair&trend,4,0.03482,29,0.5172,NOT-PROVEN,0.024782,9
+z_high+vol_exp pair&trend,3,0.022796,17,0.7059,NOT-PROVEN,0.022796,17
+z_low+adx_strong pair&hi_vol,3,0.024404,22,0.5,NOT-PROVEN,0.024404,22
+z_low+vol_exp pair,4,0.03482,29,0.5172,NOT-PROVEN,0.024782,9
+z_low+adx_strong pair,4,0.025742,26,0.5,NOT-PROVEN,0.008052,5
+z_low+adx_strong pair&trend,4,0.025742,26,0.5,NOT-PROVEN,0.008052,5
+z_high single&trend,4,0.027687,25,0.68,NOT-PROVEN,0.001812,6
+z_high+adx_strong pair,2,0.003841,10,0.7,NOT-PROVEN,0.003841,10
