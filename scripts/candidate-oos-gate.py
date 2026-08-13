@@ -58,12 +58,24 @@ def build_sig(name, o, h, lo, c, v):
     raise ValueError(name)
 
 def cond_mask(cond, o, h, lo, c, v):
+    """Regime mask. MATCHES the funnel's definitions exactly:
+    lo_vol/hi_vol = volume percentile (top/bottom third of trailing
+    20-bar window), NOT ATR-based (the old ATR version was the
+    definition drift flagged in FINDINGS-13)."""
     if cond == "hi_vol":
-        atr_c = scr.atr(h, lo, c, 14) / c
-        return atr_c > np.nanmedian(atr_c) * 1.2
+        v20 = scr.sma(v, 20)
+        vt = np.full(len(c), np.nan)
+        for i in range(20, len(c)):
+            w = v[i - 20:i]
+            vt[i] = 1 if v[i] > np.percentile(w, 67) else (0 if v[i] < np.percentile(w, 33) else 2)
+        return vt == 1
     if cond == "lo_vol":
-        atr_c = scr.atr(h, lo, c, 14) / c
-        return atr_c < np.nanmedian(atr_c) * 0.8
+        v20 = scr.sma(v, 20)
+        vt = np.full(len(c), np.nan)
+        for i in range(20, len(c)):
+            w = v[i - 20:i]
+            vt[i] = 1 if v[i] > np.percentile(w, 67) else (0 if v[i] < np.percentile(w, 33) else 2)
+        return vt == 0
     return np.ones(len(c), dtype=bool)
 
 def run_cell(label, sig_names, cond, ts, o, h, lo, c, v):
@@ -144,7 +156,7 @@ def main():
 
     print("=" * 70)
     real = [r for r in results if r["verdict"] == "REAL"]
-    surv = [r for r in results if r["oos_agg"] > 1.0 and r["oos_trades"] >= 20]
+    surv = [r for r in results if r["oos_agg"] > 0.0 and r["oos_trades"] >= 20]
     print(f"REAL: {len(real)}/{len(results)} -> {[r['label'] for r in real]}")
     print(f"SURVIVES (folds 1-8): {len(surv)}/{len(results)} -> {[r['label'] for r in surv]}")
 

@@ -62,7 +62,7 @@ def build_signals(o, h, lo, c, v):
     vt = np.full(len(c), np.nan)
     for i in range(20, len(c)):
         w = v[i - 20:i]
-        vt[i] = 1 if v[i] > np.percentile(w, 67) else (0 if v[i] < np.percentile(w, 33) else 1)
+        vt[i] = 1 if v[i] > np.percentile(w, 67) else (0 if v[i] < np.percentile(w, 33) else 2)
     sig["vol_hi"] = vt == 1
     sig["vol_lo"] = vt == 0
     # time of day (UTC buckets on 1h bars)
