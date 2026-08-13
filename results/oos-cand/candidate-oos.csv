@@ -1,0 +1,6 @@
+label,folds,agg,trades,wr,verdict,oos_agg,oos_trades
+apen_low,11,-0.006745,2540,0.4295,NOT-PROVEN,-0.004364,1862
+apen_low&hi_vol,11,-0.000156,813,0.4625,NOT-PROVEN,0.001897,499
+doji3,2,-0.001052,23,0.3913,NOT-PROVEN,-0.001052,23
+vol_runz_low,3,0.005333,19,0.4211,NOT-PROVEN,0.005333,19
+zscore&lo_vol,7,0.006191,61,0.4262,REAL,0.006763,35
