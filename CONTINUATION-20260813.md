@@ -47,8 +47,8 @@ pipeline built, verdict time-gated on tape accumulation.
   scripts/ofi-interaction.py — fires at 20h anchored tape.
 - Research: DEEP (98.2, 244 cites) — CKS R²=65% is 10s price-impact,
   NOT 5m forecast. Trade imbalance alone = 32% cousin.
-- Tape state (last check): 156K anchored rows, 465 snaps, 8.0h span.
-  20h harness threshold: ~12h to go. 2wk verdict: ~328h to go.
+- Tape state (last check 08-13 08:06): 485 snaps, 8.3h anchored span.
+  20h harness threshold: ~11.7h to go. 2wk verdict: ~328h to go.
 - Nightly cron `ofi-nightly-extract` 02:00 IST → telegram DM
   (extract + report honestly; fires interaction harness when tape matures).
 
@@ -60,8 +60,10 @@ M5-vs-M6, power-law, directional-change, hawkes) + 4 ultra8x research
 reports (queue-imb, DC, mv-Hawkes, quantum). Committed eba9c94/a4ad692/
 63decaf. Its synthesis: results/quantum-suite/QUANTUM-SUITE-SYNTHESIS.md.
 Frontier per its ranking: Trough(W=16)×QI composite, Hawkes intensity
-as burst-timing, DC as event ledger. It may still be running — check
-`ps aux | grep quantum-suite` before touching its files.
+as burst-timing, DC as event ledger. NOTE: a duplicate
+quantum-suite-hawkes.py run was found stuck (7h, 99% CPU) and killed
+2026-08-13 08:10 — the script is deterministic and its verdict was
+already committed; do not re-run it.
 
 ## NEXT ACTIONS (ranked)
 
