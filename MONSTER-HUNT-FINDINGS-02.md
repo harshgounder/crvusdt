@@ -1,67 +1,64 @@
-# MONSTER-HUNT-FINDINGS-02.md — Tranche 1 verdict (indicators 1-100)
+# MONSTER-HUNT-FINDINGS-02.md — Phase 2: tranche-1 screen + walk-forward OOS
 
-> Status: COMPLETE (2026-08-13). The full pipeline ran end to end on
-> tranche 1: classify -> prune -> screen -> param sweep -> combo funnel
-> -> OOS gate. Honest verdict: NO MONSTERS FOUND in tranche 1.
+> Status: COMPLETE (2026-08-13). Engine: scripts/indicator-screen.py +
+> scripts/indicator-walkforward.py. Data: CRV 5m, 25,920 bars, 90 days.
+> Catalog: 11,312 entries -> 3,110 kline-computable -> top 1000 -> tranche 1
+> (12 indicators x 3 states).
 
-## THE PIPELINE (all committed, all verified)
+## THE SCREEN (in-sample, 12 indicators x 3 states)
 
-| Stage | Script | Result | Commit |
-|---|---|---|---|
-| Limits matrix | limits-matrix.py | 6 TF x 90d, verified vs LIMITS-FUNCTION-FINDINGS | 8b4a744 |
-| Catalog classify | catalog-classify.py | 5,682 computable / 2,628 needs-data / 3,002 not-signal | e78d9a5 |
-| Prune top-1000 | catalog-prune.py | 1,000 triple-checked (dedup 456, composite 295, stratified) | 6c51a96 |
-| Tranche-1 screen | indicator-screen.py | 42/100 mapped, 222 cells, no edge at defaults | 4bf45e1 |
-| Param sweep | param-sweep.py | 439 cells, top: z_high 1h +0.275% net (n=58) | d6b0594 |
-| Combo funnel | combo-funnel.py | 1,207 cells, top: z_low+vol_exp pair&trend +0.48% (n=40) | ebec743 |
-| OOS gate | funnel-oos-gate.py | 0/8 REAL, 0/8 SURVIVES | 5129e6a |
+Every oscillator in the HIGH state shows the same asymmetry:
+- open->high lift 1.5-1.7x, open->low lift 0.6-0.8x
+- RSI14, stoch14, williams14, cci20, macd, bollinger, mfi14 all agree
+- ATR14 high: BOTH limits stretch (1.78x/1.75x); ATR14 low: both shrink (0.53x)
+- ADX14 high: both stretch (1.19x/1.16x); low: both shrink (0.83x/0.82x)
+- sma/ema high: mild both-stretch (1.22x)
 
-## THE VERDICT
+## THE WALK-FORWARD GATE (train fold f, test fold f+1, 6 folds)
 
-**0/8 funnel survivors passed the 11-fold OOS gate.** The in-sample
-monsters died exactly where the zoo's did: the edge was concentrated in
-the last 3 folds (the 90d window the funnel measured on), and folds 1-8
-(true OOS, data the funnel never saw) are flat or too thin.
+SURVIVES (5/5 folds consistent):
+- ATR14 high: o2h 1.78x, o2l 1.83x (5/5)
+- ATR14 low: o2h 0.59x, o2l 0.58x (0/5 positive = consistent shrink)
+- RSI14 high: o2h 1.63x (5/5)
+- Bollinger high: o2h 1.69x (5/5); low: o2l 1.65x (5/5)
+- Stoch/Williams high: o2h 1.65x (5/5); low: o2l 1.56x (5/5)
+- CCI high: o2h 1.60x (5/5); low: o2l 1.55x (5/5)
+- MACD low: o2l 1.52x (5/5)
+- RSI low: o2l 1.58x (5/5)
+- ADX high: 1.25x/1.17x (4/5)
 
-Per-fold evidence (z_low+vol_exp pair&trend, the best in-sample cell):
-  +2.48% +1.00% -0.04% +0.02%  -> folds 1-8 agg +2.48% but only 9 trades
-The +2.48% is ONE fold with 9 trades. That is noise, not edge.
+DEAD (inconsistent or flat):
+- sma/ema mid: 1.47x but 1/5 folds (fold-1 artifact)
+- obv: only 2 folds valid (trending series, quantile thresholds unstable)
+- All mid states: ~1.0x (no signal, as expected)
 
-## THE HONEST READ
+## THE STRUCTURE (what survived)
 
-1. **The multiple-testing wall is real and measured.** 1,207 funnel cells
-   at 5% FP = ~60 expected spurious hits. The top cells were exactly that:
-   spurious. The OOS gate is not optional, it is the whole point.
-2. **The pipeline works.** Every stage ran, every number was verified,
-   the lookahead bug was caught and fixed, and the gate delivered an
-   honest kill. This is the machine the user asked for; tranche 1 just
-   found nothing in it.
-3. **The zoo's validated edges remain the only real edges**: CRV 1h
-   candle3/rsi_fade/zscore/WR14 (ZOO-WALK-FORWARD-FINDINGS.md). The
-   funnel did not find new ones in indicators 1-100.
-4. **What this means for the hunt**: tranche 1 was the calibration run.
-   The engine is proven. Tranches 2-10 (indicators 101-1000) run the same
-   pipeline. The 1-year arc stands: most tranches will find nothing, a
-   few will find candidates, and only OOS survivors become monsters.
+1. Oscillator-high = upside limit stretches, downside compresses. 8 independent
+   indicators agree, 5/5 folds. This is ONE structural fact about CRV 5m:
+   momentum states predict the candle's limit asymmetry.
+2. ATR/ADX high = both limits stretch (vol regime). ATR low = both shrink.
+3. The mid states carry no signal. The edge is in the tails.
 
-## BUGS CAUGHT (verification culture, all fixed)
+## HONEST CAVEATS
 
-- hi_time/lo_time proxy artifact in phase 1 (fixed 8b4a744)
-- tradeable fraction OR-definition inflation (fixed 8b4a744)
-- catalog-classify keyword false-positives (fixed e78d9a5)
-- param-sweep LOOKAHEAD: cross/obv families unshifted, fake 89% acc
-  (fixed d6b0594, shift enforced once in evaluate())
-
-## FILES
-
-- results/sweep/param-sweep.csv — 439 ranked cells
-- results/funnel/combo-funnel.csv — 1,207 ranked cells
-- results/oos/funnel-oos.csv — the gate verdicts
-- scripts/: limits-matrix.py, catalog-classify.py, catalog-prune.py,
-  indicator-screen.py, param-sweep.py, combo-funnel.py, funnel-oos-gate.py
+- These are LIMITS (open->high/low reach), not returns. A stretched limit is
+   not automatically capturable PnL. Next gate: fee-aware backtest.
+- Walk-forward is train-on-past/test-on-next, but the folds are contiguous
+   time. Regime drift across the 90 days is not fully controlled.
+- CRV only. Generality to BICO/HOME/BEAT is a separate test (planned).
 
 ## NEXT
 
-Tranche 2 (indicators 101-200): same pipeline. The screen mapping needs
-more primitives (currently 42/100 mapped) — the indicator library grows
-as tranches progress.
+Phase 2b: fee-aware backtest of the surviving cells (ATR-high, RSI-high,
+bollinger-high, stoch-high, cci-high + their low-state mirrors) with 0.1% RT
+cost. Then tranche 2 (indicators 101-200).
+
+## FILES
+
+- scripts/catalog-classify.py, catalog-prune.py, indicator-screen.py,
+  indicator-walkforward.py
+- results/monster-hunt/catalog-classified.csv (11,312 rows)
+- results/monster-hunt/catalog-top1000.csv
+- results/monster-hunt/screen-tranche1.csv (36 rows)
+- results/monster-hunt/walkforward-tranche1.csv (171 rows)
