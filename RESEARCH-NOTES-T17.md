@@ -52,7 +52,7 @@
   base vol series is dead. SKIP as meta.
 - "Volatility X" where X is a statistical property (Jackknife,
   Permutation, Monte-Carlo, Bayesian, Empirical, Parametric,
-  Nonparametric, Semiparametric, Robust, Resistant, Efficient,
+  Nonparametric, Semiparametric, Resistant, Efficient,
   Consistent, Unbiased, Maximum-Likelihood, MAP, Posterior,
   Predictive, Conformal, Distribution-Free, Model-Free,
   Assumption-Light, Data-Driven, Evidence-Based, Principle-Based,

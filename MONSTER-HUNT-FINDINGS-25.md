@@ -38,7 +38,7 @@ Second cleanest tranche (after t20). Clean kill.
 
 ## WHAT THIS MEANS FOR THE HUNT
 
-- Tranche 21 DONE: 0 monsters. Cumulative: 1604 cells swept
+- Tranche 21 DONE: 0 monsters. Cumulative: 1801 cells swept
   (t1-t21), 0 monsters, 18 thin artifact-adjacent positives (all
   killed).
 - The arc continues: 3301-3400 is next (kline count TBD).

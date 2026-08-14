@@ -57,7 +57,7 @@ Clean kill.
 
 ## WHAT THIS MEANS FOR THE HUNT
 
-- Tranche 25 DONE: 0 monsters. Cumulative: 2017 cells swept
+- Tranche 25 DONE: 0 monsters. Cumulative: 2214 cells swept
   (t1-t25), 0 monsters, 33 thin artifact-adjacent positives (all
   killed).
 - The arc continues: 3701-3800 (77 kline entries) is next.

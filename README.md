@@ -1,4 +1,4 @@
-# CRVUSDT — trading research repo
+# CRVUSDT: trading research repo
 
 Private repo for the CRVUSDT deep-dive: data, factor research, strategy
 development, and validation.
@@ -9,37 +9,37 @@ The user's research program: divide data into cycles → moods → micro cycles,
 find what works where, and build the cross-scale equation (what makes a 1m
 pattern become a 5m one). Phases so far:
 
-- **A. Oracle bound** — perfect candle execution = 36-69%/day net per TF;
+- **A. Oracle bound**: perfect candle execution = 36-69%/day net per TF;
   our strategies capture only 1.4-2.1% of the ceiling (ORACLE-BOUND-FINDINGS.md)
-- **B. Regime map** — CRV is 95-98% range at every scale; regime filter
+- **B. Regime map**: CRV is 95-98% range at every scale; regime filter
   multiplies edge 5-63x; choppy-day × range-hour = money cell (REGIME-FINDINGS.md)
-- **C. Candle vectors** — 1m vectors sum to 5m EXACTLY; 80% of path info
+- **C. Candle vectors**: 1m vectors sum to 5m EXACTLY; 80% of path info
   lost in projection; ALL-DOWN 1m → next 5m up 53.5% (CANDLE-VECTORS-FINDINGS.md)
-- **D. Feature space** — the coin pair in basic dimensions; volume
+- **D. Feature space**: the coin pair in basic dimensions; volume
   discriminates: ALL-DOWN ret + ALL-UP vol → 53.7% (FEATURE-SPACE-FINDINGS.md)
-- **E. Base quantities** — the SI units of a market: 6 base quantities,
+- **E. Base quantities**: the SI units of a market: 6 base quantities,
   everything else derived (MARKET-BASE-QUANTITIES.md)
-- **Limits function** — both-sides max loss/win per candle; 1m is a fee
+- **Limits function**: both-sides max loss/win per candle; 1m is a fee
   trap (19.8% tradeable); aggregation limit is an envelope not a sum
   (LIMITS-FUNCTION-FINDINGS.md)
-- **F. OOS validation (2026-08-12)** — unit-vector patterns tested TRUE
+- **F. OOS validation (2026-08-12)**: unit-vector patterns tested TRUE
   OOS on BICO/HOME/BEAT: ALL-DOWN VALIDATED (54.6%, n=1349),
   ALL-DOWN+UP-VOL best (55.3%, n=608), V-SHAPE DEAD (OOS-VALIDATION-FINDINGS.md)
-- **G. Quantum hierarchy (2026-08-12)** — candles are RESULTS not
+- **G. Quantum hierarchy (2026-08-12)**: candles are RESULTS not
   representation; trades are the photons. Identity downward 96.6% exact;
   1m path matrix rank ~1 (STRAIGHT LINE); chain trade→1m→5m→15m→1h
   verified (QUANTUM-HIERARCHY-FINDINGS.md)
-- **H. Electron cloud (2026-08-12)** — atom/time-plane model: price
+- **H. Electron cloud (2026-08-12)**: atom/time-plane model: price
   shells + time orbits real; quanta NOT random (CV=78, power-law 1.21);
   equation R² OOS 0.087; direction not predictable (ELECTRON-CLOUD-FINDINGS.md)
-- **I. Hawkes fit (2026-08-12)** — the proper self-excitation equation;
+- **I. Hawkes fit (2026-08-12)**: the proper self-excitation equation;
   REVISED after same-ms aggregation: branching 0.276, arrival-time beats
   Poisson, count prediction does NOT (HAWKES-FIT-FINDINGS.md)
-- **J. Incremental Hawkes (2026-08-12)** — little-at-a-time fit: 79.2%
+- **J. Incremental Hawkes (2026-08-12)**: little-at-a-time fit: 79.2%
   of fills were order-splitting; EM closed-form branching 0.004; SGD
   trajectory DRIFTS (no single alpha/beta); surface is a flat ridge
   (INCREMENTAL-HAWKES-FINDINGS.md)
-- **K. Compute audit (2026-08-12)** — Kaggle GPU changes nothing (tiny
+- **K. Compute audit (2026-08-12)**: Kaggle GPU changes nothing (tiny
   data, sequential algorithms); real limits = one day of trade data +
   the two hawkes-fit bugs now fixed (COMPUTE-AUDIT-FINDINGS.md)
 
@@ -47,14 +47,14 @@ Every user idea is logged verbatim in USER-IDEAS-LOG.md (append-only).
 
 ## THE STRATEGIES (validated, both CRVUSDT 1h)
 
-1. **Both-sides Williams %R(14) on 1h + funding gate** — full spec in
+1. **Both-sides Williams %R(14) on 1h + funding gate**: full spec in
    [STRATEGY-SPEC.md](STRATEGY-SPEC.md).
    - LONG: WR < -80, exit WR > -50 · SHORT: WR > -20, exit WR < -50
-   - VETO entries when |8h funding| > 0.02% (90d-window evidence only — see spec §3)
+   - VETO entries when |8h funding| > 0.02% (90d-window evidence only: see spec §3)
    - Walk-forward (11 folds, 400d): **+168.55% out-of-sample**, 729 trades, 66.9% wr
-   - 1h ONLY — 5m is a fee killer (-57%)
+   - 1h ONLY: 5m is a fee killer (-57%)
 
-2. **candle3 (3green→short / 3red→long, SMA20 exit)** — from the strategy
+2. **candle3 (3green→short / 3red→long, SMA20 exit)**: from the strategy
    zoo, OOS-validated. **+245.58% out-of-sample**, 631 trades, 70.2% wr.
    Simpler than WR14: no gate, no params.
 
@@ -63,54 +63,71 @@ Every user idea is logged verbatim in USER-IDEAS-LOG.md (append-only).
    survive (candle3 +116%, rsi_fade +78%, zscore +84%, WR14 +5% on true OOS
    folds); ALL non-CRV cells die. **CRV 1h is the only validated venue.**
 
+## MONSTER-HUNT CATALOG SWEEP (2026-08-13 → ongoing)
+
+Sweeping the full 11,312-entry indicator catalog, 100 at a time, priority
+order (kline-computable first, needs-other-data deep-researched per data
+class), opencode-authored sweep scripts, hostile-verified every tranche.
+Ground truth (audited 2026-08-14): **2874 cells swept (t1-t30), 0 monsters,
+74 thin artifact-adjacent positives, all killed.** Every positive is a
+sign flip on a dead family, a z-of-binary, or a 100% subset of a dead
+family. CRV's only survivors are the zoo's 4 mean-reversion edges.
+
+- Wave-1 (t1-10): 673 cells, funnel → OOS gate, 0 survivors (FINDINGS-01..14)
+- Wave-2 (t11 + needs-data): 197 cells, 6 artifact positives (FINDINGS-15)
+- Tranches 12-30: 2004 cells, 68 artifact positives (FINDINGS-16..34)
+- Per-tranche: MONSTER-HUNT-FINDINGS-NN.md + RESEARCH-NOTES-TNN.md +
+  results/sweep-tNN/trancheNN-sweep.csv
+- Next: tranche 31 (4201-4300). See CONTINUATION-20260814.md.
+
 ## REPO MAP
 
-- [STRATEGY-SPEC.md](STRATEGY-SPEC.md) — the validated strategy (external-verification ready)
-- [STRATEGY-ZOO-FINDINGS.md](STRATEGY-ZOO-FINDINGS.md) — the 1280-cell what-works-where map
-- [ZOO-WALK-FORWARD-FINDINGS.md](ZOO-WALK-FORWARD-FINDINGS.md) — all 9 cells OOS-tested (4 survive)
-- [PNL-DASHBOARD.md](PNL-DASHBOARD.md) — exhaustive daily/weekly/monthly/total PnL
-- [GOAL-10PCT-DAY.md](GOAL-10PCT-DAY.md) — 10%/day feasibility verdict
-- [CORRELATION-FINDINGS.md](CORRELATION-FINDINGS.md) — CRV vs 526 coins + 12 macro — full battery
-- [CORRELATION-METHODS-MASTERLIST.md](CORRELATION-METHODS-MASTERLIST.md) — all dependence tests
-- [EXTERNAL-REVIEW-20260811.md](EXTERNAL-REVIEW-20260811.md) — spec review (analysis pending)
-- [CRV-DATA-MAP.md](CRV-DATA-MAP.md) — data coverage audit
-- [SESSION-LOG-2026-08-11.md](SESSION-LOG-2026-08-11.md) — full session record
-- [CONTINUATION-20260811.md](CONTINUATION-20260811.md) — next-window handoff
-- [INDEX.md](INDEX.md) — everything, where it lives
-- [data/](data/) — klines, funding, OI, holders, multi-exchange, live recorder, correlation/
-- [scripts/](scripts/) — validation, gate sweeps, pattern mining, recorder, pullers, correlation/
-- [results/](results/) — all CSVs (walk-forward, gate combos, patterns, correlation/)
-- [research/](research/) — 6 factor-tree reports
+- [STRATEGY-SPEC.md](STRATEGY-SPEC.md): the validated strategy (external-verification ready)
+- [STRATEGY-ZOO-FINDINGS.md](STRATEGY-ZOO-FINDINGS.md): the 1280-cell what-works-where map
+- [ZOO-WALK-FORWARD-FINDINGS.md](ZOO-WALK-FORWARD-FINDINGS.md): all 9 cells OOS-tested (4 survive)
+- [PNL-DASHBOARD.md](PNL-DASHBOARD.md): exhaustive daily/weekly/monthly/total PnL
+- [GOAL-10PCT-DAY.md](GOAL-10PCT-DAY.md): 10%/day feasibility verdict
+- [CORRELATION-FINDINGS.md](CORRELATION-FINDINGS.md): CRV vs 526 coins + 12 macro: full battery
+- [CORRELATION-METHODS-MASTERLIST.md](CORRELATION-METHODS-MASTERLIST.md): all dependence tests
+- [EXTERNAL-REVIEW-20260811.md](EXTERNAL-REVIEW-20260811.md): spec review (analysis pending)
+- [CRV-DATA-MAP.md](CRV-DATA-MAP.md): data coverage audit
+- [SESSION-LOG-2026-08-11.md](SESSION-LOG-2026-08-11.md): full session record
+- [CONTINUATION-20260811.md](CONTINUATION-20260811.md): next-window handoff
+- [INDEX.md](INDEX.md): everything, where it lives
+- [data/](data/): klines, funding, OI, holders, multi-exchange, live recorder, correlation/
+- [scripts/](scripts/): validation, gate sweeps, pattern mining, recorder, pullers, correlation/
+- [results/](results/): all CSVs (walk-forward, gate combos, patterns, correlation/)
+- [research/](research/): 6 factor-tree reports
 
 ## STATUS
 
-- Coin: CRVUSDT (Curve DAO) — selected 2026-08-11
+- Coin: CRVUSDT (Curve DAO): selected 2026-08-11
 - Strategy: validated out-of-sample, spec awaiting external verification (review received)
-- Correlation study: v1+v2 batteries DONE (526 coins + 12 macro) — v3 pending
+- Correlation study: v1+v2 batteries DONE (526 coins + 12 macro): v3 pending
 - Recorder: LIVE (L2/trades/liqs/OI/funding → data/live/, gitignored)
-- Quantum lane (2026-08-12): ideas #13-18 done — hierarchy, electron
+- Quantum lane (2026-08-12): ideas #13-18 done: hierarchy, electron
   cloud, Hawkes (revised), incremental fit, compute audit, fee-aware
   backtest, TOPOLOGY lane (CW/Morse/knot + 6D state). All pushed.
-- TOPOLOGY VERDICT (2026-08-12): Morse depth IS a real splitter —
+- TOPOLOGY VERDICT (2026-08-12): Morse depth IS a real splitter , 
   ALL-DOWN + high down_grad = BEAT 59.6% (1.20x, n=455), CRV 51.1%
   (1.17x). JOINT P+Q persistence 1.08x (3/4 coins). Knot/writhe DEAD
   at this scale. Needs OOS treatment.
 - FEE VERDICT (2026-08-12): validated 5m patterns NOT tradeable on Binance
-  (0.1% round trip eats the edge — negative mean/tr). TRADEABLE on MEXC
+  (0.1% round trip eats the edge: negative mean/tr). TRADEABLE on MEXC
   0/0: ALL-DOWN +0.073%/tr (+112.9% cum, n=1547), ALL-DOWN+UP-VOL
   +0.086%/tr (+59.2%, n=690); BEAT is the star (+0.249%/tr, 59.4% win).
-  First post-fee-positive micro pattern in the lab — but still NOT 10%/day.
+  First post-fee-positive micro pattern in the lab: but still NOT 10%/day.
 - Recorder: systemd-hardened (crv-recorder.service + crv-watchdog.timer,
-  restarts on silent-websocket wedge — root cause of the 7h data hole:
+  restarts on silent-websocket wedge: root cause of the 7h data hole:
   laptop suspend killed the stream, process stayed alive writing nothing)
 - Next: paper-trade BEAT ALL-DOWN+UP-VOL on MEXC → per-session Hawkes
   fits (03:00/16:00/17:00 UTC orbits) → intensity-as-feature on the
   backtest → deep learning on order flow (once recorder has weeks of data)
 - **TOPOLOGY SYLLABUS SWEEP (idea #19, 2026-08-12)**: full topology
-  syllabus measured — 17 features × 4 coins. 14/17 FLAT. 2 mild signals:
+  syllabus measured: 17 features × 4 coins. 14/17 FLAT. 2 mild signals:
   box dimension + Takens sv-ratio (path roughness, 0.92→1.07x, 3/4 coins).
   THE FIND: ALL-DOWN × LOW H1-persistence (no holes in P,Q cloud) = CRV
-  50.8% (1.16x), BEAT 56.8% (1.14x) — topological cleanliness adds to
+  50.8% (1.16x), BEAT 56.8% (1.14x): topological cleanliness adds to
   Morse depth. Research lane: 10× ultra8x Parallel runs in flight.
   Doc: TOPOLOGY-SYLLABUS-SWEEP-FINDINGS.md
 - **PHASE 3 OFI (2026-08-12)**: order-flow-imbalance pipeline built.
@@ -119,6 +136,6 @@ Every user idea is logged verbatim in USER-IDEAS-LOG.md (append-only).
   reconstruction, span-acceptance, anchor-gap bars dropped) + APPROX
   mode (old unanchored tape). HONEST: APPROX is structurally invalid on
   unanchored diffDepth (+0.18 artifact = stream refresh asymmetry, NOT
-  OFI) — numbers not shipped. EXACT verdict pending: needs >=1 day
+  OFI): numbers not shipped. EXACT verdict pending: needs >=1 day
   anchored tape for pipeline check, 2wk for OOS. Nightly cron (02:00)
   re-runs + telegrams. Doc: OFI-EXTRACTOR-FINDINGS.md

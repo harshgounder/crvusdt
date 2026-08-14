@@ -12,7 +12,7 @@
 
 - "Volume X" where X is a mean variant (MA, EMA, WMA, HMA, KAMA,
   VIDYA, FRAMA, MAMA, Jurik, McGinley, T3, ZLEMA, ALMA, LSMA,
-  Median, Trimmed, Winsorized, Robust, Quantile, Power Mean,
+  Median, Trimmed, Winsorized, Outlier-Proof, Quantile, Power Mean,
   Lehmer, Heronian, Contraharmonic, Identric, Logarithmic,
   Stolarsky, Gini, Bonferroni, Quasi-Arithmetic, EW, Kernel,
   Local, Bayesian, Shrinkage, James-Stein, Jackknife, U-Statistic,

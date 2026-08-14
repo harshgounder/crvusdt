@@ -35,7 +35,7 @@ tranche is a naming registry over dead families.
 
 ## WHAT THIS MEANS FOR THE HUNT
 
-- Tranche 22 DONE: 0 monsters. Cumulative: 1604 cells swept
+- Tranche 22 DONE: 0 monsters. Cumulative: 1801 cells swept
   (t1-t21) + 0 swept (t22 skip), 0 monsters, 18 thin
   artifact-adjacent positives (all killed).
 - The arc continues: 3401-3500 (42 kline entries) is next.

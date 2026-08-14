@@ -50,7 +50,7 @@ kill.
 
 ## WHAT THIS MEANS FOR THE HUNT
 
-- Tranche 30 DONE: 0 monsters. Cumulative: 2677 cells swept
+- Tranche 30 DONE: 0 monsters. Cumulative: 2874 cells swept
   (t1-t30), 0 monsters, 74 thin artifact-adjacent positives (all
   killed).
 - The arc continues: 4201-4300 (next block).

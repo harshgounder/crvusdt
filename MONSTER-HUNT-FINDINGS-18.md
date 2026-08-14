@@ -53,7 +53,7 @@ Clean kill.
 
 ## WHAT THIS MEANS FOR THE HUNT
 
-- Tranche 14 DONE: 0 monsters. Cumulative: 1071 cells swept (t1-t14),
+- Tranche 14 DONE: 0 monsters. Cumulative: 1268 cells swept (t1-t14),
   0 monsters, 9 thin artifact-adjacent positives (all killed).
 - The arc continues: 2001-11312 in tranches of 100. Next: 2301-2400.
 - The 1-year arc items are unchanged: monthly re-test of the 4

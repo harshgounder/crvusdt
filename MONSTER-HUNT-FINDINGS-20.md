@@ -54,7 +54,7 @@ ZERO cells survive naive-baseline + thickness. Clean kill.
 
 ## WHAT THIS MEANS FOR THE HUNT
 
-- Tranche 16 DONE: 0 monsters. Cumulative: 1308 cells swept (t1-t16),
+- Tranche 16 DONE: 0 monsters. Cumulative: 1505 cells swept (t1-t16),
   0 monsters, 12 thin artifact-adjacent positives (all killed).
 - The arc continues: the next kline-heavy block is 2801-3300 (445
   kline entries). That is where the next full tranches go.

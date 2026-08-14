@@ -59,7 +59,7 @@ naive-baseline + thickness. Clean kill.
 
 ## WHAT THIS MEANS FOR THE HUNT
 
-- Tranche 13 DONE: 0 monsters. Cumulative: 1012 cells swept (t1-t13),
+- Tranche 13 DONE: 0 monsters. Cumulative: 1209 cells swept (t1-t13),
   0 monsters, 8 thin artifact-adjacent positives (all killed).
 - The arc continues: 2001-11312 in tranches of 100. Next: 2201-2300.
 - The 1-year arc items are unchanged: monthly re-test of the 4

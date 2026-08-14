@@ -1,4 +1,4 @@
-# INDEX.md — crvusdt repo map
+# INDEX.md: crvusdt repo map
 
 > Everything in this repo, where it lives, what it is.
 
@@ -6,8 +6,8 @@
 
 | File | What it is |
 |---|---|
-| STRATEGY-SPEC.md | THE validated strategy (both-sides WR(14) 1h + funding gate) — complete spec for external verification |
-| CORRELATION-FINDINGS.md | CRV vs 526 coins + 12 macro entities — full battery results (linear/quad/trig/lag/tail/copula/coint) |
+| STRATEGY-SPEC.md | THE validated strategy (both-sides WR(14) 1h + funding gate): complete spec for external verification |
+| CORRELATION-FINDINGS.md | CRV vs 526 coins + 12 macro entities: full battery results (linear/quad/trig/lag/tail/copula/coint) |
 | CORRELATION-METHODS-MASTERLIST.md | The full universe of dependence tests (v1/v2 running, v3 pending) |
 | EXTERNAL-REVIEW-20260811.md | Independent critique of STRATEGY-SPEC v1.1 (received, analysis pending) |
 | CRV-DATA-MAP.md | Every data source for CRVUSDT + coverage audit (✅/🟡/⬜/🔒) |
@@ -22,20 +22,20 @@
 |---|---|
 | data/crv-top30-holders.json | Top-30 CRV holders (Ethplorer, 69.1% cumulative) |
 | data/multi-exchange/ | CCXT pulls: binance spot+perp, bybit spot+perp (full 400d), partials (kucoin/htx/coinex/phemex/whitebit/gate/mexc/okx-perp) + coverage.json |
-| data/live/ | LIVE recorder output (L2/trades/liqs/OI/funding) — GITIGNORED, streaming |
+| data/live/ | LIVE recorder output (L2/trades/liqs/OI/funding): GITIGNORED, streaming |
 
 ## scripts/
 
 | Script | What it does |
 |---|---|
-| walk-forward-validate.py | 11-fold walk-forward validation (train 60d/test 30d/roll 30d) → results/walk-forward.csv — uses klines-1h-400d-ts.csv.gz (real openTime) |
+| walk-forward-validate.py | 11-fold walk-forward validation (train 60d/test 30d/roll 30d) → results/walk-forward.csv: uses klines-1h-400d-ts.csv.gz (real openTime) |
 | fetch-klines-1h-ts.py | Re-pull 1h klines WITH openTime (the old file dropped timestamps, which silently disabled the funding gate) |
 | both-sides-gate-combos.py | 144 gate combos on both-sides strategy → results/both-sides-gate-combos.csv |
 | pattern-miner.py | 54-pattern mining (anti-market, candle prediction, streaks, hours, regimes) → results/pattern-miner.csv |
-| l2-recorder.py | LIVE capture: L2 depth 100ms + trades (@trade — @aggTrade delivers nothing on fstream) + liquidations + OI/taker/funding snapshots |
+| l2-recorder.py | LIVE capture: L2 depth 100ms + trades (@trade: @aggTrade delivers nothing on fstream) + liquidations + OI/taker/funding snapshots |
 | ccxt-multi-exchange-crv.py | Multi-venue candle puller (14 venues, cls-based instantiation) |
 | factor-combo-benchmark.py | 432-combo factor gate sweep (superseded by both-sides-gate-combos) |
-| correlation/fetch-macro-data.py | Pull metals/macro/equity (Yahoo) + PAXG/BTC (Binance) — keyless |
+| correlation/fetch-macro-data.py | Pull metals/macro/equity (Yahoo) + PAXG/BTC (Binance): keyless |
 | correlation/correlation-battery.py | v1 battery: linear/spearman/kendall/quad/trig/lag/rolling/vol-vol on 526 coins + top-20 1h + macro |
 | correlation/correlation-battery-v2.py | v2 battery: dCor/MIC/MI/xi/poly/piecewise/spline/FFT/coherence/Granger/HMM/copula/quantile/asymmetry/coint/OU |
 
@@ -44,15 +44,15 @@
 | File | What it is |
 |---|---|
 | walk-forward.csv | 11 folds, aggregate +168.55% out-of-sample (v1.1 re-run with real timestamps + fixed slice-index bug; effectively ungated) |
-| both-sides-gate-combos.csv | 144 combos — F1 funding gate best (+80.50%) |
-| pattern-miner.csv | 54 patterns — 6 real (p<0.05): 5 on 1h + hour-18 UTC down-bias (labels corrected 2026-08-11) |
+| both-sides-gate-combos.csv | 144 combos: F1 funding gate best (+80.50%) |
+| pattern-miner.csv | 54 patterns: 6 real (p<0.05): 5 on 1h + hour-18 UTC down-bias (labels corrected 2026-08-11) |
 | factor-combo-full.csv | 432 combos (long-only era) |
 | full-universe-90d.csv | 722-symbol sweep (in cql repo: results/) |
-| correlation/coins-5m.csv | 526 coins × 5m — linear/quad/trig/lag/rolling (bonf-corrected) |
-| correlation/coins-top20-1h.csv | Top-20 coins × 1h — v1 full battery |
-| correlation/coins-top20-1h-v2.csv | Top-20 coins × 1h — v2 full battery (dCor/MIC/copula/coint/OU) |
-| correlation/macro-daily.csv | 12 macro/metal/equity × daily — v1 battery |
-| correlation/macro-daily-v2.csv | 12 macro × daily — v2 battery |
+| correlation/coins-5m.csv | 526 coins × 5m: linear/quad/trig/lag/rolling (bonf-corrected) |
+| correlation/coins-top20-1h.csv | Top-20 coins × 1h: v1 full battery |
+| correlation/coins-top20-1h-v2.csv | Top-20 coins × 1h: v2 full battery (dCor/MIC/copula/coint/OU) |
+| correlation/macro-daily.csv | 12 macro/metal/equity × daily: v1 battery |
+| correlation/macro-daily-v2.csv | 12 macro × daily: v2 battery |
 
 ## research/
 
@@ -78,22 +78,22 @@
 
 | File | What it is |
 |---|---|
-| STRATEGY-ZOO-FINDINGS.md | The 1280-cell strategy×timeframe×coin map (13 families × 4 TFs × 21 coins) — 9 positive in-sample, all mean-reversion |
-| ZOO-WALK-FORWARD-FINDINGS.md | ALL 9 positive cells OOS-tested (frozen-param 11-fold) — 4 survive (all CRV 1h), 5 die |
+| STRATEGY-ZOO-FINDINGS.md | The 1280-cell strategy×timeframe×coin map (13 families × 4 TFs × 21 coins): 9 positive in-sample, all mean-reversion |
+| ZOO-WALK-FORWARD-FINDINGS.md | ALL 9 positive cells OOS-tested (frozen-param 11-fold): 4 survive (all CRV 1h), 5 die |
 | PNL-DASHBOARD.md | Exhaustive daily/weekly/monthly/total PnL for the 2 validated strategies |
 | GOAL-10PCT-DAY.md | 10%/day feasibility: lever map, sizing sim, verdict (27x gap) |
 | scripts/aggressive-paths.py | 10%/day engine: sizing sim (11 folds), aggressive param grid, multi-coin generalization |
 | results/zoo/zoo-results.csv | All 1280 cells (coin, timeframe, strategy, params, net, trades, wr) |
 | results/pnl-dashboard.csv | Daily/weekly/monthly bucket table for both strategies |
-| scripts/strategy-zoo.py | The zoo engine (importable — __main__ guard) |
-| scripts/zoo-walk-forward.py | Frozen-param 11-fold OOS harness (9 cells) |
+| scripts/strategy-zoo.py | The zoo engine (importable: __main__ guard) |
+| scripts/zoo-walk-forward.py | Frozen-param 11-fold OOS gate (9 cells) |
 | scripts/pnl-dashboard.py | PnL slicing engine (trade logs → buckets) |
 | scripts/fetch-klines-any.py | Generic Binance klines puller WITH openTime |
 
 ## DATA INTEGRITY FLAG (important)
 
 data/crv/klines-1m/5m/15m-400d.csv.gz are GARBAGE (median close 36,313 for
-a 0.27 coin — corrupted at fetch time). Any prior sub-1h analysis on the
+a 0.27 coin: corrupted at fetch time). Any prior sub-1h analysis on the
 400d files is INVALID. Clean replacements: klines-{1m,5m,15m}-90d.csv.gz.
 The 1h-400d-ts file is clean (re-pulled with timestamps).
 
@@ -116,7 +116,7 @@ The 1h-400d-ts file is clean (re-pulled with timestamps).
 | scripts/limits-function.py | Both-sides limits per TF + aggregation chain |
 | results/oracle-bound.csv, regime-map.csv, cross-scale.csv, limits-function.csv | Measured results |
 
-## QUANTUM LANE FILES (2026-08-12 — ideas #13-16)
+## QUANTUM LANE FILES (2026-08-12: ideas #13-16)
 
 | File | What it is |
 |---|---|
@@ -125,7 +125,7 @@ The 1h-400d-ts file is clean (re-pulled with timestamps).
 | TOPOLOGY-LANE-FINDINGS.md | CW/Morse/knot + 6D state: Morse depth splits ALL-DOWN (BEAT 59.6% 1.20x), JOINT P+Q 1.08x 3/4 coins, knot DEAD |
 | QUANTUM-HIERARCHY-FINDINGS.md | Candles are RESULTS not representation: identity downward 96.6% exact, 1m path matrix rank ~1, chain trade→1m→5m→15m→1h verified |
 | ELECTRON-CLOUD-FINDINGS.md | Atom/time-plane model: price shells + time orbits real, quanta NOT random (CV=78, power-law 1.21), equation R² OOS 0.087, direction not predictable |
-| HAWKES-FIT-FINDINGS.md | The proper self-excitation equation — REVISED after same-ms aggregation: branching 0.276, arrival beats Poisson, count does NOT |
+| HAWKES-FIT-FINDINGS.md | The proper self-excitation equation: REVISED after same-ms aggregation: branching 0.276, arrival beats Poisson, count does NOT |
 | INCREMENTAL-HAWKES-FINDINGS.md | Little-at-a-time fit: 79.2% of fills were order-splitting, EM branching 0.004, SGD DRIFTS, surface is a flat ridge |
 | COMPUTE-AUDIT-FINDINGS.md | Kaggle GPU verdict: changes nothing; real limits = one day of data + the two hawkes-fit bugs (now fixed) |
 | scripts/oos-validate-candle-vectors.py | OOS engine for the unit-vector patterns (CRV split + 3-coin cross) |
@@ -138,3 +138,23 @@ The 1h-400d-ts file is clean (re-pulled with timestamps).
 | OFI-EXTRACTOR-FINDINGS.md | Phase 3 OFI pipeline built: recorder upgraded (u/U + snaps + on_open anchor), EXACT/APPROX extractor; APPROX structurally invalid on unanchored tape (NOT shipped); EXACT verdict pending on anchored tape (2wk) |
 | scripts/ofi-extractor.py | OFI extractor: EXACT (book reconstruction, span-acceptance) + APPROX (old tape, artifact-only); labels from fresh 5m klines |
 | data/live/trades/*.jsonl | The quantum data (live recorder, growing, gitignored) |
+
+## MONSTER-HUNT SWEEP FILES (2026-08-13 → ongoing)
+
+The 11,312-indicator catalog sweep. Ground truth at t30: 2874 cells, 0
+monsters, 74 artifact positives killed (all sign flips on dead families).
+
+| File | What it is |
+|---|---|
+| MONSTER-HUNT-FINDINGS-01..15.md | Wave-1 (t1-10, 673 cells, funnel+OOS gate, 0 survivors) + wave-2 (t11 185 + needs-data 12 = 197 cells, 6 artifact positives) |
+| MONSTER-HUNT-FINDINGS-16..34.md | Tranches 12-30 verdicts (2004 cells, 68 artifact positives, per-tranche evidence + honest read) |
+| RESEARCH-NOTES-T12..T30.md | Deep research per data class (options/IV, L2 order book, volume profile, order flow, candle patterns) + skip protocols |
+| CONTINUATION-20260814.md | Next-window handoff (read this first) |
+| results/sweep-t12..t30/ | Per-tranche sweep CSVs (row counts byte-verified) |
+| scripts/tranche12..30-signals.py | The sweep scripts (opencode-authored, hostile-verified) |
+| results/monster-hunt/catalog-classified.csv | The 11,312-entry classification (kline/needs-other-data/not-a-signal) |
+
+Key verdicts: options/IV (2401-2800) = no CRV options market, 374 skipped;
+L2 order book (3901-4000) = no L2 stream, 13 skipped; naming spam (~200
+entries) = zero new primitives, skipped; everything else = dead after
+0.1% RT fees.

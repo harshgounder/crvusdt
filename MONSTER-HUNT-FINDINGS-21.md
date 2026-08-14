@@ -52,7 +52,7 @@ thickness. Clean kill.
 
 ## WHAT THIS MEANS FOR THE HUNT
 
-- Tranche 17 DONE: 0 monsters. Cumulative: 1416 cells swept (t1-t17),
+- Tranche 17 DONE: 0 monsters. Cumulative: 1613 cells swept (t1-t17),
   0 monsters, 13 thin artifact-adjacent positives (all killed).
 - The arc continues: 2901-3000 (85 kline entries) is next, then
   3001-3300 (272 kline entries).

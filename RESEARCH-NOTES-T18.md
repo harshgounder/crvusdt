@@ -41,7 +41,7 @@
 
 - "Volatility Running X" where X is a running statistic (Sum,
   Product, Max, Min, Range, Median, Quantile, Percentile, Rank,
-  Z-Score, Normalized, Standardized, Robust, Trimmed, Winsorized,
+  Z-Score, Normalized, Standardized, Outlier-Proof, Trimmed, Winsorized,
   Power, Root, Log, Exp, Sigmoid, Tanh, Softplus, ReLU, GELU,
   Mish, Swish): running transforms of the same dead vol series.
   SKIP as meta (same class as t8/t11/t17 skips).

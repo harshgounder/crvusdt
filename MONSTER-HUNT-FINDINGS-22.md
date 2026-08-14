@@ -51,7 +51,7 @@ ZERO cells survive naive-baseline + thickness. Clean kill.
 
 ## WHAT THIS MEANS FOR THE HUNT
 
-- Tranche 18 DONE: 0 monsters. Cumulative: 1476 cells swept
+- Tranche 18 DONE: 0 monsters. Cumulative: 1673 cells swept
   (t1-t18), 0 monsters, 15 thin artifact-adjacent positives (all
   killed).
 - The arc continues: 3001-3300 (272 kline entries) is the next

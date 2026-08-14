@@ -52,7 +52,7 @@ cleanest tranche yet: not even a thin noise-band positive to chase.
 
 ## WHAT THIS MEANS FOR THE HUNT
 
-- Tranche 12 DONE: 0 monsters. Cumulative: 897 cells swept (t1-t12),
+- Tranche 12 DONE: 0 monsters. Cumulative: 1094 cells swept (t1-t12),
   0 monsters, 6 thin artifact-adjacent positives (all killed).
 - The arc continues: 2001-11312 in tranches of 100, priority order
   (kline-computable first, needs-other-data deep-researched per data

@@ -10,7 +10,7 @@
 ### 2038. ATR (bootstrap-based)
 - Research: bootstrap resampling of the TR series within a window.
   Standard use: confidence intervals on the mean (BCa, B=100-20000).
-  Trading use: robust volatility estimate = mean of resampled window
+  Trading use: resilient volatility estimate = mean of resampled window
   means, or the 5th percentile (conservative stop distance).
 - Honest kline proxy: mean of B=100 bootstrap resamples of the trailing
   TR window (n=14). Computable from klines, just CPU-heavy. The

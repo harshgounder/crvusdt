@@ -47,7 +47,7 @@ Clean kill.
   Price, Microprice, Fair Value, Order Book Imbalance/Depth/
   Slope, Market Depth Ratio). No L2 snapshot stream for CRV. The
   OFI recorder collects trade tape, not L2. Note: if the user
-  wants these, the OFI harness needs an L2 snapshot stream
+  wants these, the OFI recorder needs an L2 snapshot stream
   added.
 - 41 needs-other-data swept as kline-computable proxies (Twiggs,
   Accumulation/Distribution, Tick/Delta/CVD, OFI variants, Trade
@@ -58,7 +58,7 @@ Clean kill.
 
 1. **The order-flow block is dead on CRV klines.** CVD, OFI, VPIN,
    flow metrics carry no edge after fees. The kline-based OFI
-   proxy is a weak stand-in for real order flow; the OFI harness
+   proxy is a weak stand-in for real order flow; the OFI recorder
    (trade tape) is the real test, and its 2-week verdict is
    still pending.
 2. **All 7 positives are the same artifact.** Sign flip on a dead
@@ -69,7 +69,7 @@ Clean kill.
 
 ## WHAT THIS MEANS FOR THE HUNT
 
-- Tranche 28 DONE: 0 monsters. Cumulative: 2573 cells swept
+- Tranche 28 DONE: 0 monsters. Cumulative: 2770 cells swept
   (t1-t28), 0 monsters, 71 thin artifact-adjacent positives (all
   killed).
 - The arc continues: 4001-4100 (next block).

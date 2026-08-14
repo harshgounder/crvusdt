@@ -27,7 +27,7 @@ Split into 3 classes:
   Rate, Arrival Price, Microprice, Fair Value, Order Book Imbalance,
   Order Book Depth, Order Book Slope, Market Depth Ratio.
 - We do not have L2 order-book snapshots for CRV. The OFI recorder
-  (crvusdt OFI harness) is collecting trade tape, not L2. These are
+  (crvusdt trade-tape system) is collecting trade tape, not L2. These are
   documented skips with a note: if the user wants them, the OFI
   recorder needs an L2 snapshot stream added.
 
@@ -74,5 +74,6 @@ Split into 3 classes:
 ## The expectation
 
 Same as t21/t25: dead families, sign-flip artifacts at strict
-thresholds, 0 monsters. The OFI harness (crvusdt) is the real
-order-flow test, and its 2-week verdict is still pending.
+thresholds, 0 monsters. The OFI recorder (crvusdt trade-tape
+system) is the real order-flow test, and its 2-week verdict is
+still pending.

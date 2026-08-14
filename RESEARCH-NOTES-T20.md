@@ -15,7 +15,7 @@
 
 - "Volume Up/Down X" where X is a mean variant (MA, EMA, WMA, HMA,
   KAMA, VIDYA, FRAMA, MAMA, Jurik, McGinley, T3, ZLEMA, ALMA,
-  LSMA, Median, Trimmed, Winsorized, Robust, Quantile, Power Mean,
+  LSMA, Median, Trimmed, Winsorized, Outlier-Proof, Quantile, Power Mean,
   Lehmer, Heronian, Contraharmonic, Identric, Logarithmic,
   Stolarsky, Gini, Bonferroni, Quasi-Arithmetic, EW, Kernel,
   Local, Bayesian, Shrinkage, James-Stein, Jackknife, U-Statistic,
@@ -33,7 +33,7 @@
   transforms of the same dead ratio. SKIP as meta.
 - "OBV X" where X is a smoothing variant (MA, EMA, WMA, HMA, KAMA,
   VIDYA, FRAMA, MAMA, Jurik, McGinley, T3, ZLEMA, ALMA, LSMA,
-  Median, Trimmed, Winsorized, Robust, Quantile): OBV itself was
+  Median, Trimmed, Winsorized, Outlier-Proof, Quantile): OBV itself was
   swept dead in t1 (the lookahead bug was caught on OBV, then the
   fixed OBV was swept dead). The smoothing variants are the same
   family. SKIP as meta.

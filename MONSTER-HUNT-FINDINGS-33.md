@@ -52,7 +52,7 @@ naive-baseline + thickness. Clean kill.
 
 ## WHAT THIS MEANS FOR THE HUNT
 
-- Tranche 29 DONE: 0 monsters. Cumulative: 2641 cells swept
+- Tranche 29 DONE: 0 monsters. Cumulative: 2838 cells swept
   (t1-t29), 0 monsters, 72 thin artifact-adjacent positives (all
   killed).
 - The arc continues: 4101-4200 (next block).

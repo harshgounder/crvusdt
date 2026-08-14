@@ -53,7 +53,7 @@ Clean kill.
 
 ## WHAT THIS MEANS FOR THE HUNT
 
-- Tranche 27 DONE: 0 monsters. Cumulative: 2466 cells swept
+- Tranche 27 DONE: 0 monsters. Cumulative: 2663 cells swept
   (t1-t27), 0 monsters, 64 thin artifact-adjacent positives (all
   killed).
 - The arc continues: 3901-4000 (next block).

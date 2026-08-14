@@ -33,7 +33,7 @@ Cleanest tranche yet. Clean kill.
 
 ## WHAT THIS MEANS FOR THE HUNT
 
-- Tranche 20 DONE: 0 monsters. Cumulative: 1548 cells swept
+- Tranche 20 DONE: 0 monsters. Cumulative: 1745 cells swept
   (t1-t20), 0 monsters, 18 thin artifact-adjacent positives (all
   killed).
 - The arc continues: 3201-3300 (75 kline entries) is next.
