@@ -144,6 +144,15 @@ def get_mark_price(fetch=_fetch):
     return float(mp)
 
 
+def get_book_ticker(fetch=_fetch):
+    data = public_request('/fapi/v1/ticker/bookTicker', {'symbol': SYMBOL}, fetch)
+    bid = data.get('bidPrice')
+    ask = data.get('askPrice')
+    if bid is None or ask is None:
+        return None
+    return {'bid': float(bid), 'ask': float(ask)}
+
+
 def get_exchange_filters(fetch=_fetch):
     data = public_request('/fapi/v1/exchangeInfo', {'symbol': SYMBOL}, fetch)
     for s in data.get('symbols', []):
@@ -169,6 +178,37 @@ def round_tick(price, tick_size):
 
 def floor_step(qty, step_size):
     return math.floor(qty / step_size) * step_size
+
+
+def _decimal_places(step):
+    s = format(step, 'f')
+    if '.' in s:
+        return len(s.split('.')[1].rstrip('0'))
+    return 0
+
+
+def format_qty(qty, step_size):
+    return format(qty, '.%df' % _decimal_places(step_size))
+
+
+def format_price(price, tick_size):
+    return format(price, '.%df' % _decimal_places(tick_size))
+
+
+def clamp_gtx(side, intended, book, tick_size):
+    if side == 'BUY':
+        best_ask = book.get('ask')
+        if best_ask is None:
+            return intended, False
+        limit = min(intended, best_ask - tick_size)
+    else:
+        best_bid = book.get('bid')
+        if best_bid is None:
+            return intended, False
+        limit = max(intended, best_bid + tick_size)
+    limit = round_tick(limit, tick_size)
+    clamped = abs(limit - intended) > 1e-12
+    return limit, clamped
 
 
 # ---------------------------------------------------------------------------
@@ -464,8 +504,8 @@ def place_order(key, secret, order, fetch=_fetch):
         'symbol': SYMBOL,
         'side': order['side'],
         'type': 'LIMIT',
-        'quantity': order['qty'],
-        'price': order['price'],
+        'quantity': format_qty(order['qty'], order.get('step_size', DEFAULT_STEP_SIZE)),
+        'price': format_price(order['price'], order.get('tick_size', DEFAULT_TICK_SIZE)),
         'timeInForce': 'GTX',
         'clientOrderId': order['clientOrderId'],
     }
@@ -484,7 +524,7 @@ def close_position(key, secret, qty, side, fetch=_fetch):
         'symbol': SYMBOL,
         'side': 'SELL' if side == 'LONG' else 'BUY',
         'type': 'MARKET',
-        'quantity': qty,
+        'quantity': format_qty(qty, DEFAULT_STEP_SIZE),
         'reduceOnly': 'true',
     }
     return signed_request('POST', '/fapi/v1/order', params, key, secret, fetch)
@@ -824,6 +864,21 @@ def _bump_consec_errors(conn, key, secret, fetch):
     return consec
 
 
+def _save_error_state(conn, key, secret, fetch):
+    _bump_consec_errors(conn, key, secret, fetch)
+    save_connector_state(conn)
+    if conn.get('consec_errors', 0) >= MAX_CONSEC_ERRORS:
+        return 0
+    return 1
+
+
+def _orders_terminal(conn, cid):
+    for o in conn.get('placed_orders', []):
+        if o.get('clientOrderId') == cid:
+            return False
+    return True
+
+
 def run_live(key, secret, fetch=_fetch):
     halt = load_halt()
     if halt:
@@ -854,30 +909,24 @@ def run_live(key, secret, fetch=_fetch):
         return 7
     except ApiError as exc:
         print('API error: %s' % exc)
-        _bump_consec_errors(conn, key, secret, fetch)
-        conn['last_net'] = net
-        conn['last_bar_ts'] = state.get('last_ts', 0)
-        conn['last_book_line'] = len(read_book())
-        save_connector_state(conn)
-        if conn.get('consec_errors', 0) >= MAX_CONSEC_ERRORS:
-            return 0
-        return 1
+        return _save_error_state(conn, key, secret, fetch)
     actual_qty = float(pos.get('positionAmt', 0)) if pos else 0.0
     try:
         daily_pnl = daily_realized_pnl(key, secret, fetch)
-    except ApiError:
+    except ApiError as exc:
+        print('income API error: %s' % exc)
         daily_pnl = 0.0
     if daily_pnl <= HALT_PNL:
         try:
             cancel_all_orders(key, secret, fetch)
-        except ApiError:
-            pass
+        except ApiError as exc:
+            print('cancel API error: %s' % exc)
         if pos and float(pos.get('positionAmt', 0)) != 0:
             try:
                 close_position(key, secret, abs(float(pos.get('positionAmt'))),
                                pos.get('positionSide', 'LONG'), fetch)
-            except ApiError:
-                pass
+            except ApiError as exc:
+                print('close API error: %s' % exc)
         write_halt('daily realized PnL <= -50 USDT')
         print('HALT: daily realized PnL <= -50 USDT. Orders canceled, position closed.')
         return 0
@@ -885,7 +934,8 @@ def run_live(key, secret, fetch=_fetch):
     if mark_price is None:
         try:
             mark_price = get_mark_price(fetch)
-        except ApiError:
+        except ApiError as exc:
+            print('mark API error: %s' % exc)
             mark_price = None
     if mark_price is None:
         print('LIVE: no mark price available.')
@@ -897,13 +947,10 @@ def run_live(key, secret, fetch=_fetch):
         return 2
     try:
         process_ttl_orders(conn, key, secret, fetch)
-    except ApiError:
-        _bump_consec_errors(conn, key, secret, fetch)
-        conn['last_net'] = net
-        conn['last_bar_ts'] = state.get('last_ts', 0)
-        conn['last_book_line'] = len(read_book())
-        save_connector_state(conn)
-        if conn.get('consec_errors', 0) >= MAX_CONSEC_ERRORS:
+    except ApiError as exc:
+        print('TTL API error: %s' % exc)
+        rc = _save_error_state(conn, key, secret, fetch)
+        if rc == 0:
             return 0
     if delta != 0:
         price = find_trigger_price(read_book(), conn.get('last_bar_ts', 0))
@@ -912,7 +959,8 @@ def run_live(key, secret, fetch=_fetch):
             try:
                 price = get_mark_price(fetch)
                 source = 'premiumIndex'
-            except ApiError:
+            except ApiError as exc:
+                print('mark API error: %s' % exc)
                 _bump_consec_errors(conn, key, secret, fetch)
                 price = None
         if price is not None:
@@ -922,37 +970,60 @@ def run_live(key, secret, fetch=_fetch):
                 order['clientOrderId'] = net_client_order_id(net, state.get('last_ts', 0))
                 existing = {o.get('clientOrderId') for o in orders}
                 if order['clientOrderId'] not in existing:
-                    print('Placing delta order: %s %s @ %s (price source: %s)' % (
-                        order['side'], order['qty'], order['price'], source))
+                    intended_price = order['price']
+                    placed_price = intended_price
+                    clamped = False
                     try:
-                        place_order(key, secret, order, fetch)
-                        conn['placed_orders'].append({
-                            'clientOrderId': order['clientOrderId'],
-                            'placed_ts': int(time.time() * 1000),
-                            'side': order['side'],
-                            'qty': order['qty'],
-                            'price': order['price'],
-                        })
-                    except ApiError:
-                        _bump_consec_errors(conn, key, secret, fetch)
-                        conn['last_net'] = net
-                        conn['last_bar_ts'] = state.get('last_ts', 0)
-                        conn['last_book_line'] = len(read_book())
-                        save_connector_state(conn)
-                        if conn.get('consec_errors', 0) >= MAX_CONSEC_ERRORS:
-                            return 0
+                        book = get_book_ticker(fetch)
+                    except ApiError as exc:
+                        print('bookTicker API error: %s' % exc)
+                        book = None
+                    if book is not None:
+                        placed_price, clamped = clamp_gtx(
+                            order['side'], intended_price, book, filters['tick_size'])
+                        if placed_price <= 0:
+                            print('LIVE: computed price <= 0, placing nothing.')
+                            placed_price = None
+                    if placed_price is not None:
+                        if clamped:
+                            print('(clamped from %s to %s, reason: post-only guard)' % (
+                                format_price(intended_price, filters['tick_size']),
+                                format_price(placed_price, filters['tick_size'])))
+                        order['price'] = placed_price
+                        order['tick_size'] = filters['tick_size']
+                        order['step_size'] = filters['step_size']
+                        print('Placing delta order: %s %s @ %s (price source: %s)' % (
+                            order['side'], order['qty'], order['price'], source))
+                        try:
+                            place_order(key, secret, order, fetch)
+                            conn['placed_orders'].append({
+                                'clientOrderId': order['clientOrderId'],
+                                'placed_ts': int(time.time() * 1000),
+                                'side': order['side'],
+                                'qty': order['qty'],
+                                'price': placed_price,
+                                'intended_price': intended_price,
+                            })
+                        except ApiError as exc:
+                            print('order API error: %s' % exc)
+                            rc = _save_error_state(conn, key, secret, fetch)
+                            if rc == 0:
+                                return 0
     try:
         append_fills_from_trades(conn, key, secret, fetch)
-    except ApiError:
+    except ApiError as exc:
+        print('trades API error: %s' % exc)
         _bump_consec_errors(conn, key, secret, fetch)
     try:
         append_income(get_income(key, secret, fetch))
-    except ApiError:
+    except ApiError as exc:
+        print('income API error: %s' % exc)
         _bump_consec_errors(conn, key, secret, fetch)
     conn['consec_errors'] = 0
-    conn['last_net'] = net
-    conn['last_bar_ts'] = state.get('last_ts', 0)
-    conn['last_book_line'] = len(read_book())
+    if delta == 0 or _orders_terminal(conn, net_client_order_id(net, state.get('last_ts', 0))):
+        conn['last_net'] = net
+        conn['last_bar_ts'] = state.get('last_ts', 0)
+        conn['last_book_line'] = len(read_book())
     save_connector_state(conn)
     return 0
 

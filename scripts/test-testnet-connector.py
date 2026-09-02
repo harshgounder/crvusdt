@@ -355,6 +355,136 @@ def test_fix_c_persistent_error_count(tmpdir):
         tc.CONNECTOR_STATE_PATH = orig_conn
 
 
+# 16. FIX3-A: setup ApiError must NOT advance last_net
+def test_fix3_a_setup_error_keeps_last_net(tmpdir):
+    import time as _time
+    orig = _time.time
+    now = 1788364800000.0
+    conn_path = os.path.join(tmpdir, 'connector-state-fix3a.json')
+    if os.path.exists(conn_path):
+        os.remove(conn_path)
+    orig_conn = tc.CONNECTOR_STATE_PATH
+    tc.CONNECTOR_STATE_PATH = conn_path
+    try:
+        _time.time = lambda: now / 1000.0
+        # seed a state with last_net already advanced to 2
+        tc.save_connector_state({'last_book_line': 0, 'last_bar_ts': 0,
+                                 'last_net': 2, 'filters': None,
+                                 'placed_orders': [], 'consec_errors': 0}, conn_path)
+        def fake_fetch(method, url, headers=None, body=None, timeout=30):
+            if '/fapi/v1/positionSide/dual' in url:
+                raise tc.ApiError(-1001, 'setup fail')
+            return []
+        rc = tc.run_live('k', 's', fake_fetch)
+        c = tc.load_connector_state(conn_path)
+        check('FIX3-A: setup error keeps last_net unchanged', c.get('last_net') == 2)
+        check('FIX3-A: setup error bumps consec_errors', c.get('consec_errors') == 1)
+        check('FIX3-A: setup error returns 1', rc == 1)
+    finally:
+        _time.time = orig
+        tc.CONNECTOR_STATE_PATH = orig_conn
+
+
+# 17. FIX3-B: GTX clamp BUY
+def test_fix3_b_gtx_clamp_buy(tmpdir):
+    placed, clamped = tc.clamp_gtx('BUY', 0.3641, {'bid': 0.3540, 'ask': 0.3542}, 0.0001)
+    check('FIX3-B: BUY clamped to ask - tick', abs(placed - 0.3541) < 1e-9)
+    check('FIX3-B: BUY clamp flagged', clamped is True)
+
+
+# 18. FIX3-B: GTX clamp SELL
+def test_fix3_b_gtx_clamp_sell(tmpdir):
+    placed, clamped = tc.clamp_gtx('SELL', 0.3400, {'bid': 0.3540, 'ask': 0.3542}, 0.0001)
+    check('FIX3-B: SELL clamped to bid + tick', abs(placed - 0.3541) < 1e-9)
+    check('FIX3-B: SELL clamp flagged', clamped is True)
+
+
+# 19. FIX3-B: already-passive price unchanged
+def test_fix3_b_gtx_clamp_passive(tmpdir):
+    placed, clamped = tc.clamp_gtx('BUY', 0.3500, {'bid': 0.3540, 'ask': 0.3542}, 0.0001)
+    check('FIX3-B: passive BUY unchanged', abs(placed - 0.3500) < 1e-9)
+    check('FIX3-B: passive BUY not flagged', clamped is False)
+    placed2, clamped2 = tc.clamp_gtx('SELL', 0.3600, {'bid': 0.3540, 'ask': 0.3542}, 0.0001)
+    check('FIX3-B: passive SELL unchanged', abs(placed2 - 0.3600) < 1e-9)
+    check('FIX3-B: passive SELL not flagged', clamped2 is False)
+
+
+# 20. FIX3-C: place_order ApiError prints the error line
+def test_fix3_c_order_error_printed(tmpdir):
+    import io
+    import time as _time
+    orig = _time.time
+    now = 1788364800000.0
+    conn_path = os.path.join(tmpdir, 'connector-state-fix3c.json')
+    book_path = os.path.join(tmpdir, 'paper-book-fix3c.jsonl')
+    if os.path.exists(conn_path):
+        os.remove(conn_path)
+    if os.path.exists(book_path):
+        os.remove(book_path)
+    with open(book_path, 'w') as f:
+        f.write(json.dumps({'variant': 'BASE', 'ts': 1788364800000, 'price': 0.3641}) + '\n')
+    orig_conn = tc.CONNECTOR_STATE_PATH
+    orig_book = tc.BOOK_PATH
+    tc.CONNECTOR_STATE_PATH = conn_path
+    tc.BOOK_PATH = book_path
+    orig_stdout = sys.stdout
+    buf = io.StringIO()
+    sys.stdout = buf
+    try:
+        _time.time = lambda: now / 1000.0
+        def fake_fetch(method, url, headers=None, body=None, timeout=30):
+            if '/fapi/v1/positionSide/dual' in url:
+                return {'dualSidePosition': False}
+            if '/fapi/v1/leverage' in url:
+                return {}
+            if '/fapi/v1/marginType' in url:
+                return {}
+            if '/fapi/v2/positionRisk' in url:
+                return [{'symbol': 'CRVUSDT', 'positionAmt': '0.0',
+                         'positionSide': 'LONG', 'markPrice': '0.36',
+                         'marginType': 'cross'}]
+            if '/fapi/v1/openOrders' in url:
+                return []
+            if '/fapi/v1/exchangeInfo' in url:
+                return {'symbols': [{'symbol': 'CRVUSDT', 'filters': [
+                    {'filterType': 'PRICE_FILTER', 'tickSize': '0.0001'},
+                    {'filterType': 'LOT_SIZE', 'stepSize': '0.1'}]}]}
+            if '/fapi/v1/income' in url and 'REALIZED_PNL' in url:
+                return [{'time': now, 'income': '0.0'}]
+            if '/fapi/v1/ticker/bookTicker' in url:
+                return {'bidPrice': '0.3540', 'askPrice': '0.3542'}
+            if '/fapi/v1/order' in url and 'reduceOnly' in url:
+                return {}
+            if '/fapi/v1/order' in url:
+                raise tc.ApiError(-2010, 'would cross')
+            if '/fapi/v1/userTrades' in url:
+                return []
+            if '/fapi/v1/income' in url:
+                return []
+            return {}
+        rc = tc.run_live('k', 's', fake_fetch)
+        out = buf.getvalue()
+        check('FIX3-C: order API error line printed', 'order API error: API error -2010: would cross' in out)
+        check('FIX3-C: clamp note printed', '(clamped from 0.3641 to 0.3541, reason: post-only guard)' in out)
+    finally:
+        sys.stdout = orig_stdout
+        _time.time = orig
+        tc.CONNECTOR_STATE_PATH = orig_conn
+        tc.BOOK_PATH = orig_book
+
+
+# 21. FIX D: float-noise serialization formatter
+def test_fix_d_formatter():
+    check('FIX D: qty 823.9000000000001 @ step 0.1 -> 823.9',
+          tc.format_qty(823.9000000000001, 0.1) == '823.9')
+    check('FIX D: price 0.35340000000000003 @ tick 0.0001 -> 0.3534',
+          tc.format_price(0.35340000000000003, 0.0001) == '0.3534')
+    check('FIX D: qty 100.0 @ step 0.1 -> 100.0',
+          tc.format_qty(100.0, 0.1) == '100.0')
+    check('FIX D: price 0.36 @ tick 0.0001 -> 0.3600',
+          tc.format_price(0.36, 0.0001) == '0.3600')
+
+
 def main():
     test_signature()
     test_rounding()
@@ -371,6 +501,12 @@ def main():
     test_fix_a_no_intent_ref('/tmp/opencode')
     test_fix_b_reconcile_baseline()
     test_fix_c_persistent_error_count('/tmp/opencode')
+    test_fix3_a_setup_error_keeps_last_net('/tmp/opencode')
+    test_fix3_b_gtx_clamp_buy('/tmp/opencode')
+    test_fix3_b_gtx_clamp_sell('/tmp/opencode')
+    test_fix3_b_gtx_clamp_passive('/tmp/opencode')
+    test_fix3_c_order_error_printed('/tmp/opencode')
+    test_fix_d_formatter()
     print('')
     print('RESULT: %d passed, %d failed' % (PASS, FAIL))
     return 0 if FAIL == 0 else 1
