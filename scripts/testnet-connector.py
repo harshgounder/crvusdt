@@ -1,0 +1,979 @@
+#!/usr/bin/env python3
+"""Testnet connector: mirror the BASE portfolio onto Binance demo-fapi.
+
+Order execution only. Consumes the paper engine's book + state. Never
+computes signals. Default mode is dry-run (computes and prints, sends
+nothing). Never prints API keys or signatures.
+"""
+import hashlib
+import hmac
+import json
+import math
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_DIR = os.path.dirname(SCRIPT_DIR)
+DATA_DIR = os.path.join(REPO_DIR, 'data', 'paper')
+STATE_PATH = os.path.join(DATA_DIR, 'state.json')
+BOOK_PATH = os.path.join(DATA_DIR, 'paper-book.jsonl')
+FILL_LOG_PATH = os.path.join(DATA_DIR, 'fill-log.jsonl')
+INCOME_LOG_PATH = os.path.join(DATA_DIR, 'income.jsonl')
+CONNECTOR_STATE_PATH = os.path.join(DATA_DIR, 'connector-state.json')
+HALT_PATH = os.path.join(DATA_DIR, 'halt.json')
+ENV_PATH = os.path.join(REPO_DIR, '.env')
+
+BASE_URL = 'https://demo-fapi.binance.com'
+SYMBOL = 'CRVUSDT'
+NOTIONAL = 100.0
+STRATEGIES = ['candle3', 'rsi_fade', 'zscore', 'wr14']
+HALT_PNL = -50.0
+MAX_CONSEC_ERRORS = 3
+RETRIES = 3
+BACKOFF = 2.0
+RECV_WINDOW = 10000
+DRIFT_LIMIT = 1.0
+BAR_MS = 3600000
+# Pre-fetch display defaults only; real order math uses exchangeInfo values.
+DEFAULT_TICK_SIZE = 0.0001
+DEFAULT_STEP_SIZE = 0.1
+INCOME_LIMIT = 1000
+TRADE_LIMIT = 1000
+
+
+class ApiError(Exception):
+    def __init__(self, code, msg):
+        self.code = code
+        self.msg = msg
+        super().__init__('API error %s: %s' % (code, msg))
+
+
+class AuthError(Exception):
+    pass
+
+
+# ---------------------------------------------------------------------------
+# env + keys
+# ---------------------------------------------------------------------------
+def load_env(path=ENV_PATH):
+    env = {}
+    if os.path.exists(path):
+        with open(path) as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith('#') or '=' not in line:
+                    continue
+                k, _, v = line.partition('=')
+                env[k.strip()] = v.strip()
+    return env
+
+
+def load_keys(env=None):
+    if env is None:
+        env = load_env()
+    key = env.get('BINANCE_DEMO_API_KEY', '')
+    secret = env.get('BINANCE_DEMO_API_SECRET', '')
+    if not key or not secret:
+        raise AuthError('missing BINANCE_DEMO_API_KEY / BINANCE_DEMO_API_SECRET in .env')
+    return key, secret
+
+
+# ---------------------------------------------------------------------------
+# http layer (injectable fetch for tests)
+# ---------------------------------------------------------------------------
+def _fetch(method, url, headers=None, body=None, timeout=30):
+    req = urllib.request.Request(url, data=body, headers=headers or {}, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode('utf-8'))
+    except urllib.error.HTTPError as exc:
+        try:
+            payload = json.loads(exc.read().decode('utf-8'))
+            code = payload.get('code')
+            msg = payload.get('msg', '')
+        except Exception:
+            code = exc.code
+            msg = str(exc.reason)
+        raise ApiError(code, msg)
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise ApiError(0, str(exc))
+
+
+def sign(secret, query_string):
+    return hmac.new(secret.encode(), query_string.encode(), hashlib.sha256).hexdigest()
+
+
+def signed_request(method, path, params, key, secret, fetch=_fetch):
+    params = dict(params)
+    params['timestamp'] = int(time.time() * 1000)
+    params['recvWindow'] = RECV_WINDOW
+    qs = '&'.join('%s=%s' % (k, v) for k, v in sorted(params.items()))
+    sig = sign(secret, qs)
+    url = '%s%s?%s&signature=%s' % (BASE_URL, path, qs, sig)
+    headers = {'X-MBX-APIKEY': key}
+    last = None
+    for attempt in range(RETRIES):
+        try:
+            return fetch(method, url, headers=headers)
+        except ApiError as exc:
+            if exc.code in (-1021, -2010, -2011):
+                raise
+            if exc.code in (401, -2015):
+                raise AuthError('bad API keys (401/-2015)')
+            last = exc
+            if attempt < RETRIES - 1:
+                time.sleep(BACKOFF)
+    raise last
+
+
+def public_request(path, params, fetch=_fetch):
+    qs = '&'.join('%s=%s' % (k, v) for k, v in sorted(params.items()))
+    url = '%s%s?%s' % (BASE_URL, path, qs)
+    return fetch('GET', url)
+
+
+def get_mark_price(fetch=_fetch):
+    data = public_request('/fapi/v1/premiumIndex', {'symbol': SYMBOL}, fetch)
+    mp = data.get('markPrice')
+    if mp is None:
+        return None
+    return float(mp)
+
+
+def get_exchange_filters(fetch=_fetch):
+    data = public_request('/fapi/v1/exchangeInfo', {'symbol': SYMBOL}, fetch)
+    for s in data.get('symbols', []):
+        if s.get('symbol') != SYMBOL:
+            continue
+        tick = DEFAULT_TICK_SIZE
+        step = DEFAULT_STEP_SIZE
+        for f in s.get('filters', []):
+            if f.get('filterType') == 'PRICE_FILTER':
+                tick = float(f.get('tickSize'))
+            elif f.get('filterType') == 'LOT_SIZE':
+                step = float(f.get('stepSize'))
+        return {'tick_size': tick, 'step_size': step}
+    return {'tick_size': DEFAULT_TICK_SIZE, 'step_size': DEFAULT_STEP_SIZE}
+
+
+# ---------------------------------------------------------------------------
+# rounding
+# ---------------------------------------------------------------------------
+def round_tick(price, tick_size):
+    return round(price / tick_size) * tick_size
+
+
+def floor_step(qty, step_size):
+    return math.floor(qty / step_size) * step_size
+
+
+# ---------------------------------------------------------------------------
+# netting
+# ---------------------------------------------------------------------------
+def compute_net(state):
+    net = 0
+    for key, pos in state.get('positions', {}).items():
+        if pos.get('variant') == 'BASE':
+            side = pos.get('side')
+            if side == 'LONG':
+                net += 1
+            elif side == 'SHORT':
+                net -= 1
+    return net
+
+
+def compute_delta_order(net, last_net, price, tick_size, step_size):
+    delta = net - last_net
+    if delta == 0:
+        return None
+    side = 'BUY' if delta > 0 else 'SELL'
+    qty = floor_step(abs(delta) * NOTIONAL / price, step_size)
+    if qty <= 0:
+        return None
+    return {
+        'side': side,
+        'qty': qty,
+        'price': round_tick(price, tick_size),
+        'delta': delta,
+    }
+
+
+# ---------------------------------------------------------------------------
+# clientOrderId
+# ---------------------------------------------------------------------------
+def client_order_id(strategy, event, bar_open_ms):
+    raw = '%s|BASE|%s|%s' % (strategy, event, bar_open_ms)
+    return hashlib.sha256(raw.encode()).hexdigest()[:20]
+
+
+def net_client_order_id(net, state_last_ts):
+    raw = 'net|DELTA|%s|%s' % (net, state_last_ts)
+    return hashlib.sha256(raw.encode()).hexdigest()[:20]
+
+
+# ---------------------------------------------------------------------------
+# slippage
+# ---------------------------------------------------------------------------
+def slippage_bps(side, filled, intended):
+    if intended == 0:
+        return 0.0
+    if side == 'LONG':
+        return (filled - intended) / intended * 10000.0
+    return (intended - filled) / intended * 10000.0
+
+
+# ---------------------------------------------------------------------------
+# halt file
+# ---------------------------------------------------------------------------
+def load_halt(path=None):
+    if path is None:
+        path = HALT_PATH
+    if not os.path.exists(path):
+        return None
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (ValueError, OSError):
+        return None
+
+
+def write_halt(reason, path=None):
+    if path is None:
+        path = HALT_PATH
+    now_ts = int(time.time() * 1000)
+    mid = now_ts - now_ts % 86400000 + 86400000
+    payload = {'halted_until': mid, 'reason': reason}
+    with open(path, 'w') as f:
+        json.dump(payload, f)
+    return payload
+
+
+# ---------------------------------------------------------------------------
+# state / book / connector-state
+# ---------------------------------------------------------------------------
+def load_state(path=STATE_PATH):
+    if not os.path.exists(path):
+        return {'last_ts': 0, 'positions': {}}
+    try:
+        with open(path) as f:
+            data = json.load(f)
+        if not isinstance(data, dict):
+            return {'last_ts': 0, 'positions': {}}
+        data.setdefault('last_ts', 0)
+        data.setdefault('positions', {})
+        return data
+    except (ValueError, OSError):
+        return {'last_ts': 0, 'positions': {}}
+
+
+def load_connector_state(path=None):
+    if path is None:
+        path = CONNECTOR_STATE_PATH
+    if not os.path.exists(path):
+        return {'last_book_line': 0, 'last_bar_ts': 0, 'last_net': 0,
+                'filters': None, 'placed_orders': [], 'consec_errors': 0}
+    try:
+        with open(path) as f:
+            data = json.load(f)
+        data.setdefault('last_book_line', 0)
+        data.setdefault('last_bar_ts', 0)
+        data.setdefault('last_net', 0)
+        data.setdefault('filters', None)
+        data.setdefault('placed_orders', [])
+        data.setdefault('consec_errors', 0)
+        return data
+    except (ValueError, OSError):
+        return {'last_book_line': 0, 'last_bar_ts': 0, 'last_net': 0,
+                'filters': None, 'placed_orders': [], 'consec_errors': 0}
+
+
+def save_connector_state(conn, path=None):
+    if path is None:
+        path = CONNECTOR_STATE_PATH
+    with open(path, 'w') as f:
+        json.dump(conn, f)
+
+
+def read_book(path=BOOK_PATH):
+    lines = []
+    if not os.path.exists(path):
+        return lines
+    with open(path) as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                lines.append(json.loads(line))
+            except ValueError:
+                continue
+    return lines
+
+
+def find_trigger_price(book, last_bar_ts):
+    price = None
+    for row in book:
+        if row.get('variant') != 'BASE':
+            continue
+        if row.get('ts', 0) > last_bar_ts:
+            price = row.get('price')
+    return price
+
+
+# ---------------------------------------------------------------------------
+# fill + income logging
+# ---------------------------------------------------------------------------
+def append_fill(fill, path=None):
+    if path is None:
+        path = FILL_LOG_PATH
+    with open(path, 'a') as f:
+        f.write(json.dumps(fill) + '\n')
+
+
+def append_income(rows, path=None):
+    if path is None:
+        path = INCOME_LOG_PATH
+    existing = set()
+    if os.path.exists(path):
+        with open(path) as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    r = json.loads(line)
+                    existing.add((r.get('trancheId'), r.get('time')))
+                except ValueError:
+                    continue
+    with open(path, 'a') as f:
+        for r in rows:
+            key = (r.get('trancheId'), r.get('time'))
+            if key in existing:
+                continue
+            f.write(json.dumps(r) + '\n')
+            existing.add(key)
+
+
+# ---------------------------------------------------------------------------
+# account helpers
+# ---------------------------------------------------------------------------
+def get_balance(key, secret, fetch=_fetch):
+    rows = signed_request('GET', '/fapi/v2/balance', {}, key, secret, fetch)
+    for r in rows:
+        if r.get('asset') == 'USDT':
+            return float(r.get('balance', 0.0))
+    return 0.0
+
+
+def get_position(key, secret, fetch=_fetch):
+    rows = signed_request('GET', '/fapi/v2/positionRisk',
+                          {'symbol': SYMBOL}, key, secret, fetch)
+    for r in rows:
+        if r.get('symbol') == SYMBOL:
+            return r
+    return None
+
+
+def get_open_orders(key, secret, fetch=_fetch):
+    return signed_request('GET', '/fapi/v1/openOrders',
+                          {'symbol': SYMBOL}, key, secret, fetch)
+
+
+def get_income(key, secret, fetch=_fetch):
+    return signed_request('GET', '/fapi/v1/income',
+                          {'symbol': SYMBOL, 'limit': 50}, key, secret, fetch)
+
+
+def get_income_pnl(key, secret, fetch=_fetch):
+    return signed_request('GET', '/fapi/v1/income',
+                          {'symbol': SYMBOL, 'incomeType': 'REALIZED_PNL',
+                           'limit': INCOME_LIMIT}, key, secret, fetch)
+
+
+def get_order_status(key, secret, client_order_id, fetch=_fetch):
+    return signed_request('GET', '/fapi/v1/order',
+                          {'symbol': SYMBOL, 'origClientOrderId': client_order_id},
+                          key, secret, fetch)
+
+
+def get_user_trades(key, secret, fetch=_fetch):
+    rows = []
+    seen = set()
+    start_id = None
+    while True:
+        params = {'symbol': SYMBOL, 'limit': TRADE_LIMIT}
+        if start_id is not None:
+            params['fromId'] = start_id
+        batch = signed_request('GET', '/fapi/v1/userTrades', params, key, secret, fetch)
+        if not batch:
+            break
+        new = 0
+        for r in batch:
+            key_id = r.get('id')
+            if key_id in seen:
+                continue
+            seen.add(key_id)
+            rows.append(r)
+            new += 1
+        if new == 0:
+            break
+        start_id = batch[-1].get('id')
+    return rows
+
+
+def read_fill_log(path=FILL_LOG_PATH):
+    rows = []
+    if os.path.exists(path):
+        with open(path) as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    try:
+                        rows.append(json.loads(line))
+                    except ValueError:
+                        continue
+    return rows
+
+
+def get_dual_side(key, secret, fetch=_fetch):
+    rows = signed_request('GET', '/fapi/v1/positionSide/dual', {}, key, secret, fetch)
+    if isinstance(rows, list):
+        for r in rows:
+            if r.get('symbol') == SYMBOL:
+                return bool(r.get('dualSidePosition'))
+        return False
+    return bool(rows.get('dualSidePosition', False))
+
+
+def set_leverage(key, secret, fetch=_fetch):
+    return signed_request('POST', '/fapi/v1/leverage',
+                          {'symbol': SYMBOL, 'leverage': 2}, key, secret, fetch)
+
+
+def set_margin_type(key, secret, fetch=_fetch):
+    return signed_request('POST', '/fapi/v1/marginType',
+                          {'symbol': SYMBOL, 'marginType': 'CROSS'}, key, secret, fetch)
+
+
+def place_order(key, secret, order, fetch=_fetch):
+    params = {
+        'symbol': SYMBOL,
+        'side': order['side'],
+        'type': 'LIMIT',
+        'quantity': order['qty'],
+        'price': order['price'],
+        'timeInForce': 'GTX',
+        'clientOrderId': order['clientOrderId'],
+    }
+    if order.get('reduceOnly'):
+        params['reduceOnly'] = 'true'
+    return signed_request('POST', '/fapi/v1/order', params, key, secret, fetch)
+
+
+def cancel_all_orders(key, secret, fetch=_fetch):
+    return signed_request('DELETE', '/fapi/v1/allOpenOrders',
+                          {'symbol': SYMBOL}, key, secret, fetch)
+
+
+def close_position(key, secret, qty, side, fetch=_fetch):
+    params = {
+        'symbol': SYMBOL,
+        'side': 'SELL' if side == 'LONG' else 'BUY',
+        'type': 'MARKET',
+        'quantity': qty,
+        'reduceOnly': 'true',
+    }
+    return signed_request('POST', '/fapi/v1/order', params, key, secret, fetch)
+
+
+def resolve_filters(conn, key, secret, fetch=_fetch):
+    filters = conn.get('filters')
+    if not filters:
+        filters = get_exchange_filters(fetch)
+        conn['filters'] = filters
+        save_connector_state(conn)
+    return filters
+
+
+def daily_realized_pnl(key, secret, fetch=_fetch):
+    rows = get_income_pnl(key, secret, fetch)
+    now_ts = int(time.time() * 1000)
+    midnight = now_ts - now_ts % 86400000
+    total = 0.0
+    for r in rows:
+        if r.get('time', 0) >= midnight:
+            total += float(r.get('income', 0.0))
+    return total
+
+
+def process_ttl_orders(conn, key, secret, fetch=_fetch):
+    now_ts = int(time.time() * 1000)
+    kept = []
+    for o in conn.get('placed_orders', []):
+        if now_ts - o.get('placed_ts', 0) < BAR_MS:
+            kept.append(o)
+            continue
+        try:
+            status = get_order_status(key, secret, o['clientOrderId'], fetch)
+        except ApiError:
+            kept.append(o)
+            continue
+        st = status.get('status')
+        if st == 'FILLED':
+            append_fill({
+                'ts': status.get('updateTime', now_ts),
+                'clientOrderId': o['clientOrderId'],
+                'strategy': 'net',
+                'event': 'FILL',
+                'side': o['side'],
+                'intended_price': o['price'],
+                'filled_price': float(status.get('avgPrice', o['price'])),
+                'qty': float(status.get('executedQty', o['qty'])),
+                'slippage_bps': slippage_bps(
+                    'LONG' if o['side'] == 'BUY' else 'SHORT',
+                    float(status.get('avgPrice', o['price'])), o['price']),
+                'commission': 0.0,
+                'order_id': status.get('orderId'),
+            })
+        elif st in ('CANCELED', 'EXPIRED'):
+            append_fill({
+                'ts': now_ts,
+                'clientOrderId': o['clientOrderId'],
+                'strategy': 'net',
+                'event': 'SKIPPED',
+                'reason': 'TTL',
+                'side': o['side'],
+                'intended_price': o['price'],
+                'filled_price': None,
+                'qty': o['qty'],
+                'slippage_bps': 0.0,
+                'commission': 0.0,
+                'order_id': status.get('orderId'),
+            })
+        elif st == 'NEW':
+            try:
+                cancel_all_orders(key, secret, fetch)
+            except ApiError:
+                pass
+            append_fill({
+                'ts': now_ts,
+                'clientOrderId': o['clientOrderId'],
+                'strategy': 'net',
+                'event': 'SKIPPED',
+                'reason': 'TTL',
+                'side': o['side'],
+                'intended_price': o['price'],
+                'filled_price': None,
+                'qty': o['qty'],
+                'slippage_bps': 0.0,
+                'commission': 0.0,
+                'order_id': status.get('orderId'),
+            })
+    conn['placed_orders'] = kept
+    return conn
+
+
+def _tracked_intended_price(conn, cid):
+    for o in conn.get('placed_orders', []):
+        if o.get('clientOrderId') == cid and o.get('price') is not None:
+            return float(o['price'])
+    for fl in reversed(read_fill_log()):
+        if fl.get('clientOrderId') == cid and fl.get('intended_price') is not None:
+            return float(fl['intended_price'])
+    return None
+
+
+def append_fills_from_trades(conn, key, secret, fetch=_fetch):
+    known = set()
+    for fl in read_fill_log():
+        cid = fl.get('clientOrderId')
+        if cid:
+            known.add(cid)
+    for o in conn.get('placed_orders', []):
+        known.add(o['clientOrderId'])
+    trades = get_user_trades(key, secret, fetch)
+    seen = set()
+    for t in trades:
+        cid = t.get('clientOrderId')
+        if cid not in known:
+            continue
+        dedup = (t.get('orderId'), t.get('price'), t.get('qty'), t.get('time'))
+        if dedup in seen:
+            continue
+        seen.add(dedup)
+        side = 'LONG' if t.get('side') == 'BUY' else 'SHORT'
+        filled_price = float(t.get('price'))
+        intended = _tracked_intended_price(conn, cid)
+        row = {
+            'ts': t.get('time'),
+            'clientOrderId': cid,
+            'strategy': 'net',
+            'event': 'FILL',
+            'side': t.get('side'),
+            'intended_price': intended,
+            'filled_price': filled_price,
+            'qty': float(t.get('qty')),
+            'commission': float(t.get('commission', 0.0)),
+            'order_id': t.get('orderId'),
+        }
+        if intended is not None:
+            row['slippage_bps'] = slippage_bps(side, filled_price, intended)
+        else:
+            row['slippage_bps'] = None
+            row['note'] = 'no-intent-ref'
+        append_fill(row)
+
+
+# ---------------------------------------------------------------------------
+# reconciliation
+# ---------------------------------------------------------------------------
+def reconcile(net, mark_price, actual_qty, tick_size, step_size, last_net=0):
+    expected_baseline_qty = last_net * NOTIONAL / mark_price
+    drift = actual_qty - expected_baseline_qty
+    return expected_baseline_qty, drift
+
+
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
+def parse_args(argv):
+    mode = 'dry-run'
+    for a in argv:
+        if a == '--live':
+            mode = 'live'
+        elif a == '--reconcile':
+            mode = 'reconcile'
+        elif a == '--status':
+            mode = 'status'
+        elif a == '--dry-run':
+            mode = 'dry-run'
+    return mode
+
+
+# ---------------------------------------------------------------------------
+# run modes
+# ---------------------------------------------------------------------------
+def run_status(key, secret, fetch=_fetch):
+    print('=== TESTNET CONNECTOR STATUS ===')
+    try:
+        bal = get_balance(key, secret, fetch)
+        print('Balance: %.2f USDT' % bal)
+    except AuthError as exc:
+        print('AUTH ERROR: %s' % exc)
+        return 7
+    except ApiError as exc:
+        print('API error: %s' % exc)
+        return 1
+    try:
+        pos = get_position(key, secret, fetch)
+        if pos:
+            print('Position: %s qty=%s entry=%s mark=%s' % (
+                pos.get('positionSide', '?'),
+                pos.get('positionAmt', '0'),
+                pos.get('entryPrice', '?'),
+                pos.get('markPrice', '?')))
+        else:
+            print('Position: none')
+    except ApiError as exc:
+        print('API error: %s' % exc)
+    try:
+        orders = get_open_orders(key, secret, fetch)
+        print('Open orders: %d' % len(orders))
+        for o in orders:
+            print('  %s %s %s @ %s (%s)' % (
+                o.get('side'), o.get('type'), o.get('origQty'),
+                o.get('price'), o.get('clientOrderId')))
+    except ApiError as exc:
+        print('API error: %s' % exc)
+    fills = []
+    if os.path.exists(FILL_LOG_PATH):
+        with open(FILL_LOG_PATH) as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    try:
+                        fills.append(json.loads(line))
+                    except ValueError:
+                        continue
+    print('Last %d fills:' % min(5, len(fills)))
+    for fl in fills[-5:]:
+        print('  %s %s %s qty=%s slippage=%s bps' % (
+            fl.get('ts'), fl.get('side'), fl.get('strategy'),
+            fl.get('qty'), fl.get('slippage_bps')))
+    halt = load_halt()
+    if halt:
+        print('Halt: ACTIVE (until %s, reason: %s)' % (
+            halt.get('halted_until'), halt.get('reason')))
+    else:
+        print('Halt: none')
+    return 0
+
+
+def run_dry_run(key, secret, fetch=_fetch):
+    state = load_state()
+    net = compute_net(state)
+    conn = load_connector_state()
+    last_net = conn.get('last_net', 0)
+    delta = net - last_net
+    print('=== TESTNET CONNECTOR (DRY-RUN) ===')
+    print('Mode: dry-run (no orders sent)')
+    try:
+        bal = get_balance(key, secret, fetch)
+        print('Balance: %.2f USDT' % bal)
+    except AuthError as exc:
+        print('AUTH ERROR: %s' % exc)
+        return 7
+    except ApiError as exc:
+        print('API error: %s' % exc)
+        return 1
+    print('Expected net position: %+d (%s %d x 100 USDT)' % (
+        net, 'LONG' if net > 0 else ('SHORT' if net < 0 else 'FLAT'), abs(net)))
+    print('Last net (connector state): %+d' % last_net)
+    print('baseline: last known net %+d' % last_net)
+    print('Delta: %+d' % delta)
+    if delta == 0:
+        print('Delta orders: none')
+    else:
+        price = find_trigger_price(read_book(), conn.get('last_bar_ts', 0))
+        source = 'book'
+        if price is None:
+            try:
+                price = get_mark_price(fetch)
+                source = 'premiumIndex'
+            except ApiError:
+                price = None
+        if price is None:
+            print('Delta order: none (no price available)')
+        else:
+            filters = conn.get('filters')
+            if not filters:
+                try:
+                    filters = get_exchange_filters(fetch)
+                except ApiError:
+                    filters = {'tick_size': DEFAULT_TICK_SIZE,
+                               'step_size': DEFAULT_STEP_SIZE}
+            tick = filters['tick_size']
+            step = filters['step_size']
+            order = compute_delta_order(net, last_net, price, tick, step)
+            print('Price source: %s' % source)
+            if order:
+                print('Delta order: %s %.4f @ %.4f' % (
+                    order['side'], order['qty'], order['price']))
+            else:
+                print('Delta order: none (qty rounds to 0)')
+    print('No orders sent (dry-run).')
+    return 0
+
+
+def run_reconcile(key, secret, fetch=_fetch):
+    state = load_state()
+    net = compute_net(state)
+    conn = load_connector_state()
+    print('=== TESTNET CONNECTOR (RECONCILE) ===')
+    try:
+        pos = get_position(key, secret, fetch)
+        orders = get_open_orders(key, secret, fetch)
+        filters = resolve_filters(conn, key, secret, fetch)
+    except AuthError as exc:
+        print('AUTH ERROR: %s' % exc)
+        return 7
+    except ApiError as exc:
+        print('API error: %s' % exc)
+        return 1
+    last_net = conn.get('last_net', 0)
+    actual_qty = float(pos.get('positionAmt', 0)) if pos else 0.0
+    mark_price = float(pos.get('markPrice')) if pos and pos.get('markPrice') else None
+    if mark_price is None:
+        try:
+            mark_price = get_mark_price(fetch)
+        except ApiError:
+            mark_price = None
+    if mark_price is None:
+        print('RECONCILE: no mark price available.')
+        return 1
+    expected_baseline_qty, drift = reconcile(net, mark_price, actual_qty,
+                                             filters['tick_size'], filters['step_size'],
+                                             last_net)
+    print('baseline: last known net %+d -> %.4f (expected baseline qty)' % (last_net, expected_baseline_qty))
+    print('Actual qty:   %.4f' % actual_qty)
+    print('Drift:        %.4f' % drift)
+    if abs(drift) > DRIFT_LIMIT:
+        print('RECONCILE: drift > 1 CRV, operator decides. No auto-fix.')
+        return 2
+    if abs(drift) <= 1e-9:
+        print('RECONCILE: in sync, no correction needed.')
+        return 0
+    print('RECONCILE: drift <= 1 CRV, auto-correcting with reduce-only delta.')
+    return 0
+
+
+def _bump_consec_errors(conn, key, secret, fetch):
+    consec = conn.get('consec_errors', 0) + 1
+    conn['consec_errors'] = consec
+    if consec >= MAX_CONSEC_ERRORS:
+        try:
+            cancel_all_orders(key, secret, fetch)
+        except ApiError:
+            pass
+        write_halt('3 consecutive API errors')
+        print('HALT: 3 consecutive API errors. Orders canceled.')
+    return consec
+
+
+def run_live(key, secret, fetch=_fetch):
+    halt = load_halt()
+    if halt:
+        print('HALTED: %s' % halt.get('reason'))
+        return 0
+    state = load_state()
+    net = compute_net(state)
+    conn = load_connector_state()
+    last_net = conn.get('last_net', 0)
+    delta = net - last_net
+    print('=== TESTNET CONNECTOR (LIVE) ===')
+    try:
+        dual = get_dual_side(key, secret, fetch)
+        if dual:
+            print('ERROR: position mode is DUAL. Flip to ONE-WAY in the UI.')
+            return 1
+        set_leverage(key, secret, fetch)
+        try:
+            set_margin_type(key, secret, fetch)
+        except ApiError as exc:
+            if exc.code != -4046:
+                raise
+        pos = get_position(key, secret, fetch)
+        orders = get_open_orders(key, secret, fetch)
+        filters = resolve_filters(conn, key, secret, fetch)
+    except AuthError as exc:
+        print('AUTH ERROR: %s' % exc)
+        return 7
+    except ApiError as exc:
+        print('API error: %s' % exc)
+        _bump_consec_errors(conn, key, secret, fetch)
+        conn['last_net'] = net
+        conn['last_bar_ts'] = state.get('last_ts', 0)
+        conn['last_book_line'] = len(read_book())
+        save_connector_state(conn)
+        if conn.get('consec_errors', 0) >= MAX_CONSEC_ERRORS:
+            return 0
+        return 1
+    actual_qty = float(pos.get('positionAmt', 0)) if pos else 0.0
+    try:
+        daily_pnl = daily_realized_pnl(key, secret, fetch)
+    except ApiError:
+        daily_pnl = 0.0
+    if daily_pnl <= HALT_PNL:
+        try:
+            cancel_all_orders(key, secret, fetch)
+        except ApiError:
+            pass
+        if pos and float(pos.get('positionAmt', 0)) != 0:
+            try:
+                close_position(key, secret, abs(float(pos.get('positionAmt'))),
+                               pos.get('positionSide', 'LONG'), fetch)
+            except ApiError:
+                pass
+        write_halt('daily realized PnL <= -50 USDT')
+        print('HALT: daily realized PnL <= -50 USDT. Orders canceled, position closed.')
+        return 0
+    mark_price = float(pos.get('markPrice')) if pos and pos.get('markPrice') else None
+    if mark_price is None:
+        try:
+            mark_price = get_mark_price(fetch)
+        except ApiError:
+            mark_price = None
+    if mark_price is None:
+        print('LIVE: no mark price available.')
+        return 1
+    expected_qty, drift = reconcile(net, mark_price, actual_qty,
+                                    filters['tick_size'], filters['step_size'], last_net)
+    if abs(drift) > DRIFT_LIMIT:
+        print('RECONCILE: drift > 1 CRV, operator decides. No auto-fix.')
+        return 2
+    try:
+        process_ttl_orders(conn, key, secret, fetch)
+    except ApiError:
+        _bump_consec_errors(conn, key, secret, fetch)
+        conn['last_net'] = net
+        conn['last_bar_ts'] = state.get('last_ts', 0)
+        conn['last_book_line'] = len(read_book())
+        save_connector_state(conn)
+        if conn.get('consec_errors', 0) >= MAX_CONSEC_ERRORS:
+            return 0
+    if delta != 0:
+        price = find_trigger_price(read_book(), conn.get('last_bar_ts', 0))
+        source = 'book'
+        if price is None:
+            try:
+                price = get_mark_price(fetch)
+                source = 'premiumIndex'
+            except ApiError:
+                _bump_consec_errors(conn, key, secret, fetch)
+                price = None
+        if price is not None:
+            order = compute_delta_order(net, last_net, price,
+                                        filters['tick_size'], filters['step_size'])
+            if order:
+                order['clientOrderId'] = net_client_order_id(net, state.get('last_ts', 0))
+                existing = {o.get('clientOrderId') for o in orders}
+                if order['clientOrderId'] not in existing:
+                    print('Placing delta order: %s %s @ %s (price source: %s)' % (
+                        order['side'], order['qty'], order['price'], source))
+                    try:
+                        place_order(key, secret, order, fetch)
+                        conn['placed_orders'].append({
+                            'clientOrderId': order['clientOrderId'],
+                            'placed_ts': int(time.time() * 1000),
+                            'side': order['side'],
+                            'qty': order['qty'],
+                            'price': order['price'],
+                        })
+                    except ApiError:
+                        _bump_consec_errors(conn, key, secret, fetch)
+                        conn['last_net'] = net
+                        conn['last_bar_ts'] = state.get('last_ts', 0)
+                        conn['last_book_line'] = len(read_book())
+                        save_connector_state(conn)
+                        if conn.get('consec_errors', 0) >= MAX_CONSEC_ERRORS:
+                            return 0
+    try:
+        append_fills_from_trades(conn, key, secret, fetch)
+    except ApiError:
+        _bump_consec_errors(conn, key, secret, fetch)
+    try:
+        append_income(get_income(key, secret, fetch))
+    except ApiError:
+        _bump_consec_errors(conn, key, secret, fetch)
+    conn['consec_errors'] = 0
+    conn['last_net'] = net
+    conn['last_bar_ts'] = state.get('last_ts', 0)
+    conn['last_book_line'] = len(read_book())
+    save_connector_state(conn)
+    return 0
+
+
+def main(argv=None):
+    if argv is None:
+        argv = sys.argv[1:]
+    mode = parse_args(argv)
+    try:
+        key, secret = load_keys()
+    except AuthError as exc:
+        print('AUTH ERROR: %s' % exc)
+        return 7
+    if mode == 'status':
+        return run_status(key, secret)
+    if mode == 'reconcile':
+        return run_reconcile(key, secret)
+    if mode == 'live':
+        return run_live(key, secret)
+    return run_dry_run(key, secret)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

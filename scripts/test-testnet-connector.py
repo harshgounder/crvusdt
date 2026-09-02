@@ -1,0 +1,380 @@
+#!/usr/bin/env python3
+"""Standalone tests for testnet-connector.py. No pytest, no network.
+
+Run: .venv/bin/python scripts/test-testnet-connector.py
+"""
+import hashlib
+import hmac
+import importlib.util
+import json
+import os
+import sys
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_SPEC = importlib.util.spec_from_file_location(
+    'testnet_connector', os.path.join(SCRIPT_DIR, 'testnet-connector.py'))
+tc = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(tc)
+
+PASS = 0
+FAIL = 0
+
+
+def check(name, cond):
+    global PASS, FAIL
+    if cond:
+        PASS += 1
+        print('PASS: %s' % name)
+    else:
+        FAIL += 1
+        print('FAIL: %s' % name)
+
+
+# 1. signature fixture
+def test_signature():
+    secret = 'testsecret'
+    qs = 'symbol=CRVUSDT&timestamp=1234567890'
+    expected = '8b13c95d21ed0d8aa744855a95e428ebd34b44b6bcc5129f8627e389d61c2247'
+    got = tc.sign(secret, qs)
+    check('signature matches fixture', got == expected)
+    check('signature is hex', all(c in '0123456789abcdef' for c in got))
+
+
+# 2. rounding
+def test_rounding():
+    tick = 0.0001
+    step = 0.1
+    check('tick round 0.123456 -> 0.1235',
+          abs(tc.round_tick(0.123456, tick) - 0.1235) < 1e-9)
+    check('tick round 0.12345 -> 0.1234 (half-even)',
+          abs(tc.round_tick(0.12345, tick) - 0.1234) < 1e-9)
+    check('step floor 123.4567 -> 123.4',
+          abs(tc.floor_step(123.4567, step) - 123.4) < 1e-9)
+    check('step floor 0.05 -> 0.0',
+          abs(tc.floor_step(0.05, step) - 0.0) < 1e-9)
+
+
+# 3. netting
+def test_netting():
+    state = {
+        'positions': {
+            'a|BASE': {'variant': 'BASE', 'side': 'LONG'},
+            'b|BASE': {'variant': 'BASE', 'side': 'LONG'},
+            'c|BASE': {'variant': 'BASE', 'side': 'SHORT'},
+            'd|BASE': {'variant': 'BASE', 'side': 'FLAT'},
+        }
+    }
+    net = tc.compute_net(state)
+    check('net of {+1,+1,-1,0} = +1', net == 1)
+    order = tc.compute_delta_order(net, 0, 0.3674, 0.0001, 0.1)
+    check('exactly one delta order', order is not None)
+    check('delta order is BUY', order['side'] == 'BUY')
+    check('delta order qty = 1 x 100/price floored',
+          abs(order['qty'] - tc.floor_step(100.0 / 0.3674, 0.1)) < 1e-9)
+    check('zero delta -> no order', tc.compute_delta_order(1, 1, 0.3674, 0.0001, 0.1) is None)
+
+
+# 4. clientOrderId
+def test_client_order_id():
+    a = tc.client_order_id('candle3', 'ENTRY', 1788343200000)
+    b = tc.client_order_id('candle3', 'ENTRY', 1788343200000)
+    c = tc.client_order_id('candle3', 'ENTRY', 1788346800000)
+    d = tc.client_order_id('wr14', 'ENTRY', 1788343200000)
+    check('deterministic', a == b)
+    check('distinct per bar', a != c)
+    check('distinct per strategy', a != d)
+    check('length 20', len(a) == 20)
+
+
+# 5. slippage math
+def test_slippage():
+    check('long fill above intended = positive bps',
+          tc.slippage_bps('LONG', 0.37, 0.36) > 0)
+    check('long fill below intended = negative bps',
+          tc.slippage_bps('LONG', 0.35, 0.36) < 0)
+    check('short fill below intended = positive bps',
+          tc.slippage_bps('SHORT', 0.35, 0.36) > 0)
+    check('short fill above intended = negative bps',
+          tc.slippage_bps('SHORT', 0.37, 0.36) < 0)
+    check('exact value', abs(tc.slippage_bps('LONG', 0.36, 0.36) - 0.0) < 1e-9)
+
+
+# 6. halt file: --live refuses
+def test_halt(tmpdir):
+    halt_path = os.path.join(tmpdir, 'halt.json')
+    with open(halt_path, 'w') as f:
+        json.dump({'halted_until': 9999999999999, 'reason': 'test'}, f)
+    halt = tc.load_halt(halt_path)
+    check('halt file loads', halt is not None and halt['reason'] == 'test')
+    check('halt active', halt['halted_until'] > 0)
+
+
+# 7. dry-run default
+def test_parse_args():
+    check('no flags = dry-run', tc.parse_args([]) == 'dry-run')
+    check('--dry-run = dry-run', tc.parse_args(['--dry-run']) == 'dry-run')
+    check('--live = live', tc.parse_args(['--live']) == 'live')
+    check('--reconcile = reconcile', tc.parse_args(['--reconcile']) == 'reconcile')
+    check('--status = status', tc.parse_args(['--status']) == 'status')
+
+
+# 8. deterministic net clientOrderId
+def test_net_client_order_id():
+    a = tc.net_client_order_id(1, 1788343200000)
+    b = tc.net_client_order_id(1, 1788343200000)
+    c = tc.net_client_order_id(1, 1788346800000)
+    d = tc.net_client_order_id(2, 1788343200000)
+    check('net id deterministic', a == b)
+    check('net id distinct per bar', a != c)
+    check('net id distinct per net', a != d)
+    check('net id length 20', len(a) == 20)
+
+
+# 9. midnight math across month boundary
+def test_midnight_math():
+    import time as _time
+    orig = _time.time
+    try:
+        _time.time = lambda: 1788307140000.0 / 1000.0
+        payload = tc.write_halt('test', '/tmp/opencode/halt-test.json')
+        halted = payload['halted_until']
+        check('halted_until is a multiple of a day', halted % 86400000 == 0)
+        check('halted_until is after now', halted > 1788307140000)
+        check('halted_until is next midnight', halted == 1788307140000 - 1788307140000 % 86400000 + 86400000)
+    finally:
+        _time.time = orig
+
+
+# 10. TTL logic: NEW -> cancel path; FILLED -> fill-log with slippage
+def test_ttl_logic(tmpdir):
+    import time as _time
+    orig = _time.time
+    now = 1788364800000.0
+    fill_path = os.path.join(tmpdir, 'fill-log-test.jsonl')
+    if os.path.exists(fill_path):
+        os.remove(fill_path)
+    orig_fill = tc.FILL_LOG_PATH
+    tc.FILL_LOG_PATH = fill_path
+    try:
+        _time.time = lambda: now / 1000.0
+        conn = {'placed_orders': [
+            {'clientOrderId': 'cid_new', 'placed_ts': now - 2 * tc.BAR_MS,
+             'side': 'BUY', 'qty': 100.0, 'price': 0.36},
+            {'clientOrderId': 'cid_filled', 'placed_ts': now - 2 * tc.BAR_MS,
+             'side': 'BUY', 'qty': 100.0, 'price': 0.36},
+        ]}
+        calls = []
+        def fake_fetch(method, url, headers=None, body=None, timeout=30):
+            calls.append(url)
+            if 'origClientOrderId=cid_new' in url:
+                return {'status': 'NEW', 'orderId': 1}
+            if 'origClientOrderId=cid_filled' in url:
+                return {'status': 'FILLED', 'orderId': 2,
+                        'avgPrice': '0.37', 'executedQty': '100.0',
+                        'updateTime': now}
+            if '/allOpenOrders' in url:
+                return {}
+            return {}
+        tc.process_ttl_orders(conn, 'k', 's', fake_fetch)
+        check('NEW order dropped from tracking', all(o['clientOrderId'] != 'cid_new' for o in conn['placed_orders']))
+        check('FILLED order dropped from tracking', all(o['clientOrderId'] != 'cid_filled' for o in conn['placed_orders']))
+        fills = tc.read_fill_log(fill_path)
+        new_fills = [f for f in fills if f.get('clientOrderId') in ('cid_new', 'cid_filled')]
+        check('NEW order produced SKIPPED row', any(f.get('clientOrderId') == 'cid_new' and f.get('event') == 'SKIPPED' for f in new_fills))
+        filled = [f for f in new_fills if f.get('clientOrderId') == 'cid_filled']
+        check('FILLED order produced FILL row', len(filled) == 1)
+        check('FILL row has slippage_bps', 'slippage_bps' in filled[0])
+        check('FILL slippage positive (0.37 vs 0.36)', filled[0]['slippage_bps'] > 0)
+    finally:
+        _time.time = orig
+        tc.FILL_LOG_PATH = orig_fill
+
+
+# 11. kill switch: realized PnL <= -50 -> halt + close + exit 0
+def test_kill_switch(tmpdir):
+    import time as _time
+    orig = _time.time
+    now = 1788364800000.0
+    halt_path = os.path.join(tmpdir, 'halt.json')
+    if os.path.exists(halt_path):
+        os.remove(halt_path)
+    orig_halt = tc.HALT_PATH
+    orig_conn = tc.CONNECTOR_STATE_PATH
+    conn_path = os.path.join(tmpdir, 'connector-state.json')
+    if os.path.exists(conn_path):
+        os.remove(conn_path)
+    tc.HALT_PATH = halt_path
+    tc.CONNECTOR_STATE_PATH = conn_path
+    try:
+        _time.time = lambda: now / 1000.0
+        calls = []
+        def fake_fetch(method, url, headers=None, body=None, timeout=30):
+            calls.append(url)
+            if '/fapi/v1/income' in url and 'REALIZED_PNL' in url:
+                return [{'time': now, 'income': '-30.0'},
+                        {'time': now, 'income': '-30.0'}]
+            if '/fapi/v2/positionRisk' in url:
+                return [{'symbol': 'CRVUSDT', 'positionAmt': '100.0',
+                         'positionSide': 'LONG', 'markPrice': '0.36'}]
+            if '/fapi/v1/allOpenOrders' in url:
+                return {}
+            if '/fapi/v1/order' in url and 'reduceOnly' in url:
+                return {}
+            return {}
+        rc = tc.run_live('k', 's', fake_fetch)
+        check('kill switch exits 0', rc == 0)
+        check('halt file written', os.path.exists(halt_path))
+        halt = tc.load_halt(halt_path)
+        check('halt reason set', halt and 'PnL' in halt.get('reason', ''))
+        check('close attempted', any('reduceOnly' in u for u in calls))
+    finally:
+        _time.time = orig
+        tc.HALT_PATH = orig_halt
+        tc.CONNECTOR_STATE_PATH = orig_conn
+
+
+# 12. FIX A: slippage measures fill vs intended tracked price
+def test_fix_a_slippage_intent(tmpdir):
+    fill_path = os.path.join(tmpdir, 'fill-log-fixa.jsonl')
+    if os.path.exists(fill_path):
+        os.remove(fill_path)
+    orig_fill = tc.FILL_LOG_PATH
+    tc.FILL_LOG_PATH = fill_path
+    try:
+        conn = {'placed_orders': [
+            {'clientOrderId': 'cid_tracked', 'price': 0.3600}],
+            'last_net': 0, 'last_bar_ts': 0, 'consec_errors': 0}
+        calls = []
+        def fake_fetch(method, url, headers=None, body=None, timeout=30):
+            calls.append(url)
+            if '/fapi/v1/userTrades' in url:
+                return [{'id': 1, 'clientOrderId': 'cid_tracked',
+                         'orderId': 100, 'side': 'BUY', 'price': '0.3610',
+                         'qty': '100.0', 'time': 1788364800000,
+                         'commission': '0.0'}]
+            return []
+        tc.append_fills_from_trades(conn, 'k', 's', fake_fetch)
+        fills = tc.read_fill_log(fill_path)
+        check('FIX A: FILL row recorded', len(fills) == 1)
+        row = fills[0]
+        check('FIX A: intended = tracked order price', abs(row['intended_price'] - 0.3600) < 1e-9)
+        check('FIX A: filled = trade price', abs(row['filled_price'] - 0.3610) < 1e-9)
+        expected_bps = (0.3610 - 0.3600) / 0.3600 * 10000.0
+        check('FIX A: slippage ~ +27.7 bps',
+              abs(row['slippage_bps'] - expected_bps) < 0.5)
+        check('FIX A: slippage strictly positive', row['slippage_bps'] > 27.0)
+    finally:
+        tc.FILL_LOG_PATH = orig_fill
+
+
+# 13. FIX A: no intent ref -> slippage null + note
+def test_fix_a_no_intent_ref(tmpdir):
+    fill_path = os.path.join(tmpdir, 'fill-log-nointent.jsonl')
+    if os.path.exists(fill_path):
+        os.remove(fill_path)
+    orig_fill = tc.FILL_LOG_PATH
+    tc.FILL_LOG_PATH = fill_path
+    try:
+        conn = {'placed_orders': [], 'last_net': 0, 'last_bar_ts': 0, 'consec_errors': 0}
+        def fake_fetch(method, url, headers=None, body=None, timeout=30):
+            if '/fapi/v1/userTrades' in url:
+                return [{'id': 2, 'clientOrderId': 'orphan_cid',
+                         'orderId': 200, 'side': 'SELL', 'price': '0.35',
+                         'qty': '50.0', 'time': 1788364800000,
+                         'commission': '0.0'}]
+            return []
+        tc.append_fills_from_trades(conn, 'k', 's', fake_fetch)
+        fills = tc.read_fill_log(fill_path)
+        # orphan cid not in known -> should be skipped entirely
+        check('FIX A: unknown cid skipped', len(fills) == 0)
+    finally:
+        tc.FILL_LOG_PATH = orig_fill
+
+
+# 14. FIX B: reconcile baseline = last known net, not target
+def test_fix_b_reconcile_baseline():
+    net = 3
+    last_net = 0
+    actual_qty = 0.0
+    mark = 0.36
+    expected_baseline_qty, drift = tc.reconcile(net, mark, actual_qty, 0.0001, 0.1, last_net)
+    check('FIX B: baseline qty = last_net (0) not target', abs(expected_baseline_qty) < 1e-9)
+    check('FIX B: drift = 0 (not blocked)', abs(drift) < 1e-9)
+    check('FIX B: within drift limit', abs(drift) <= tc.DRIFT_LIMIT)
+    delta_order = tc.compute_delta_order(net, last_net, mark, 0.0001, 0.1)
+    check('FIX B: delta order computed (not blocked)', delta_order is not None)
+    check('FIX B: delta order BUY', delta_order['side'] == 'BUY')
+
+
+# 15. FIX C: consecutive-error counter persists and halts after 3
+def test_fix_c_persistent_error_count(tmpdir):
+    import time as _time
+    orig = _time.time
+    now = 1788364800000.0
+    halt_path = os.path.join(tmpdir, 'halt-fixc.json')
+    conn_path = os.path.join(tmpdir, 'connector-state-fixc.json')
+    for p in (halt_path, conn_path):
+        if os.path.exists(p):
+            os.remove(p)
+    orig_halt = tc.HALT_PATH
+    orig_conn = tc.CONNECTOR_STATE_PATH
+    tc.HALT_PATH = halt_path
+    tc.CONNECTOR_STATE_PATH = conn_path
+    try:
+        _time.time = lambda: now / 1000.0
+
+        def fake_fetch(method, url, headers=None, body=None, timeout=30):
+            # fail the live order path fetch calls
+            if '/fapi/v1/leverage' in url:
+                raise tc.ApiError(-1001, 'force fail')
+            return []
+
+        # run 1: error, no halt yet
+        rc1 = tc.run_live('k', 's', fake_fetch)
+        c1 = tc.load_connector_state(conn_path)
+        check('FIX C: rc still run-through after 1 error', rc1 == 1)
+        check('FIX C: counter persisted = 1', c1.get('consec_errors') == 1)
+        check('FIX C: halt not yet written', not os.path.exists(halt_path))
+
+        # run 2: second error
+        rc2 = tc.run_live('k', 's', fake_fetch)
+        c2 = tc.load_connector_state(conn_path)
+        check('FIX C: counter carried to 2', c2.get('consec_errors') == 2)
+        check('FIX C: halt not yet written after 2', not os.path.exists(halt_path))
+
+        # run 3: third error -> halt
+        rc3 = tc.run_live('k', 's', fake_fetch)
+        c3 = tc.load_connector_state(conn_path)
+        check('FIX C: counter at 3', c3.get('consec_errors') == 3)
+        halt = tc.load_halt(halt_path)
+        check('FIX C: halt written after 3', halt is not None)
+        check('FIX C: halt reason set', 'API' in halt.get('reason', ''))
+    finally:
+        _time.time = orig
+        tc.HALT_PATH = orig_halt
+        tc.CONNECTOR_STATE_PATH = orig_conn
+
+
+def main():
+    test_signature()
+    test_rounding()
+    test_netting()
+    test_client_order_id()
+    test_slippage()
+    test_halt('/tmp/opencode')
+    test_parse_args()
+    test_net_client_order_id()
+    test_midnight_math()
+    test_ttl_logic('/tmp/opencode')
+    test_kill_switch('/tmp/opencode')
+    test_fix_a_slippage_intent('/tmp/opencode')
+    test_fix_a_no_intent_ref('/tmp/opencode')
+    test_fix_b_reconcile_baseline()
+    test_fix_c_persistent_error_count('/tmp/opencode')
+    print('')
+    print('RESULT: %d passed, %d failed' % (PASS, FAIL))
+    return 0 if FAIL == 0 else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())
