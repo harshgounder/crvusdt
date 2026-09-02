@@ -580,6 +580,156 @@ def test_fix5_b_1102_isolated_exit1(tmpdir):
         tc.CONNECTOR_STATE_PATH = orig_conn
 
 
+# 24. FIX6-A: -2013 + userTrades 2 matching fills -> FILL row with VWAP
+def test_fix6_a_archived_filled(tmpdir):
+    import time as _time
+    orig = _time.time
+    now = 1788364800000.0
+    fill_path = os.path.join(tmpdir, 'fill-log-fix6a.jsonl')
+    if os.path.exists(fill_path):
+        os.remove(fill_path)
+    orig_fill = tc.FILL_LOG_PATH
+    tc.FILL_LOG_PATH = fill_path
+    try:
+        _time.time = lambda: now / 1000.0
+        conn = {'placed_orders': [
+            {'clientOrderId': 'cid_arch', 'placed_ts': now - 2 * tc.BAR_MS,
+             'side': 'BUY', 'qty': 100.0, 'price': 0.36}]}
+        calls = []
+        def fake_fetch(method, url, headers=None, body=None, timeout=30):
+            calls.append(url)
+            if 'origClientOrderId=cid_arch' in url:
+                raise tc.ApiError(-2013, 'Order does not exist')
+            if '/fapi/v1/userTrades' in url:
+                return [{'id': 1, 'clientOrderId': 'cid_arch', 'orderId': 7,
+                         'side': 'BUY', 'price': '0.35', 'qty': '40.0',
+                         'time': now, 'commission': '0.01'},
+                        {'id': 2, 'clientOrderId': 'cid_arch', 'orderId': 7,
+                         'side': 'BUY', 'price': '0.37', 'qty': '60.0',
+                         'time': now, 'commission': '0.02'}]
+            return []
+        tc.process_ttl_orders(conn, 'k', 's', fake_fetch)
+        check('FIX6-A: placed_orders emptied', len(conn['placed_orders']) == 0)
+        fills = tc.read_fill_log(fill_path)
+        check('FIX6-A: one FILL row', len(fills) == 1)
+        row = fills[0]
+        check('FIX6-A: event FILL', row['event'] == 'FILL')
+        check('FIX6-A: qty = sum (100)', abs(row['qty'] - 100.0) < 1e-9)
+        vwap = (0.35 * 40.0 + 0.37 * 60.0) / 100.0
+        check('FIX6-A: filled_price = VWAP', abs(row['filled_price'] - vwap) < 1e-9)
+        check('FIX6-A: intended_price = tracked price', abs(row['intended_price'] - 0.36) < 1e-9)
+        check('FIX6-A: commission = sum', abs(row['commission'] - 0.03) < 1e-9)
+        expected_bps = (vwap - 0.36) / 0.36 * 10000.0
+        check('FIX6-A: slippage_bps correct', abs(row['slippage_bps'] - expected_bps) < 0.5)
+    finally:
+        _time.time = orig
+        tc.FILL_LOG_PATH = orig_fill
+
+
+# 25. FIX6-B: -2013 + no matching trades -> SKIPPED ARCHIVED_NO_FILLS
+def test_fix6_b_archived_no_fills(tmpdir):
+    import time as _time
+    orig = _time.time
+    now = 1788364800000.0
+    fill_path = os.path.join(tmpdir, 'fill-log-fix6b.jsonl')
+    if os.path.exists(fill_path):
+        os.remove(fill_path)
+    orig_fill = tc.FILL_LOG_PATH
+    tc.FILL_LOG_PATH = fill_path
+    try:
+        _time.time = lambda: now / 1000.0
+        conn = {'placed_orders': [
+            {'clientOrderId': 'cid_arch2', 'placed_ts': now - 2 * tc.BAR_MS,
+             'side': 'SELL', 'qty': 50.0, 'price': 0.40}]}
+        def fake_fetch(method, url, headers=None, body=None, timeout=30):
+            if 'origClientOrderId=cid_arch2' in url:
+                raise tc.ApiError(-2013, 'Order does not exist')
+            if '/fapi/v1/userTrades' in url:
+                return [{'id': 9, 'clientOrderId': 'other_cid', 'orderId': 8,
+                         'side': 'SELL', 'price': '0.40', 'qty': '50.0',
+                         'time': now, 'commission': '0.0'}]
+            return []
+        tc.process_ttl_orders(conn, 'k', 's', fake_fetch)
+        check('FIX6-B: placed_orders emptied', len(conn['placed_orders']) == 0)
+        fills = tc.read_fill_log(fill_path)
+        check('FIX6-B: one SKIPPED row', len(fills) == 1)
+        row = fills[0]
+        check('FIX6-B: event SKIPPED', row['event'] == 'SKIPPED')
+        check('FIX6-B: reason ARCHIVED_NO_FILLS', row['reason'] == 'ARCHIVED_NO_FILLS')
+        check('FIX6-B: filled_price None', row['filled_price'] is None)
+    finally:
+        _time.time = orig
+        tc.FILL_LOG_PATH = orig_fill
+
+
+# 26. FIX6-C: mirror in sync -> no order, last_net advances, exit 0
+def test_fix6_c_mirror_in_sync(tmpdir):
+    import io
+    import time as _time
+    orig = _time.time
+    now = 1788364800000.0
+    conn_path = os.path.join(tmpdir, 'connector-state-fix6c.json')
+    book_path = os.path.join(tmpdir, 'paper-book-fix6c.jsonl')
+    for p in (conn_path, book_path):
+        if os.path.exists(p):
+            os.remove(p)
+    with open(book_path, 'w') as f:
+        f.write(json.dumps({'variant': 'BASE', 'ts': now, 'price': 0.36}) + '\n')
+    orig_conn = tc.CONNECTOR_STATE_PATH
+    orig_book = tc.BOOK_PATH
+    tc.CONNECTOR_STATE_PATH = conn_path
+    tc.BOOK_PATH = book_path
+    orig_stdout = sys.stdout
+    buf = io.StringIO()
+    sys.stdout = buf
+    try:
+        _time.time = lambda: now / 1000.0
+        tc.save_connector_state({'last_book_line': 0, 'last_bar_ts': 0,
+                                 'last_net': 0, 'filters': None,
+                                 'placed_orders': [], 'consec_errors': 0}, conn_path)
+        placed = []
+        def fake_fetch(method, url, headers=None, body=None, timeout=30):
+            if '/fapi/v1/positionSide/dual' in url:
+                return {'dualSidePosition': False}
+            if '/fapi/v1/leverage' in url:
+                return {}
+            if '/fapi/v1/marginType' in url:
+                return {}
+            if '/fapi/v2/positionRisk' in url:
+                return [{'symbol': 'CRVUSDT',
+                         'positionAmt': '%.4f' % (3 * tc.NOTIONAL / 0.36),
+                         'positionSide': 'LONG', 'markPrice': '0.36',
+                         'marginType': 'cross'}]
+            if '/fapi/v1/openOrders' in url:
+                return []
+            if '/fapi/v1/exchangeInfo' in url:
+                return {'symbols': [{'symbol': 'CRVUSDT', 'filters': [
+                    {'filterType': 'PRICE_FILTER', 'tickSize': '0.0001'},
+                    {'filterType': 'LOT_SIZE', 'stepSize': '0.1'}]}]}
+            if '/fapi/v1/income' in url and 'REALIZED_PNL' in url:
+                return [{'time': now, 'income': '0.0'}]
+            if '/fapi/v1/order' in url:
+                placed.append(url)
+                return {}
+            if '/fapi/v1/userTrades' in url:
+                return []
+            if '/fapi/v1/income' in url:
+                return []
+            return {}
+        rc = tc.run_live('k', 's', fake_fetch)
+        c = tc.load_connector_state(conn_path)
+        out = buf.getvalue()
+        check('FIX6-C: no order placed', len(placed) == 0)
+        check('FIX6-C: last_net advanced to 3', c.get('last_net') == 3)
+        check('FIX6-C: exit 0', rc == 0)
+        check('FIX6-C: sync message printed', 'mirror in sync' in out)
+    finally:
+        sys.stdout = orig_stdout
+        _time.time = orig
+        tc.CONNECTOR_STATE_PATH = orig_conn
+        tc.BOOK_PATH = orig_book
+
+
 def main():
     test_signature()
     test_rounding()
@@ -604,6 +754,9 @@ def main():
     test_fix_d_formatter()
     test_fix5_a_1102_cross_soft_success('/tmp/opencode')
     test_fix5_b_1102_isolated_exit1('/tmp/opencode')
+    test_fix6_a_archived_filled('/tmp/opencode')
+    test_fix6_b_archived_no_fills('/tmp/opencode')
+    test_fix6_c_mirror_in_sync('/tmp/opencode')
     print('')
     print('RESULT: %d passed, %d failed' % (PASS, FAIL))
     return 0 if FAIL == 0 else 1

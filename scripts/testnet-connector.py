@@ -559,7 +559,52 @@ def process_ttl_orders(conn, key, secret, fetch=_fetch):
             continue
         try:
             status = get_order_status(key, secret, o['clientOrderId'], fetch)
-        except ApiError:
+        except ApiError as exc:
+            if exc.code == -2013:
+                try:
+                    trades = get_user_trades(key, secret, fetch)
+                except ApiError:
+                    kept.append(o)
+                    continue
+                matching = [t for t in trades
+                            if t.get('clientOrderId') == o['clientOrderId']]
+                if matching:
+                    total_qty = sum(float(t.get('qty', 0.0)) for t in matching)
+                    vwap = (sum(float(t.get('price', 0.0)) * float(t.get('qty', 0.0))
+                                for t in matching) / total_qty
+                            if total_qty else float(o['price']))
+                    commission = sum(float(t.get('commission', 0.0)) for t in matching)
+                    append_fill({
+                        'ts': now_ts,
+                        'clientOrderId': o['clientOrderId'],
+                        'strategy': 'net',
+                        'event': 'FILL',
+                        'side': o['side'],
+                        'intended_price': o['price'],
+                        'filled_price': vwap,
+                        'qty': total_qty,
+                        'slippage_bps': slippage_bps(
+                            'LONG' if o['side'] == 'BUY' else 'SHORT',
+                            vwap, o['price']),
+                        'commission': commission,
+                        'order_id': matching[0].get('orderId'),
+                    })
+                else:
+                    append_fill({
+                        'ts': now_ts,
+                        'clientOrderId': o['clientOrderId'],
+                        'strategy': 'net',
+                        'event': 'SKIPPED',
+                        'reason': 'ARCHIVED_NO_FILLS',
+                        'side': o['side'],
+                        'intended_price': o['price'],
+                        'filled_price': None,
+                        'qty': o['qty'],
+                        'slippage_bps': 0.0,
+                        'commission': 0.0,
+                        'order_id': None,
+                    })
+                continue
             kept.append(o)
             continue
         st = status.get('status')
@@ -946,11 +991,11 @@ def run_live(key, secret, fetch=_fetch):
     if mark_price is None:
         print('LIVE: no mark price available.')
         return 1
-    expected_qty, drift = reconcile(net, mark_price, actual_qty,
-                                    filters['tick_size'], filters['step_size'], last_net)
-    if abs(drift) > DRIFT_LIMIT:
-        print('RECONCILE: drift > 1 CRV, operator decides. No auto-fix.')
-        return 2
+    expected_net_qty = net * NOTIONAL / mark_price
+    cid = net_client_order_id(net, state.get('last_ts', 0))
+    # resolve archived/tracked orders FIRST so terminal-state detection
+    # sees reality (found live: TTL bookkeeping ran after the sync check,
+    # leaving a stale tracking entry that blocked mirror-in-sync forever)
     try:
         process_ttl_orders(conn, key, secret, fetch)
     except ApiError as exc:
@@ -958,6 +1003,17 @@ def run_live(key, secret, fetch=_fetch):
         rc = _save_error_state(conn, key, secret, fetch)
         if rc == 0:
             return 0
+    if (delta != 0 and abs(actual_qty - expected_net_qty) <= 1.0
+            and _orders_terminal(conn, cid)):
+        conn['last_net'] = net
+        last_net = net
+        print('mirror in sync, advancing state')
+        delta = 0
+    expected_qty, drift = reconcile(net, mark_price, actual_qty,
+                                    filters['tick_size'], filters['step_size'], last_net)
+    if abs(drift) > DRIFT_LIMIT:
+        print('RECONCILE: drift > 1 CRV, operator decides. No auto-fix.')
+        return 2
     if delta != 0:
         price = find_trigger_price(read_book(), conn.get('last_bar_ts', 0))
         source = 'book'
