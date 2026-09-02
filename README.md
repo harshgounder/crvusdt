@@ -78,7 +78,8 @@ family. CRV's only survivors are the zoo's 4 mean-reversion edges.
 - Tranches 12-30: 2004 cells, 68 artifact positives (FINDINGS-16..34)
 - Per-tranche: MONSTER-HUNT-FINDINGS-NN.md + RESEARCH-NOTES-TNN.md +
   results/sweep-tNN/trancheNN-sweep.csv
-- Next: tranche 31 (4201-4300). See CONTINUATION-20260814.md.
+- Next: tranche 31 (4201-4300: CDL candle-pattern block, 31
+  kline-computable + 69 needs-other-data). See CONTINUATION-20260814.md.
 
 ## REPO MAP
 
@@ -104,7 +105,14 @@ family. CRV's only survivors are the zoo's 4 mean-reversion edges.
 - Coin: CRVUSDT (Curve DAO): selected 2026-08-11
 - Strategy: validated out-of-sample, spec awaiting external verification (review received)
 - Correlation study: v1+v2 batteries DONE (526 coins + 12 macro): v3 pending
-- Recorder: LIVE (L2/trades/liqs/OI/funding → data/live/, gitignored)
+- Recorder: LIVE (L2/trades/OI/funding/taker -> data/live/, gitignored).
+  LIQ lane: subscribed (crvusdt@forceOrder) but 0 events in 22 days of
+  tape incl. dump days; live all-market-liq probes also silent. Lane
+  UNVERIFIED, not proven broken. OI flat on dump days is consistent with
+  genuinely quiet CRV liq activity. Needs a functional test on a
+  high-liq symbol before trusting the lane. Known tape quirk: Binance
+  @trade emits phantom prints (p=0, q=0, real timestamps, 3,734 rows =
+  0.05% of tape over 23d); every tape consumer MUST filter p>0.
 - Quantum lane (2026-08-12): ideas #13-18 done: hierarchy, electron
   cloud, Hawkes (revised), incremental fit, compute audit, fee-aware
   backtest, TOPOLOGY lane (CW/Morse/knot + 6D state). All pushed.
@@ -120,7 +128,8 @@ family. CRV's only survivors are the zoo's 4 mean-reversion edges.
 - Recorder: systemd-hardened (crv-recorder.service + crv-watchdog.timer,
   restarts on silent-websocket wedge: root cause of the 7h data hole:
   laptop suspend killed the stream, process stayed alive writing nothing)
-- Next: paper-trade BEAT ALL-DOWN+UP-VOL on MEXC → per-session Hawkes
+- Next: paper-trade ALL-DOWN+UP-VOL on a 0-fee venue (Lighter 0/0 or
+  Binance USDC-M maker; MEXC OUT per no-KYC rule) → per-session Hawkes
   fits (03:00/16:00/17:00 UTC orbits) → intensity-as-feature on the
   backtest → deep learning on order flow (once recorder has weeks of data)
 - **TOPOLOGY SYLLABUS SWEEP (idea #19, 2026-08-12)**: full topology
