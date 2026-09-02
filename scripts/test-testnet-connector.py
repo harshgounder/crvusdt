@@ -20,6 +20,7 @@ PASS = 0
 FAIL = 0
 
 
+FAILED_NAMES = []
 def check(name, cond):
     global PASS, FAIL
     if cond:
@@ -27,6 +28,7 @@ def check(name, cond):
         print('PASS: %s' % name)
     else:
         FAIL += 1
+        FAILED_NAMES.append(name)
         print('FAIL: %s' % name)
 
 
@@ -686,7 +688,8 @@ def test_fix6_c_mirror_in_sync(tmpdir):
         _time.time = lambda: now / 1000.0
         tc.save_connector_state({'last_book_line': 0, 'last_bar_ts': 0,
                                  'last_net': 0, 'filters': None,
-                                 'placed_orders': [], 'consec_errors': 0}, conn_path)
+                                 'placed_orders': [], 'consec_errors': 0,
+                                 'last_confirmed_qty': 3 * tc.NOTIONAL / 0.36}, conn_path)
         placed = []
         def fake_fetch(method, url, headers=None, body=None, timeout=30):
             if '/fapi/v1/positionSide/dual' in url:
@@ -697,7 +700,7 @@ def test_fix6_c_mirror_in_sync(tmpdir):
                 return {}
             if '/fapi/v2/positionRisk' in url:
                 return [{'symbol': 'CRVUSDT',
-                         'positionAmt': '%.4f' % (3 * tc.NOTIONAL / 0.36),
+                         'positionAmt': repr(3 * tc.NOTIONAL / 0.36),
                          'positionSide': 'LONG', 'markPrice': '0.36',
                          'marginType': 'cross'}]
             if '/fapi/v1/openOrders' in url:
@@ -759,6 +762,10 @@ def main():
     test_fix6_c_mirror_in_sync('/tmp/opencode')
     print('')
     print('RESULT: %d passed, %d failed' % (PASS, FAIL))
+    if FAILED_NAMES:
+        print('FAILED CHECKS:')
+        for n in FAILED_NAMES:
+            print('  - %s' % n)
     return 0 if FAIL == 0 else 1
 
 

@@ -993,6 +993,7 @@ def run_live(key, secret, fetch=_fetch):
         return 1
     expected_net_qty = net * NOTIONAL / mark_price
     cid = net_client_order_id(net, state.get('last_ts', 0))
+    no_open_orders = (len(orders) == 0)
     # resolve archived/tracked orders FIRST so terminal-state detection
     # sees reality (found live: TTL bookkeeping ran after the sync check,
     # leaving a stale tracking entry that blocked mirror-in-sync forever)
@@ -1003,14 +1004,30 @@ def run_live(key, secret, fetch=_fetch):
         rc = _save_error_state(conn, key, secret, fetch)
         if rc == 0:
             return 0
-    if (delta != 0 and abs(actual_qty - expected_net_qty) <= 1.0
-            and _orders_terminal(conn, cid)):
+    if (delta != 0 and no_open_orders
+            and conn.get('last_confirmed_qty') is not None
+            and actual_qty == conn['last_confirmed_qty']):
+        # mirror in sync: account qty is UNCHANGED since the last verified
+        # fill and nothing is resting. The old check (actual vs
+        # net*NOTIONAL/mark) was unsatisfiable by construction: the order
+        # qty was computed from the SIGNAL price, but the gate compared
+        # against the CURRENT mark => guaranteed drift => deadlock.
+        # Position truth beats notional arithmetic: advance state.
         conn['last_net'] = net
         last_net = net
-        print('mirror in sync, advancing state')
+        conn['placed_orders'] = []
+        print('mirror in sync, advancing state (position unchanged, nothing resting)')
         delta = 0
-    expected_qty, drift = reconcile(net, mark_price, actual_qty,
-                                    filters['tick_size'], filters['step_size'], last_net)
+    # drift gate: baseline = last_confirmed_qty when the book is unchanged
+    # (net == last_net). net*NOTIONAL/mark is unsatisfiable: order qty was
+    # fixed from the SIGNAL price, so comparing against the current mark
+    # guarantees ~3% phantom drift and permanent RECONCILE deadlock.
+    if net == last_net and conn.get('last_confirmed_qty') is not None:
+        expected_qty = conn['last_confirmed_qty']
+        drift = actual_qty - expected_qty
+    else:
+        expected_qty, drift = reconcile(net, mark_price, actual_qty,
+                                        filters['tick_size'], filters['step_size'], last_net)
     if abs(drift) > DRIFT_LIMIT:
         print('RECONCILE: drift > 1 CRV, operator decides. No auto-fix.')
         return 2
