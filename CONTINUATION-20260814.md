@@ -131,10 +131,13 @@ the 1-year arc.
 4. **Paper-trade decision** on ALL-DOWN+UP-VOL 55.3% OOS (user holds).
 5. **News/sentiment block** when the catalog order reaches it.
 
-## PARALLEL SESSION NOTE
+## PARALLEL SESSION NOTE (updated 2026-09-02)
 
-Session BRUSDT (concurrent telegram) pushed f8bdfd8 (brusdt pro
-reports). data/br/ is intentionally untracked. Do not touch.
+BRUSDT material (data/br, research/brusdt, br-*.py scripts, 3 BRUSDT
+docs) was REMOVED from this repo on 2026-09-02: CRVUSDT is the main
+character, BR was scope creep. Everything remains recoverable in git
+history (commit before the removal). If BR work resumes, it goes in
+its OWN repo per the project rule.
 
 ## AUDIT LOG (2026-08-14 hostile recheck)
 
