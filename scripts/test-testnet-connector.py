@@ -485,6 +485,101 @@ def test_fix_d_formatter():
           tc.format_price(0.36, 0.0001) == '0.3600')
 
 
+# 22. FIX5-A: -1102 + pos cross -> soft success, no halt, consec unchanged
+def test_fix5_a_1102_cross_soft_success(tmpdir):
+    import time as _time
+    orig = _time.time
+    now = 1788364800000.0
+    conn_path = os.path.join(tmpdir, 'connector-state-fix5a.json')
+    halt_path = os.path.join(tmpdir, 'halt-fix5a.json')
+    for p in (conn_path, halt_path):
+        if os.path.exists(p):
+            os.remove(p)
+    orig_conn = tc.CONNECTOR_STATE_PATH
+    orig_halt = tc.HALT_PATH
+    tc.CONNECTOR_STATE_PATH = conn_path
+    tc.HALT_PATH = halt_path
+    try:
+        _time.time = lambda: now / 1000.0
+        tc.save_connector_state({'last_book_line': 0, 'last_bar_ts': 0,
+                                 'last_net': 0, 'filters': None,
+                                 'placed_orders': [], 'consec_errors': 2}, conn_path)
+        def fake_fetch(method, url, headers=None, body=None, timeout=30):
+            if '/fapi/v1/positionSide/dual' in url:
+                return {'dualSidePosition': False}
+            if '/fapi/v1/leverage' in url:
+                return {}
+            if '/fapi/v1/marginType' in url:
+                raise tc.ApiError(-1102, 'quirk')
+            if '/fapi/v2/positionRisk' in url:
+                return [{'symbol': 'CRVUSDT', 'positionAmt': '0.0',
+                         'positionSide': 'LONG', 'markPrice': '0.36',
+                         'marginType': 'cross'}]
+            if '/fapi/v1/openOrders' in url:
+                return []
+            if '/fapi/v1/exchangeInfo' in url:
+                return {'symbols': [{'symbol': 'CRVUSDT', 'filters': [
+                    {'filterType': 'PRICE_FILTER', 'tickSize': '0.0001'},
+                    {'filterType': 'LOT_SIZE', 'stepSize': '0.1'}]}]}
+            if '/fapi/v1/income' in url and 'REALIZED_PNL' in url:
+                return [{'time': now, 'income': '0.0'}]
+            if '/fapi/v1/userTrades' in url:
+                return []
+            if '/fapi/v1/income' in url:
+                return []
+            return {}
+        rc = tc.run_live('k', 's', fake_fetch)
+        c = tc.load_connector_state(conn_path)
+        check('FIX5-A: -1102 cross proceeds past setup (rc 0)', rc == 0)
+        check('FIX5-A: consec_errors not incremented (reset to 0 on success)', c.get('consec_errors') == 0)
+        check('FIX5-A: no halt written', not os.path.exists(halt_path))
+    finally:
+        _time.time = orig
+        tc.CONNECTOR_STATE_PATH = orig_conn
+        tc.HALT_PATH = orig_halt
+
+
+# 23. FIX5-B: -1102 + pos ISOLATED -> exit 1 with flip message
+def test_fix5_b_1102_isolated_exit1(tmpdir):
+    import io
+    import time as _time
+    orig = _time.time
+    now = 1788364800000.0
+    conn_path = os.path.join(tmpdir, 'connector-state-fix5b.json')
+    if os.path.exists(conn_path):
+        os.remove(conn_path)
+    orig_conn = tc.CONNECTOR_STATE_PATH
+    tc.CONNECTOR_STATE_PATH = conn_path
+    orig_stdout = sys.stdout
+    buf = io.StringIO()
+    sys.stdout = buf
+    try:
+        _time.time = lambda: now / 1000.0
+        tc.save_connector_state({'last_book_line': 0, 'last_bar_ts': 0,
+                                 'last_net': 0, 'filters': None,
+                                 'placed_orders': [], 'consec_errors': 0}, conn_path)
+        def fake_fetch(method, url, headers=None, body=None, timeout=30):
+            if '/fapi/v1/positionSide/dual' in url:
+                return {'dualSidePosition': False}
+            if '/fapi/v1/leverage' in url:
+                return {}
+            if '/fapi/v1/marginType' in url:
+                raise tc.ApiError(-1102, 'quirk')
+            if '/fapi/v2/positionRisk' in url:
+                return [{'symbol': 'CRVUSDT', 'positionAmt': '0.0',
+                         'positionSide': 'LONG', 'markPrice': '0.36',
+                         'marginType': 'ISOLATED'}]
+            return []
+        rc = tc.run_live('k', 's', fake_fetch)
+        out = buf.getvalue()
+        check('FIX5-B: -1102 isolated exits 1', rc == 1)
+        check('FIX5-B: flip message printed', 'Flip to CROSS in the UI' in out)
+    finally:
+        sys.stdout = orig_stdout
+        _time.time = orig
+        tc.CONNECTOR_STATE_PATH = orig_conn
+
+
 def main():
     test_signature()
     test_rounding()
@@ -507,6 +602,8 @@ def main():
     test_fix3_b_gtx_clamp_passive('/tmp/opencode')
     test_fix3_c_order_error_printed('/tmp/opencode')
     test_fix_d_formatter()
+    test_fix5_a_1102_cross_soft_success('/tmp/opencode')
+    test_fix5_b_1102_isolated_exit1('/tmp/opencode')
     print('')
     print('RESULT: %d passed, %d failed' % (PASS, FAIL))
     return 0 if FAIL == 0 else 1

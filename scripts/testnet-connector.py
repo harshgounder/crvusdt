@@ -896,12 +896,18 @@ def run_live(key, secret, fetch=_fetch):
             print('ERROR: position mode is DUAL. Flip to ONE-WAY in the UI.')
             return 1
         set_leverage(key, secret, fetch)
+        pos = get_position(key, secret, fetch)
         try:
             set_margin_type(key, secret, fetch)
         except ApiError as exc:
-            if exc.code != -4046:
+            if exc.code == -1102:
+                if pos and pos.get('marginType', '').lower() == 'cross':
+                    print('marginType endpoint quirk (-1102); cross confirmed via positionRisk')
+                else:
+                    print('ERROR: account is ISOLATED on demo-fapi. Flip to CROSS in the UI.')
+                    return 1
+            elif exc.code != -4046:
                 raise
-        pos = get_position(key, secret, fetch)
         orders = get_open_orders(key, secret, fetch)
         filters = resolve_filters(conn, key, secret, fetch)
     except AuthError as exc:
