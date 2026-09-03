@@ -13,7 +13,9 @@
 | CRV-DATA-MAP.md | Every data source for CRVUSDT + coverage audit (✅/🟡/⬜/🔒) |
 | SESSION-LOG-2026-08-11.md | Full session record (coin selection → data → factors → strategy → correlation study) |
 | SESSION-LOG-2026-08-12.md | OOS validation, quantum hierarchy, electron cloud, Hawkes fit + audit revisions |
-| CONTINUATION-20260811.md | Next-window handoff (read this first) |
+| CONTINUATION-20260811.md | Next-window handoff (older era) |
+| CONTINUATION-20260903.md | **READ THIS FIRST**: full paper-trading loop state, P0 bug (section 6), fix8 spec, wave A/B/C state, demo-fapi quirks, procedures |
+| WAVE-A-BRIEF.md | Research contract for the bots/strats wave (extraction + usage map mandatory) |
 | README.md | Repo overview |
 
 ## data/
@@ -23,11 +25,17 @@
 | data/crv-top30-holders.json | Top-30 CRV holders (Ethplorer, 69.1% cumulative) |
 | data/multi-exchange/ | CCXT pulls: binance spot+perp, bybit spot+perp (full 400d), partials (kucoin/htx/coinex/phemex/whitebit/gate/mexc/okx-perp) + coverage.json |
 | data/live/ | LIVE recorder output (L2/trades/liqs/OI/funding): GITIGNORED, streaming |
+| data/paper/ | PAPER LOOP runtime: paper-book.jsonl (engine events), state.json, connector-state.json, fill-log.jsonl, income.jsonl |
+| research/wave-a/ | Wave A landing: task-id.txt + wave-a-report.md (64.5K chars, extraction + usage map, PARTIAL contract pass) |
 
 ## scripts/
 
 | Script | What it does |
 |---|---|
+| paper-signal-engine.py | PAPER LOOP phase 1: 4 registry strategies x 4 stop variants on CRV 1h, funding-HISTORY gate, closed-bars-only, writes data/paper/ |
+| testnet-connector.py | PAPER LOOP phase 2: mirrors BASE portfolio net onto Binance demo-fapi (post-only GTX, TTL, kill switches, fill-log) |
+| paper-tick.sh | cron wrapper: engine + connector --live, silent unless events (cron e936f7f4294f, every 10 min) |
+| parallel-wave-a.py | parallel.ai wave launcher (CORRECTED API shape: x-api-key header, processor base/pro, /v1beta create + /v1 poll) |
 | walk-forward-validate.py | 11-fold walk-forward validation (train 60d/test 30d/roll 30d) → results/walk-forward.csv: uses klines-1h-400d-ts.csv.gz (real openTime) |
 | fetch-klines-1h-ts.py | Re-pull 1h klines WITH openTime (the old file dropped timestamps, which silently disabled the funding gate) |
 | both-sides-gate-combos.py | 144 gate combos on both-sides strategy → results/both-sides-gate-combos.csv |

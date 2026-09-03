@@ -103,7 +103,16 @@ family. CRV's only survivors are the zoo's 4 mean-reversion edges.
 ## STATUS
 
 - Coin: CRVUSDT (Curve DAO): selected 2026-08-11
-- Strategy: validated out-of-sample, spec awaiting external verification (review received)
+- **PAPER LOOP LIVE (2026-09-03)**: signal engine + demo-fapi connector
+  + 10-min cron tick. First trade: LONG 823.9 CRV @ 0.3549 (57 fills,
+  post-only clamp saved ~2.5% vs stale signal price). KNOWN P0 (being
+  fixed): BASE exits fired in the book 09-03 02:00 UTC but the account
+  mirror did NOT close (sync-advance bug, CONTINUATION-20260903.md
+  section 6, fix8 spec written). Tests: engine 8 + connector 102.
+- **Research wave A LANDED** (crypto bots + strats, pro tier,
+  research/wave-a/wave-a-report.md): extraction + usage map for this
+  repo delivered; contract PARTIAL pass (12/50 URLs), refire queued
+  with hardened brief (50+ URLs + full coverage list mandatory).
 - Correlation study: v1+v2 batteries DONE (526 coins + 12 macro): v3 pending
 - Recorder: LIVE (L2/trades/OI/funding/taker -> data/live/, gitignored).
   LIQ lane: subscribed (crvusdt@forceOrder) but 0 events in 22 days of

@@ -1,0 +1,1 @@
+{"ts": 1788376537821, "clientOrderId": "648428cdad08ca4aa567", "strategy": "net", "event": "FILL", "side": "BUY", "intended_price": 0.3641, "filled_price": 0.3549, "qty": 823.9, "slippage_bps": -252.68, "commission": 0.05848021, "order_id": 298190268, "note": "recovered via allOrders+userTrades orderId linkage (demo-fapi drops clientOrderId on userTrades)"}
