@@ -1,5 +1,12 @@
 # CONTINUATION — read this first in the new window
 
+> **SUPERSEDED PARTIALLY by AUDIT-20260903-DEEP.md (written later the same
+> day): fix8 IS IMPLEMENTED in the working tree (uncommitted), the P0 is
+> fixed in-tree, and a NEW P1 landmine exists (last_confirmed_qty stuck
+> 823.9 vs flat account -> silent rc-2 halt at next signal). Read the
+> AUDIT file first, then this one, per its section 8 procedure. Both PRs
+> (Kiki) adjudicated there too.**
+
 > Written 2026-09-03 ~09:30 IST after the user ordered a full context
 > handoff. Everything below is VERIFIED on disk/live unless marked
 > otherwise. Repo: /home/liebert511/crvusdt (GitHub: harshgounder/crvusdt).

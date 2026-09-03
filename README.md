@@ -105,10 +105,18 @@ family. CRV's only survivors are the zoo's 4 mean-reversion edges.
 - Coin: CRVUSDT (Curve DAO): selected 2026-08-11
 - **PAPER LOOP LIVE (2026-09-03)**: signal engine + demo-fapi connector
   + 10-min cron tick. First trade: LONG 823.9 CRV @ 0.3549 (57 fills,
-  post-only clamp saved ~2.5% vs stale signal price). KNOWN P0 (being
-  fixed): BASE exits fired in the book 09-03 02:00 UTC but the account
-  mirror did NOT close (sync-advance bug, CONTINUATION-20260903.md
-  section 6, fix8 spec written). Tests: engine 8 + connector 102.
+  post-only clamp saved ~2.5% vs stale signal price). FULL AUDIT
+  2026-09-03 evening: see AUDIT-20260903-DEEP.md (read-first doc).
+  fix8 (sync-advance P0) implemented in the WORKING TREE, uncommitted;
+  P1 landmine: last_confirmed_qty stuck 823.9 vs flat account ->
+  silent halt at next signal (fix = A0 in the audit). Both Kiki PRs
+  (#1,#2) adjudicated in audit sec 3: PR1 fee+opens-only-%R findings
+  VERIFIED (headline +168.55% overstated ~40-50% and describes an
+  opens-only oscillator, not the spec %R). The 09-03 02:00 UTC
+  sync-advance P0 (CONTINUATION-20260903.md section 6) is FIXED
+  in-tree by fix8: account closed the 823.9 exit (realized +6.68
+  USDT), position flat. Tree suite: engine 9 fns pass; connector
+  124 pass / 2 fail (root causes + fix plan: audit sec 2.3).
 - **Research wave A LANDED** (crypto bots + strats, pro tier,
   research/wave-a/wave-a-report.md): extraction + usage map for this
   repo delivered; contract PARTIAL pass (12/50 URLs), refire queued
