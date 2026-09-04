@@ -24,7 +24,9 @@
     "pr7-fold-analysis": {
       "run_id": "trun_4a67e463e3ba4089addef5e8d7a67d5b",
       "key_idx": 359,
-      "key_tail": "QYgHt8"
+      "key_tail": "QYgHt8",
+      "done": true,
+      "chars": 80166
     }
   }
 }
