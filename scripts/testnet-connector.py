@@ -1185,6 +1185,23 @@ def run_live(key, secret, fetch=_fetch):
         corr_qty = floor_step(abs(drift), filters['step_size'])
         if abs(drift) > DRIFT_LIMIT and corr_qty >= filters['step_size'] and cid not in tracked_cids:
             corr_side = 'SELL' if drift > 0 else 'BUY'
+            # fix9-f: reduceOnly only closes existing opposite exposure.
+            # SELL within existing long, or BUY within existing short, closes.
+            # Anything that opens (flat, same-side add, or flip beyond
+            # existing) goes plain with the fabrication guard.
+            if corr_side == 'SELL':
+                closes = actual_qty > 0 and corr_qty <= actual_qty + 1e-9
+            else:
+                closes = actual_qty < 0 and corr_qty <= abs(actual_qty) + 1e-9
+            use_reduce_only = closes
+            if not use_reduce_only:
+                implied = actual_qty - corr_qty if corr_side == 'SELL' else actual_qty + corr_qty
+                abs_expected = abs(last_net) * NOTIONAL / mark_price if mark_price else 0.0
+                step = filters['step_size']
+                if abs(implied) > abs_expected + step + 1e-9 or corr_qty > abs_expected + step + 1e-9:
+                    write_halt('fabrication-guard')
+                    print('HALT: fabrication-guard (correction would create unintended exposure).')
+                    return 2
             price = find_trigger_price(read_book(), conn.get('last_bar_ts', 0))
             corr_source = 'book'
             if price is None:
@@ -1201,8 +1218,9 @@ def run_live(key, secret, fetch=_fetch):
                     'qty': corr_qty,
                     'price': round_tick(price, filters['tick_size']),
                     'clientOrderId': cid,
-                    'reduceOnly': True,
                 }
+                if use_reduce_only:
+                    corr_order['reduceOnly'] = True
                 placed_price = corr_order['price']
                 clamped = False
                 try:
@@ -1219,8 +1237,12 @@ def run_live(key, secret, fetch=_fetch):
                     corr_order['price'] = placed_price
                     corr_order['tick_size'] = filters['tick_size']
                     corr_order['step_size'] = filters['step_size']
-                    print('Placing reduce-only correction: %s %s @ %s (price source: %s)' % (
-                        corr_order['side'], corr_order['qty'], corr_order['price'], corr_source))
+                    if use_reduce_only:
+                        print('Placing reduce-only correction: %s %s @ %s (price source: %s)' % (
+                            corr_order['side'], corr_order['qty'], corr_order['price'], corr_source))
+                    else:
+                        print('Placing correction: %s %s @ %s (price source: %s)' % (
+                            corr_order['side'], corr_order['qty'], corr_order['price'], corr_source))
                     try:
                         place_order(key, secret, corr_order, fetch)
                         conn['placed_orders'].append({
@@ -1230,7 +1252,7 @@ def run_live(key, secret, fetch=_fetch):
                             'qty': corr_order['qty'],
                             'price': placed_price,
                             'intended_price': corr_order['price'],
-                            'reduceOnly': True,
+                            'reduceOnly': bool(use_reduce_only),
                         })
                     except ApiError as exc:
                         print('order API error: %s' % exc)

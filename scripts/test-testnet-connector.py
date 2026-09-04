@@ -1721,6 +1721,113 @@ def test_fix9_j_backfill_guard(tmpdir):
         sys.stdout = orig_stdout
 
 
+# 30g. FIX9-F: flat-side correction guard. Correction that would OPEN
+#     exposure (flat account + deficit drift) goes plain (no reduceOnly).
+#     Correction that would create exposure beyond the strategy baseline
+#     halts with fabrication-guard rc 2 and no POST.
+def test_fix9_f_flat_side_correction(tmpdir):
+    import time as _time
+    orig = _time.time
+    now = 1788364800000.0
+
+    def _run_case(suffix, position_amt, expect_post, expect_rc, expect_halt):
+        state_path = os.path.join(tmpdir, 'state-fix9f-%s.json' % suffix)
+        conn_path = os.path.join(tmpdir, 'connector-state-fix9f-%s.json' % suffix)
+        book_path = os.path.join(tmpdir, 'paper-book-fix9f-%s.jsonl' % suffix)
+        fill_path = os.path.join(tmpdir, 'fill-log-fix9f-%s.jsonl' % suffix)
+        income_path = os.path.join(tmpdir, 'income-fix9f-%s.jsonl' % suffix)
+        halt_path = os.path.join(tmpdir, 'halt-fix9f-%s.json' % suffix)
+        for p in (state_path, conn_path, book_path, fill_path, income_path, halt_path):
+            if os.path.exists(p):
+                os.remove(p)
+        with open(book_path, 'w') as f:
+            f.write(json.dumps({'variant': 'BASE', 'ts': now + 3600000, 'price': 0.36}) + '\n')
+        with open(state_path, 'w') as f:
+            json.dump({'last_ts': now, 'positions': {
+                'a|BASE': {'variant': 'BASE', 'side': 'LONG'},
+            }}, f)
+        orig_conn = tc.CONNECTOR_STATE_PATH
+        orig_book = tc.BOOK_PATH
+        orig_state = tc.STATE_PATH
+        orig_fill = tc.FILL_LOG_PATH
+        orig_income = tc.INCOME_LOG_PATH
+        orig_halt = tc.HALT_PATH
+        tc.CONNECTOR_STATE_PATH = conn_path
+        tc.BOOK_PATH = book_path
+        tc.STATE_PATH = state_path
+        tc.FILL_LOG_PATH = fill_path
+        tc.INCOME_LOG_PATH = income_path
+        tc.HALT_PATH = halt_path
+        orig_read = tc.read_fill_log
+        tc.read_fill_log = lambda path=fill_path: orig_read(path)
+        orig_rb = tc.read_book
+        tc.read_book = lambda path=book_path: orig_rb(path)
+        try:
+            _time.time = lambda: now / 1000.0
+            tc.save_connector_state({'last_book_line': 0, 'last_bar_ts': now,
+                                     'last_net': 1, 'filters': None,
+                                     'placed_orders': [], 'consec_errors': 0}, conn_path)
+            posts = []
+            def fake_fetch(method, url, headers=None, body=None, timeout=30):
+                if '/fapi/v1/positionSide/dual' in url:
+                    return {'dualSidePosition': False}
+                if '/fapi/v1/leverage' in url:
+                    return {}
+                if '/fapi/v1/marginType' in url:
+                    return {}
+                if '/fapi/v2/positionRisk' in url:
+                    return [{'symbol': 'CRVUSDT', 'positionAmt': position_amt,
+                              'positionSide': 'LONG', 'markPrice': '0.36',
+                              'marginType': 'cross'}]
+                if '/fapi/v1/openOrders' in url:
+                    return []
+                if '/fapi/v1/exchangeInfo' in url:
+                    return {'symbols': [{'symbol': 'CRVUSDT', 'filters': [
+                        {'filterType': 'PRICE_FILTER', 'tickSize': '0.0001'},
+                        {'filterType': 'LOT_SIZE', 'stepSize': '0.1'}]}]}
+                if '/fapi/v1/income' in url and 'REALIZED_PNL' in url:
+                    return [{'time': now, 'income': '0.0'}]
+                if '/fapi/v1/ticker/bookTicker' in url:
+                    return {'bidPrice': '0.3540', 'askPrice': '0.3542'}
+                if '/fapi/v1/order' in url and method == 'POST':
+                    posts.append(url)
+                    return {}
+                if '/fapi/v1/order' in url:
+                    return {}
+                if '/fapi/v1/userTrades' in url:
+                    return []
+                if '/fapi/v1/income' in url:
+                    return []
+                return {}
+            rc = tc.run_live('k', 's', fake_fetch)
+            halt = tc.load_halt(halt_path)
+            return rc, posts, halt
+        finally:
+            _time.time = orig
+            tc.read_fill_log = orig_read
+            tc.read_book = orig_rb
+            tc.CONNECTOR_STATE_PATH = orig_conn
+            tc.BOOK_PATH = orig_book
+            tc.STATE_PATH = orig_state
+            tc.FILL_LOG_PATH = orig_fill
+            tc.INCOME_LOG_PATH = orig_income
+            tc.HALT_PATH = orig_halt
+
+    # case 1: flat account, long-side deficit (net=last_net=1, actual 0.0)
+    rc1, posts1, halt1 = _run_case('flat', '0.0', True, 0, False)
+    check('FIX9-F: flat deficit posts one order', len(posts1) == 1)
+    check('FIX9-F: flat deficit order is plain (no reduceOnly)', len(posts1) == 1 and 'reduceOnly' not in posts1[0])
+    check('FIX9-F: flat deficit order is BUY', len(posts1) == 1 and 'side=BUY' in posts1[0])
+    check('FIX9-F: flat deficit rc 0', rc1 == 0)
+    check('FIX9-F: flat deficit no halt', halt1 is None)
+    # case 2: fabrication (actual short 500 vs long baseline 277 -> BUY 777 beyond baseline)
+    rc2, posts2, halt2 = _run_case('fab', '-500.0', False, 2, True)
+    check('FIX9-F: fabrication posts nothing', len(posts2) == 0)
+    check('FIX9-F: fabrication halts rc 2', rc2 == 2)
+    check('FIX9-F: fabrication halt reason set',
+          halt2 is not None and halt2.get('reason') == 'fabrication-guard')
+
+
 def main():
     test_signature()
     test_rounding()
@@ -1759,6 +1866,7 @@ def main():
     test_fix8_f_in_sync_noop('/tmp/opencode')
     test_fix9_i_dup_cid_guard('/tmp/opencode')
     test_fix9_j_backfill_guard('/tmp/opencode')
+    test_fix9_f_flat_side_correction('/tmp/opencode')
     print('')
     print('RESULT: %d passed, %d failed' % (PASS, FAIL))
     if FAILED_NAMES:
