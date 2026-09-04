@@ -295,7 +295,9 @@ def write_halt(reason, path=None):
 # ---------------------------------------------------------------------------
 # state / book / connector-state
 # ---------------------------------------------------------------------------
-def load_state(path=STATE_PATH):
+def load_state(path=None):
+    if path is None:
+        path = STATE_PATH
     if not os.path.exists(path):
         return {'last_ts': 0, 'positions': {}}
     try:
@@ -550,7 +552,7 @@ def daily_realized_pnl(key, secret, fetch=_fetch):
     return total
 
 
-def process_ttl_orders(conn, key, secret, fetch=_fetch):
+def process_ttl_orders(conn, key, secret, fetch=_fetch, cid=None):
     now_ts = int(time.time() * 1000)
     kept = []
     for o in conn.get('placed_orders', []):
@@ -569,6 +571,8 @@ def process_ttl_orders(conn, key, secret, fetch=_fetch):
                 matching = [t for t in trades
                             if t.get('clientOrderId') == o['clientOrderId']]
                 if matching:
+                    if cid is not None and o.get('clientOrderId') == cid:
+                        conn['_f8_fills'] = conn.get('_f8_fills', 0) + len(matching)
                     total_qty = sum(float(t.get('qty', 0.0)) for t in matching)
                     vwap = (sum(float(t.get('price', 0.0)) * float(t.get('qty', 0.0))
                                 for t in matching) / total_qty
@@ -609,6 +613,8 @@ def process_ttl_orders(conn, key, secret, fetch=_fetch):
             continue
         st = status.get('status')
         if st == 'FILLED':
+            if cid is not None and o.get('clientOrderId') == cid:
+                conn['_f8_fills'] = conn.get('_f8_fills', 0) + 1
             append_fill({
                 'ts': status.get('updateTime', now_ts),
                 'clientOrderId': o['clientOrderId'],
@@ -672,30 +678,32 @@ def _tracked_intended_price(conn, cid):
     return None
 
 
-def append_fills_from_trades(conn, key, secret, fetch=_fetch):
+def append_fills_from_trades(conn, key, secret, fetch=_fetch, cid=None):
     known = set()
     for fl in read_fill_log():
-        cid = fl.get('clientOrderId')
-        if cid:
-            known.add(cid)
+        fl_cid = fl.get('clientOrderId')
+        if fl_cid:
+            known.add(fl_cid)
     for o in conn.get('placed_orders', []):
         known.add(o['clientOrderId'])
     trades = get_user_trades(key, secret, fetch)
     seen = set()
     for t in trades:
-        cid = t.get('clientOrderId')
-        if cid not in known:
+        tc_cid = t.get('clientOrderId')
+        if tc_cid not in known:
             continue
         dedup = (t.get('orderId'), t.get('price'), t.get('qty'), t.get('time'))
         if dedup in seen:
             continue
         seen.add(dedup)
+        if cid is not None and tc_cid == cid:
+            conn['_f8_fills'] = conn.get('_f8_fills', 0) + 1
         side = 'LONG' if t.get('side') == 'BUY' else 'SHORT'
         filled_price = float(t.get('price'))
-        intended = _tracked_intended_price(conn, cid)
+        intended = _tracked_intended_price(conn, tc_cid)
         row = {
             'ts': t.get('time'),
-            'clientOrderId': cid,
+            'clientOrderId': tc_cid,
             'strategy': 'net',
             'event': 'FILL',
             'side': t.get('side'),
@@ -993,45 +1001,94 @@ def run_live(key, secret, fetch=_fetch):
         return 1
     expected_net_qty = net * NOTIONAL / mark_price
     cid = net_client_order_id(net, state.get('last_ts', 0))
-    no_open_orders = (len(orders) == 0)
+    conn['_f8_fills'] = 0
     # resolve archived/tracked orders FIRST so terminal-state detection
-    # sees reality (found live: TTL bookkeeping ran after the sync check,
-    # leaving a stale tracking entry that blocked mirror-in-sync forever)
+    # sees reality and so fills_for_cid is accurate before we decide whether
+    # to advance last_net (spec FIX8: advance only on delta==0 or a fill this run)
     try:
-        process_ttl_orders(conn, key, secret, fetch)
+        process_ttl_orders(conn, key, secret, fetch, cid)
     except ApiError as exc:
         print('TTL API error: %s' % exc)
         rc = _save_error_state(conn, key, secret, fetch)
         if rc == 0:
             return 0
-    if (delta != 0 and no_open_orders
-            and conn.get('last_confirmed_qty') is not None
-            and actual_qty == conn['last_confirmed_qty']):
-        # mirror in sync: account qty is UNCHANGED since the last verified
-        # fill and nothing is resting. The old check (actual vs
-        # net*NOTIONAL/mark) was unsatisfiable by construction: the order
-        # qty was computed from the SIGNAL price, but the gate compared
-        # against the CURRENT mark => guaranteed drift => deadlock.
-        # Position truth beats notional arithmetic: advance state.
-        conn['last_net'] = net
-        last_net = net
-        conn['placed_orders'] = []
-        print('mirror in sync, advancing state (position unchanged, nothing resting)')
-        delta = 0
-    # drift gate: baseline = last_confirmed_qty when the book is unchanged
-    # (net == last_net). net*NOTIONAL/mark is unsatisfiable: order qty was
-    # fixed from the SIGNAL price, so comparing against the current mark
-    # guarantees ~3% phantom drift and permanent RECONCILE deadlock.
-    if net == last_net and conn.get('last_confirmed_qty') is not None:
-        expected_qty = conn['last_confirmed_qty']
-        drift = actual_qty - expected_qty
+    # tracked/correction dispatch. When no delta transition is in flight
+    # (net == last_net) the account must equal net*NOTIONAL/mark. A large
+    # deviation means a stale leftover position (or a missing one) left by a
+    # prior era; resolve it with a reduce-only order back toward the net
+    # baseline instead of halting (live case: net=0, actual=+823.9 leftover).
+    # When net != last_net, never advance last_net without a fill; if the
+    # position matches NEITHER the confirmed baseline NOR the target, it is
+    # genuinely ambiguous and the operator must decide (rc 2).
+    tracked_cids = {o.get('clientOrderId') for o in conn.get('placed_orders', [])}
+    if net == last_net:
+        drift = actual_qty - expected_net_qty
+        corr_qty = floor_step(abs(drift), filters['step_size'])
+        if abs(drift) > DRIFT_LIMIT and corr_qty >= filters['step_size'] and cid not in tracked_cids:
+            corr_side = 'SELL' if drift > 0 else 'BUY'
+            price = find_trigger_price(read_book(), conn.get('last_bar_ts', 0))
+            corr_source = 'book'
+            if price is None:
+                try:
+                    price = get_mark_price(fetch)
+                    corr_source = 'premiumIndex'
+                except ApiError as exc:
+                    print('mark API error: %s' % exc)
+                    _bump_consec_errors(conn, key, secret, fetch)
+                    price = None
+            if price is not None:
+                corr_order = {
+                    'side': corr_side,
+                    'qty': corr_qty,
+                    'price': round_tick(price, filters['tick_size']),
+                    'clientOrderId': cid,
+                    'reduceOnly': True,
+                }
+                placed_price = corr_order['price']
+                clamped = False
+                try:
+                    book = get_book_ticker(fetch)
+                except ApiError as exc:
+                    print('bookTicker API error: %s' % exc)
+                    book = None
+                if book is not None:
+                    placed_price, clamped = clamp_gtx(
+                        corr_side, corr_order['price'], book, filters['tick_size'])
+                    if placed_price <= 0:
+                        placed_price = None
+                if placed_price is not None:
+                    corr_order['price'] = placed_price
+                    corr_order['tick_size'] = filters['tick_size']
+                    corr_order['step_size'] = filters['step_size']
+                    print('Placing reduce-only correction: %s %s @ %s (price source: %s)' % (
+                        corr_order['side'], corr_order['qty'], corr_order['price'], corr_source))
+                    try:
+                        place_order(key, secret, corr_order, fetch)
+                        conn['placed_orders'].append({
+                            'clientOrderId': cid,
+                            'placed_ts': int(time.time() * 1000),
+                            'side': corr_order['side'],
+                            'qty': corr_order['qty'],
+                            'price': placed_price,
+                            'intended_price': corr_order['price'],
+                            'reduceOnly': True,
+                        })
+                    except ApiError as exc:
+                        print('order API error: %s' % exc)
+                        rc = _save_error_state(conn, key, secret, fetch)
+                        if rc == 0:
+                            return 0
+        # last_net unchanged in this branch; delta == 0 makes end advance a no-op
     else:
-        expected_qty, drift = reconcile(net, mark_price, actual_qty,
-                                        filters['tick_size'], filters['step_size'], last_net)
-    if abs(drift) > DRIFT_LIMIT:
-        print('RECONCILE: drift > 1 CRV, operator decides. No auto-fix.')
-        return 2
-    if delta != 0:
+        old_base = conn.get('last_confirmed_qty')
+        if old_base is None:
+            old_base = last_net * NOTIONAL / mark_price
+        matches_confirmed = abs(actual_qty - old_base) <= DRIFT_LIMIT
+        matches_target = abs(actual_qty - expected_net_qty) <= DRIFT_LIMIT
+        if not matches_confirmed and not matches_target and not tracked_cids:
+            print('RECONCILE: drift > 1 CRV, operator decides. No auto-fix.')
+            return 2
+    if delta != 0 and conn.get('_f8_fills', 0) == 0:
         price = find_trigger_price(read_book(), conn.get('last_bar_ts', 0))
         source = 'book'
         if price is None:
@@ -1089,7 +1146,7 @@ def run_live(key, secret, fetch=_fetch):
                             if rc == 0:
                                 return 0
     try:
-        append_fills_from_trades(conn, key, secret, fetch)
+        append_fills_from_trades(conn, key, secret, fetch, cid)
     except ApiError as exc:
         print('trades API error: %s' % exc)
         _bump_consec_errors(conn, key, secret, fetch)
@@ -1099,10 +1156,21 @@ def run_live(key, secret, fetch=_fetch):
         print('income API error: %s' % exc)
         _bump_consec_errors(conn, key, secret, fetch)
     conn['consec_errors'] = 0
-    if delta == 0 or _orders_terminal(conn, net_client_order_id(net, state.get('last_ts', 0))):
+    fills_for_cid = conn.get('_f8_fills', 0)
+    if delta == 0 or fills_for_cid >= 1:
         conn['last_net'] = net
         conn['last_bar_ts'] = state.get('last_ts', 0)
         conn['last_book_line'] = len(read_book())
+    if fills_for_cid >= 1:
+        try:
+            pos = get_position(key, secret, fetch)
+        except ApiError as exc:
+            print('position API error: %s' % exc)
+            pos = None
+        confirmed_qty = float(pos.get('positionAmt', 0)) if pos else None
+        if confirmed_qty is not None and abs(confirmed_qty - expected_net_qty) <= DRIFT_LIMIT:
+            conn['last_confirmed_qty'] = confirmed_qty
+    conn.pop('_f8_fills', None)
     save_connector_state(conn)
     return 0
 

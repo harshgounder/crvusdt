@@ -417,18 +417,26 @@ def test_fix3_c_order_error_printed(tmpdir):
     import time as _time
     orig = _time.time
     now = 1788364800000.0
+    state_path = os.path.join(tmpdir, 'state-fix3c.json')
     conn_path = os.path.join(tmpdir, 'connector-state-fix3c.json')
     book_path = os.path.join(tmpdir, 'paper-book-fix3c.jsonl')
-    if os.path.exists(conn_path):
-        os.remove(conn_path)
-    if os.path.exists(book_path):
-        os.remove(book_path)
+    for p in (state_path, conn_path, book_path):
+        if os.path.exists(p):
+            os.remove(p)
     with open(book_path, 'w') as f:
-        f.write(json.dumps({'variant': 'BASE', 'ts': 1788364800000, 'price': 0.3641}) + '\n')
+        f.write(json.dumps({'variant': 'BASE', 'ts': now + 3600000, 'price': 0.3641}) + '\n')
+    with open(state_path, 'w') as f:
+        json.dump({'last_ts': now, 'positions': {
+            'a|BASE': {'variant': 'BASE', 'side': 'LONG'},
+            'b|BASE': {'variant': 'BASE', 'side': 'LONG'},
+            'c|BASE': {'variant': 'BASE', 'side': 'LONG'},
+        }}, f)
     orig_conn = tc.CONNECTOR_STATE_PATH
     orig_book = tc.BOOK_PATH
+    orig_state = tc.STATE_PATH
     tc.CONNECTOR_STATE_PATH = conn_path
     tc.BOOK_PATH = book_path
+    tc.STATE_PATH = state_path
     orig_stdout = sys.stdout
     buf = io.StringIO()
     sys.stdout = buf
@@ -473,6 +481,7 @@ def test_fix3_c_order_error_printed(tmpdir):
         _time.time = orig
         tc.CONNECTOR_STATE_PATH = orig_conn
         tc.BOOK_PATH = orig_book
+        tc.STATE_PATH = orig_state
 
 
 # 21. FIX D: float-noise serialization formatter
@@ -664,32 +673,42 @@ def test_fix6_b_archived_no_fills(tmpdir):
         tc.FILL_LOG_PATH = orig_fill
 
 
-# 26. FIX6-C: mirror in sync -> no order, last_net advances, exit 0
+# 26. FIX6-C: book changes net 0 -> 3, position static, no tracked order:
+#     the delta order must be PLACED and last_net must NOT advance until fill
 def test_fix6_c_mirror_in_sync(tmpdir):
     import io
     import time as _time
     orig = _time.time
     now = 1788364800000.0
+    state_path = os.path.join(tmpdir, 'state-fix6c.json')
     conn_path = os.path.join(tmpdir, 'connector-state-fix6c.json')
     book_path = os.path.join(tmpdir, 'paper-book-fix6c.jsonl')
-    for p in (conn_path, book_path):
+    for p in (state_path, conn_path, book_path):
         if os.path.exists(p):
             os.remove(p)
     with open(book_path, 'w') as f:
-        f.write(json.dumps({'variant': 'BASE', 'ts': now, 'price': 0.36}) + '\n')
+        f.write(json.dumps({'variant': 'BASE', 'ts': now + 3600000, 'price': 0.36}) + '\n')
+    with open(state_path, 'w') as f:
+        json.dump({'last_ts': now, 'positions': {
+            'a|BASE': {'variant': 'BASE', 'side': 'LONG'},
+            'b|BASE': {'variant': 'BASE', 'side': 'LONG'},
+            'c|BASE': {'variant': 'BASE', 'side': 'LONG'},
+        }}, f)
     orig_conn = tc.CONNECTOR_STATE_PATH
     orig_book = tc.BOOK_PATH
+    orig_state = tc.STATE_PATH
     tc.CONNECTOR_STATE_PATH = conn_path
     tc.BOOK_PATH = book_path
+    tc.STATE_PATH = state_path
     orig_stdout = sys.stdout
     buf = io.StringIO()
     sys.stdout = buf
     try:
         _time.time = lambda: now / 1000.0
-        tc.save_connector_state({'last_book_line': 0, 'last_bar_ts': 0,
+        tc.save_connector_state({'last_book_line': 0, 'last_bar_ts': now,
                                  'last_net': 0, 'filters': None,
                                  'placed_orders': [], 'consec_errors': 0,
-                                 'last_confirmed_qty': 3 * tc.NOTIONAL / 0.36}, conn_path)
+                                 'last_confirmed_qty': 0.0}, conn_path)
         placed = []
         def fake_fetch(method, url, headers=None, body=None, timeout=30):
             if '/fapi/v1/positionSide/dual' in url:
@@ -700,7 +719,484 @@ def test_fix6_c_mirror_in_sync(tmpdir):
                 return {}
             if '/fapi/v2/positionRisk' in url:
                 return [{'symbol': 'CRVUSDT',
-                         'positionAmt': repr(3 * tc.NOTIONAL / 0.36),
+                         'positionAmt': '0.0',
+                         'positionSide': 'LONG', 'markPrice': '0.36',
+                         'marginType': 'cross'}]
+            if '/fapi/v1/openOrders' in url:
+                return []
+            if '/fapi/v1/exchangeInfo' in url:
+                return {'symbols': [{'symbol': 'CRVUSDT', 'filters': [
+                    {'filterType': 'PRICE_FILTER', 'tickSize': '0.0001'},
+                    {'filterType': 'LOT_SIZE', 'stepSize': '0.1'}]}]}
+            if '/fapi/v1/income' in url and 'REALIZED_PNL' in url:
+                return [{'time': now, 'income': '0.0'}]
+            if '/fapi/v1/ticker/bookTicker' in url:
+                return {'bidPrice': '0.3540', 'askPrice': '0.3542'}
+            if '/fapi/v1/order' in url:
+                placed.append(url)
+                return {}
+            if '/fapi/v1/userTrades' in url:
+                return []
+            if '/fapi/v1/income' in url:
+                return []
+            return {}
+        rc = tc.run_live('k', 's', fake_fetch)
+        c = tc.load_connector_state(conn_path)
+        out = buf.getvalue()
+        check('FIX6-C: BUY delta order placed for net 3', len(placed) == 1)
+        check('FIX6-C: last_net NOT advanced without fill', c.get('last_net') == 0)
+        check('FIX6-C: exit 0', rc == 0)
+        check('FIX6-C: sync message not printed', 'mirror in sync' not in out)
+    finally:
+        sys.stdout = orig_stdout
+        _time.time = orig
+        tc.CONNECTOR_STATE_PATH = orig_conn
+        tc.BOOK_PATH = orig_book
+        tc.STATE_PATH = orig_state
+
+
+# 27. FIX8-A: book net 3 -> 0 while position static, no tracked order:
+#     place SELL delta order, do NOT advance last_net before fill, exit 0
+def test_fix8_a_delta_placed_no_advance(tmpdir):
+    import io
+    import time as _time
+    orig = _time.time
+    now = 1788364800000.0
+    state_path = os.path.join(tmpdir, 'state-fix8a.json')
+    conn_path = os.path.join(tmpdir, 'connector-state-fix8a.json')
+    book_path = os.path.join(tmpdir, 'paper-book-fix8a.jsonl')
+    for p in (state_path, conn_path, book_path):
+        if os.path.exists(p):
+            os.remove(p)
+    with open(book_path, 'w') as f:
+        f.write(json.dumps({'variant': 'BASE', 'ts': now + 3600000, 'price': 0.36}) + '\n')
+    with open(state_path, 'w') as f:
+        json.dump({'last_ts': now, 'positions': {}}, f)
+    orig_conn = tc.CONNECTOR_STATE_PATH
+    orig_book = tc.BOOK_PATH
+    orig_state = tc.STATE_PATH
+    tc.CONNECTOR_STATE_PATH = conn_path
+    tc.BOOK_PATH = book_path
+    tc.STATE_PATH = state_path
+    orig_stdout = sys.stdout
+    buf = io.StringIO()
+    sys.stdout = buf
+    try:
+        _time.time = lambda: now / 1000.0
+        tc.save_connector_state({'last_book_line': 0, 'last_bar_ts': now,
+                                 'last_net': 3, 'filters': None,
+                                 'placed_orders': [], 'consec_errors': 0,
+                                 'last_confirmed_qty': 823.9}, conn_path)
+        placed = []
+        def fake_fetch(method, url, headers=None, body=None, timeout=30):
+            if '/fapi/v1/positionSide/dual' in url:
+                return {'dualSidePosition': False}
+            if '/fapi/v1/leverage' in url:
+                return {}
+            if '/fapi/v1/marginType' in url:
+                return {}
+            if '/fapi/v2/positionRisk' in url:
+                return [{'symbol': 'CRVUSDT', 'positionAmt': '823.9',
+                         'positionSide': 'LONG', 'markPrice': '0.36',
+                         'marginType': 'cross'}]
+            if '/fapi/v1/openOrders' in url:
+                return []
+            if '/fapi/v1/exchangeInfo' in url:
+                return {'symbols': [{'symbol': 'CRVUSDT', 'filters': [
+                    {'filterType': 'PRICE_FILTER', 'tickSize': '0.0001'},
+                    {'filterType': 'LOT_SIZE', 'stepSize': '0.1'}]}]}
+            if '/fapi/v1/income' in url and 'REALIZED_PNL' in url:
+                return [{'time': now, 'income': '0.0'}]
+            if '/fapi/v1/ticker/bookTicker' in url:
+                return {'bidPrice': '0.3540', 'askPrice': '0.3542'}
+            if '/fapi/v1/order' in url:
+                placed.append(url)
+                return {}
+            if '/fapi/v1/userTrades' in url:
+                return []
+            if '/fapi/v1/income' in url:
+                return []
+            return {}
+        rc = tc.run_live('k', 's', fake_fetch)
+        c = tc.load_connector_state(conn_path)
+        check('FIX8-A: SELL delta order placed', len(placed) == 1)
+        check('FIX8-A: last_net NOT advanced before fill', c.get('last_net') == 3)
+        check('FIX8-A: exit 0', rc == 0)
+        check('FIX8-A: no reduce-only halt', 'RECONCILE' not in buf.getvalue())
+    finally:
+        sys.stdout = orig_stdout
+        _time.time = orig
+        tc.CONNECTOR_STATE_PATH = orig_conn
+        tc.BOOK_PATH = orig_book
+        tc.STATE_PATH = orig_state
+
+
+# 28. FIX8-B: delta order SKIPPED (TTL expired, no fill) -> last_net unchanged,
+#     fill-log gains SKIPPED row, next tick places a fresh order for same delta
+def test_fix8_b_skipped_no_advance(tmpdir):
+    import time as _time
+    orig = _time.time
+    now = 1788364800000.0
+    state_path = os.path.join(tmpdir, 'state-fix8b.json')
+    conn_path = os.path.join(tmpdir, 'connector-state-fix8b.json')
+    book_path = os.path.join(tmpdir, 'paper-book-fix8b.jsonl')
+    fill_path = os.path.join(tmpdir, 'fill-log-fix8b.jsonl')
+    for p in (state_path, conn_path, book_path, fill_path):
+        if os.path.exists(p):
+            os.remove(p)
+    with open(book_path, 'w') as f:
+        f.write(json.dumps({'variant': 'BASE', 'ts': now + 3600000, 'price': 0.36}) + '\n')
+    with open(state_path, 'w') as f:
+        json.dump({'last_ts': now, 'positions': {}}, f)
+    orig_conn = tc.CONNECTOR_STATE_PATH
+    orig_book = tc.BOOK_PATH
+    orig_state = tc.STATE_PATH
+    orig_fill = tc.FILL_LOG_PATH
+    tc.CONNECTOR_STATE_PATH = conn_path
+    tc.BOOK_PATH = book_path
+    tc.STATE_PATH = state_path
+    tc.FILL_LOG_PATH = fill_path
+    try:
+        _time.time = lambda: now / 1000.0
+        cid = tc.net_client_order_id(0, now)
+        tc.save_connector_state({'last_book_line': 0, 'last_bar_ts': now,
+                                 'last_net': 3, 'filters': None,
+                                 'placed_orders': [{'clientOrderId': cid,
+                                                    'placed_ts': now - 2 * tc.BAR_MS,
+                                                    'side': 'SELL', 'qty': 833.3,
+                                                    'price': 0.36}],
+                                 'consec_errors': 0,
+                                 'last_confirmed_qty': 823.9}, conn_path)
+        placed = []
+        def fake_fetch(method, url, headers=None, body=None, timeout=30):
+            if '/fapi/v1/positionSide/dual' in url:
+                return {'dualSidePosition': False}
+            if '/fapi/v1/leverage' in url:
+                return {}
+            if '/fapi/v1/marginType' in url:
+                return {}
+            if '/fapi/v2/positionRisk' in url:
+                return [{'symbol': 'CRVUSDT', 'positionAmt': '823.9',
+                         'positionSide': 'LONG', 'markPrice': '0.36',
+                         'marginType': 'cross'}]
+            if '/fapi/v1/openOrders' in url:
+                return []
+            if '/fapi/v1/exchangeInfo' in url:
+                return {'symbols': [{'symbol': 'CRVUSDT', 'filters': [
+                    {'filterType': 'PRICE_FILTER', 'tickSize': '0.0001'},
+                    {'filterType': 'LOT_SIZE', 'stepSize': '0.1'}]}]}
+            if '/fapi/v1/income' in url and 'REALIZED_PNL' in url:
+                return [{'time': now, 'income': '0.0'}]
+            if 'origClientOrderId=' + cid in url:
+                return {'status': 'CANCELED', 'orderId': 1}
+            if '/fapi/v1/ticker/bookTicker' in url:
+                return {'bidPrice': '0.3540', 'askPrice': '0.3542'}
+            if '/fapi/v1/order' in url:
+                placed.append(url)
+                return {}
+            if '/fapi/v1/userTrades' in url:
+                return []
+            if '/fapi/v1/income' in url:
+                return []
+            return {}
+        rc = tc.run_live('k', 's', fake_fetch)
+        c = tc.load_connector_state(conn_path)
+        fills = tc.read_fill_log(fill_path)
+        skipped = [f for f in fills if f.get('event') == 'SKIPPED']
+        check('FIX8-B: SKIPPED row logged', len(skipped) == 1)
+        check('FIX8-B: last_net unchanged (no advance on skip)', c.get('last_net') == 3)
+        check('FIX8-B: fresh delta order placed', len(placed) == 1)
+        check('FIX8-B: exit 0', rc == 0)
+    finally:
+        _time.time = orig
+        tc.CONNECTOR_STATE_PATH = orig_conn
+        tc.BOOK_PATH = orig_book
+        tc.STATE_PATH = orig_state
+        tc.FILL_LOG_PATH = orig_fill
+
+
+# 29. FIX8-C: order FILLS -> last_net advances, fill-log gains FILL row,
+#     last_confirmed_qty written to actual post-fill qty
+def test_fix8_c_fill_advances(tmpdir):
+    import time as _time
+    orig = _time.time
+    now = 1788364800000.0
+    state_path = os.path.join(tmpdir, 'state-fix8c.json')
+    conn_path = os.path.join(tmpdir, 'connector-state-fix8c.json')
+    book_path = os.path.join(tmpdir, 'paper-book-fix8c.jsonl')
+    fill_path = os.path.join(tmpdir, 'fill-log-fix8c.jsonl')
+    for p in (state_path, conn_path, book_path, fill_path):
+        if os.path.exists(p):
+            os.remove(p)
+    with open(book_path, 'w') as f:
+        f.write(json.dumps({'variant': 'BASE', 'ts': now + 3600000, 'price': 0.36}) + '\n')
+    with open(state_path, 'w') as f:
+        json.dump({'last_ts': now, 'positions': {
+            'a|BASE': {'variant': 'BASE', 'side': 'LONG'},
+            'b|BASE': {'variant': 'BASE', 'side': 'LONG'},
+            'c|BASE': {'variant': 'BASE', 'side': 'LONG'},
+        }}, f)
+    orig_conn = tc.CONNECTOR_STATE_PATH
+    orig_book = tc.BOOK_PATH
+    orig_state = tc.STATE_PATH
+    orig_fill = tc.FILL_LOG_PATH
+    tc.CONNECTOR_STATE_PATH = conn_path
+    tc.BOOK_PATH = book_path
+    tc.STATE_PATH = state_path
+    tc.FILL_LOG_PATH = fill_path
+    try:
+        _time.time = lambda: now / 1000.0
+        cid = tc.net_client_order_id(3, now)
+        tc.save_connector_state({'last_book_line': 0, 'last_bar_ts': now,
+                                 'last_net': 0, 'filters': None,
+                                 'placed_orders': [{'clientOrderId': cid,
+                                                    'placed_ts': now - 2 * tc.BAR_MS,
+                                                    'side': 'BUY', 'qty': 833.3,
+                                                    'price': 0.36}],
+                                 'consec_errors': 0,
+                                 'last_confirmed_qty': 0.0}, conn_path)
+        placed = []
+        def fake_fetch(method, url, headers=None, body=None, timeout=30):
+            if '/fapi/v1/positionSide/dual' in url:
+                return {'dualSidePosition': False}
+            if '/fapi/v1/leverage' in url:
+                return {}
+            if '/fapi/v1/marginType' in url:
+                return {}
+            if '/fapi/v2/positionRisk' in url:
+                return [{'symbol': 'CRVUSDT', 'positionAmt': '833.3',
+                         'positionSide': 'LONG', 'markPrice': '0.36',
+                         'marginType': 'cross'}]
+            if '/fapi/v1/openOrders' in url:
+                return []
+            if '/fapi/v1/exchangeInfo' in url:
+                return {'symbols': [{'symbol': 'CRVUSDT', 'filters': [
+                    {'filterType': 'PRICE_FILTER', 'tickSize': '0.0001'},
+                    {'filterType': 'LOT_SIZE', 'stepSize': '0.1'}]}]}
+            if '/fapi/v1/income' in url and 'REALIZED_PNL' in url:
+                return [{'time': now, 'income': '0.0'}]
+            if 'origClientOrderId=' + cid in url:
+                return {'status': 'FILLED', 'orderId': 2,
+                        'avgPrice': '0.37', 'executedQty': '833.3',
+                        'updateTime': now}
+            if '/fapi/v1/ticker/bookTicker' in url:
+                return {'bidPrice': '0.3540', 'askPrice': '0.3542'}
+            if '/fapi/v1/order' in url:
+                placed.append(url)
+                return {}
+            if '/fapi/v1/userTrades' in url:
+                return []
+            if '/fapi/v1/income' in url:
+                return []
+            return {}
+        rc = tc.run_live('k', 's', fake_fetch)
+        c = tc.load_connector_state(conn_path)
+        fills = tc.read_fill_log(fill_path)
+        filled = [f for f in fills if f.get('event') == 'FILL']
+        check('FIX8-C: FILL row logged', len(filled) == 1)
+        check('FIX8-C: last_net advanced to 3', c.get('last_net') == 3)
+        check('FIX8-C: last_confirmed_qty written', abs(c.get('last_confirmed_qty') - 833.3) < 1e-9)
+        check('FIX8-C: no duplicate order placed', len(placed) == 0)
+        check('FIX8-C: exit 0', rc == 0)
+    finally:
+        _time.time = orig
+        tc.CONNECTOR_STATE_PATH = orig_conn
+        tc.BOOK_PATH = orig_book
+        tc.STATE_PATH = orig_state
+        tc.FILL_LOG_PATH = orig_fill
+
+
+# 30. FIX8-D: EXACT live corrupted state. net == last_net == 0, actual 823.9,
+#     last_confirmed_qty 823.9. Reduce-only SELL 823.9 placed, no rc 2 halt,
+#     and after fill-resolution last_confirmed_qty becomes 0.0 + EXIT FILL row
+def test_fix8_d_live_corrupted_reduce_only(tmpdir):
+    import time as _time
+    orig = _time.time
+    now = 1788364800000.0
+    state_path = os.path.join(tmpdir, 'state-fix8d.json')
+    conn_path = os.path.join(tmpdir, 'connector-state-fix8d.json')
+    book_path = os.path.join(tmpdir, 'paper-book-fix8d.jsonl')
+    fill_path = os.path.join(tmpdir, 'fill-log-fix8d.jsonl')
+    for p in (state_path, conn_path, book_path, fill_path):
+        if os.path.exists(p):
+            os.remove(p)
+    with open(book_path, 'w') as f:
+        f.write(json.dumps({'variant': 'BASE', 'ts': now + 3600000, 'price': 0.355}) + '\n')
+    with open(state_path, 'w') as f:
+        json.dump({'last_ts': now, 'positions': {}}, f)
+    orig_conn = tc.CONNECTOR_STATE_PATH
+    orig_book = tc.BOOK_PATH
+    orig_state = tc.STATE_PATH
+    orig_fill = tc.FILL_LOG_PATH
+    tc.CONNECTOR_STATE_PATH = conn_path
+    tc.BOOK_PATH = book_path
+    tc.STATE_PATH = state_path
+    tc.FILL_LOG_PATH = fill_path
+    try:
+        _time.time = lambda: now / 1000.0
+        cid = tc.net_client_order_id(0, now)
+        state = {'placed': False, 'qty': 823.9}
+        tc.save_connector_state({'last_book_line': 0, 'last_bar_ts': now,
+                                 'last_net': 0, 'filters': None,
+                                 'placed_orders': [], 'consec_errors': 0,
+                                 'last_confirmed_qty': 823.9}, conn_path)
+        placed = []
+        def fake_fetch(method, url, headers=None, body=None, timeout=30):
+            if '/fapi/v1/positionSide/dual' in url:
+                return {'dualSidePosition': False}
+            if '/fapi/v1/leverage' in url:
+                return {}
+            if '/fapi/v1/marginType' in url:
+                return {}
+            if '/fapi/v2/positionRisk' in url:
+                return [{'symbol': 'CRVUSDT', 'positionAmt': repr(state['qty']),
+                         'positionSide': 'LONG', 'markPrice': '0.355',
+                         'marginType': 'cross'}]
+            if '/fapi/v1/openOrders' in url:
+                return []
+            if '/fapi/v1/exchangeInfo' in url:
+                return {'symbols': [{'symbol': 'CRVUSDT', 'filters': [
+                    {'filterType': 'PRICE_FILTER', 'tickSize': '0.0001'},
+                    {'filterType': 'LOT_SIZE', 'stepSize': '0.1'}]}]}
+            if '/fapi/v1/income' in url and 'REALIZED_PNL' in url:
+                return [{'time': now, 'income': '0.0'}]
+            if '/fapi/v1/ticker/bookTicker' in url:
+                return {'bidPrice': '0.3500', 'askPrice': '0.3510'}
+            if '/fapi/v1/order' in url and 'reduceOnly' in url:
+                state['placed'] = True
+                state['qty'] = 0.0
+                placed.append(url)
+                return {}
+            if '/fapi/v1/order' in url:
+                return {}
+            if '/fapi/v1/userTrades' in url and state['placed']:
+                return [{'id': 1, 'clientOrderId': cid, 'orderId': 9,
+                         'side': 'SELL', 'price': '0.3505', 'qty': '823.9',
+                         'time': now, 'commission': '0.0'}]
+            if '/fapi/v1/userTrades' in url:
+                return []
+            if '/fapi/v1/income' in url:
+                return []
+            return {}
+        # tick 1: place reduce-only order, no halt
+        rc1 = tc.run_live('k', 's', fake_fetch)
+        c1 = tc.load_connector_state(conn_path)
+        check('FIX8-D: reduce-only SELL placed', len(placed) == 1)
+        check('FIX8-D: no rc 2 halt on drift', rc1 == 0)
+        check('FIX8-D: last_net stays 0', c1.get('last_net') == 0)
+        # tick 2: order resolved as filled -> last_confirmed_qty -> 0.0
+        rc2 = tc.run_live('k', 's', fake_fetch)
+        c2 = tc.load_connector_state(conn_path)
+        fills = tc.read_fill_log(fill_path)
+        filled = [f for f in fills if f.get('event') == 'FILL']
+        check('FIX8-D: EXIT FILL row logged', len(filled) == 1)
+        check('FIX8-D: last_confirmed_qty becomes 0.0', abs(c2.get('last_confirmed_qty') - 0.0) < 1e-9)
+        check('FIX8-D: exit 0', rc2 == 0)
+    finally:
+        _time.time = orig
+        tc.CONNECTOR_STATE_PATH = orig_conn
+        tc.BOOK_PATH = orig_book
+        tc.STATE_PATH = orig_state
+        tc.FILL_LOG_PATH = orig_fill
+
+
+# 31. FIX8-E: genuinely ambiguous drift (net != last_net, position matches
+#     neither baseline) -> rc 2 operator halt
+def test_fix8_e_ambiguous_halt(tmpdir):
+    import time as _time
+    orig = _time.time
+    now = 1788364800000.0
+    state_path = os.path.join(tmpdir, 'state-fix8e.json')
+    conn_path = os.path.join(tmpdir, 'connector-state-fix8e.json')
+    book_path = os.path.join(tmpdir, 'paper-book-fix8e.jsonl')
+    for p in (state_path, conn_path, book_path):
+        if os.path.exists(p):
+            os.remove(p)
+    with open(book_path, 'w') as f:
+        f.write(json.dumps({'variant': 'BASE', 'ts': now + 3600000, 'price': 0.36}) + '\n')
+    with open(state_path, 'w') as f:
+        json.dump({'last_ts': now, 'positions': {
+            'a|BASE': {'variant': 'BASE', 'side': 'LONG'},
+            'b|BASE': {'variant': 'BASE', 'side': 'LONG'},
+            'c|BASE': {'variant': 'BASE', 'side': 'LONG'},
+        }}, f)
+    orig_conn = tc.CONNECTOR_STATE_PATH
+    orig_book = tc.BOOK_PATH
+    orig_state = tc.STATE_PATH
+    tc.CONNECTOR_STATE_PATH = conn_path
+    tc.BOOK_PATH = book_path
+    tc.STATE_PATH = state_path
+    try:
+        _time.time = lambda: now / 1000.0
+        tc.save_connector_state({'last_book_line': 0, 'last_bar_ts': now,
+                                 'last_net': 0, 'filters': None,
+                                 'placed_orders': [], 'consec_errors': 0,
+                                 'last_confirmed_qty': None}, conn_path)
+        def fake_fetch(method, url, headers=None, body=None, timeout=30):
+            if '/fapi/v1/positionSide/dual' in url:
+                return {'dualSidePosition': False}
+            if '/fapi/v1/leverage' in url:
+                return {}
+            if '/fapi/v1/marginType' in url:
+                return {}
+            if '/fapi/v2/positionRisk' in url:
+                return [{'symbol': 'CRVUSDT', 'positionAmt': '500.0',
+                         'positionSide': 'LONG', 'markPrice': '0.36',
+                         'marginType': 'cross'}]
+            if '/fapi/v1/openOrders' in url:
+                return []
+            if '/fapi/v1/exchangeInfo' in url:
+                return {'symbols': [{'symbol': 'CRVUSDT', 'filters': [
+                    {'filterType': 'PRICE_FILTER', 'tickSize': '0.0001'},
+                    {'filterType': 'LOT_SIZE', 'stepSize': '0.1'}]}]}
+            if '/fapi/v1/income' in url and 'REALIZED_PNL' in url:
+                return [{'time': now, 'income': '0.0'}]
+            if '/fapi/v1/userTrades' in url:
+                return []
+            if '/fapi/v1/income' in url:
+                return []
+            return {}
+        rc = tc.run_live('k', 's', fake_fetch)
+        check('FIX8-E: ambiguous drift halts rc 2', rc == 2)
+    finally:
+        _time.time = orig
+        tc.CONNECTOR_STATE_PATH = orig_conn
+        tc.BOOK_PATH = orig_book
+        tc.STATE_PATH = orig_state
+
+
+# 32. FIX8-F: delta == 0 and position in sync -> no orders, no state change, exit 0
+def test_fix8_f_in_sync_noop(tmpdir):
+    import time as _time
+    orig = _time.time
+    now = 1788364800000.0
+    state_path = os.path.join(tmpdir, 'state-fix8f.json')
+    conn_path = os.path.join(tmpdir, 'connector-state-fix8f.json')
+    for p in (state_path, conn_path):
+        if os.path.exists(p):
+            os.remove(p)
+    with open(state_path, 'w') as f:
+        json.dump({'last_ts': now, 'positions': {}}, f)
+    orig_conn = tc.CONNECTOR_STATE_PATH
+    orig_state = tc.STATE_PATH
+    tc.CONNECTOR_STATE_PATH = conn_path
+    tc.STATE_PATH = state_path
+    try:
+        _time.time = lambda: now / 1000.0
+        tc.save_connector_state({'last_book_line': 0, 'last_bar_ts': now,
+                                 'last_net': 0, 'filters': None,
+                                 'placed_orders': [], 'consec_errors': 0,
+                                 'last_confirmed_qty': 0.0}, conn_path)
+        placed = []
+        def fake_fetch(method, url, headers=None, body=None, timeout=30):
+            if '/fapi/v1/positionSide/dual' in url:
+                return {'dualSidePosition': False}
+            if '/fapi/v1/leverage' in url:
+                return {}
+            if '/fapi/v1/marginType' in url:
+                return {}
+            if '/fapi/v2/positionRisk' in url:
+                return [{'symbol': 'CRVUSDT', 'positionAmt': '0.0',
                          'positionSide': 'LONG', 'markPrice': '0.36',
                          'marginType': 'cross'}]
             if '/fapi/v1/openOrders' in url:
@@ -721,16 +1217,14 @@ def test_fix6_c_mirror_in_sync(tmpdir):
             return {}
         rc = tc.run_live('k', 's', fake_fetch)
         c = tc.load_connector_state(conn_path)
-        out = buf.getvalue()
-        check('FIX6-C: no order placed', len(placed) == 0)
-        check('FIX6-C: last_net advanced to 3', c.get('last_net') == 3)
-        check('FIX6-C: exit 0', rc == 0)
-        check('FIX6-C: sync message printed', 'mirror in sync' in out)
+        check('FIX8-F: no order placed', len(placed) == 0)
+        check('FIX8-F: last_net unchanged at 0', c.get('last_net') == 0)
+        check('FIX8-F: last_confirmed_qty unchanged', abs(c.get('last_confirmed_qty') - 0.0) < 1e-9)
+        check('FIX8-F: exit 0', rc == 0)
     finally:
-        sys.stdout = orig_stdout
         _time.time = orig
         tc.CONNECTOR_STATE_PATH = orig_conn
-        tc.BOOK_PATH = orig_book
+        tc.STATE_PATH = orig_state
 
 
 def main():
@@ -760,6 +1254,12 @@ def main():
     test_fix6_a_archived_filled('/tmp/opencode')
     test_fix6_b_archived_no_fills('/tmp/opencode')
     test_fix6_c_mirror_in_sync('/tmp/opencode')
+    test_fix8_a_delta_placed_no_advance('/tmp/opencode')
+    test_fix8_b_skipped_no_advance('/tmp/opencode')
+    test_fix8_c_fill_advances('/tmp/opencode')
+    test_fix8_d_live_corrupted_reduce_only('/tmp/opencode')
+    test_fix8_e_ambiguous_halt('/tmp/opencode')
+    test_fix8_f_in_sync_noop('/tmp/opencode')
     print('')
     print('RESULT: %d passed, %d failed' % (PASS, FAIL))
     if FAILED_NAMES:
