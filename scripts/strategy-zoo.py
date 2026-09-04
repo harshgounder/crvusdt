@@ -358,6 +358,30 @@ add("poly3", strat_poly, 30, 3)
 # explicit dispatch: which strategies need (h, l) vs just (c)
 NEEDS_HL = {"williams_r", "stochastic", "donchian"}
 
+# bars per day by timeframe (fix9-h: old code used 24*60//step which assumes
+# the resample step is minutes-per-bar on a 1m base; step here is a resample
+# factor on the loaded series, and CRV rows always pass step=1, so 1h rows
+# divided by 1440 instead of 24 for a 60x inflation)
+BARS_PER_DAY = {"1m": 1440, "5m": 288, "15m": 96, "1h": 24}
+
+def calc_trades_per_day(trades, n_bars, tf):
+    return trades / (n_bars / BARS_PER_DAY[tf])
+
+def _selfcheck():
+    # no data loaded; pure arithmetic on the helper
+    assert BARS_PER_DAY == {"1m": 1440, "5m": 288, "15m": 96, "1h": 24}
+    for tf, bpd in (("1m", 1440), ("5m", 288), ("15m", 96), ("1h", 24)):
+        assert abs(calc_trades_per_day(1, bpd, tf) - 1.0) < 1e-6, tf
+    # WR14 CRV 1h row: 655 trades over 9601 1h bars = 400.04 days
+    tpd = calc_trades_per_day(655, 9601, "1h")
+    days = 9601 / 24
+    assert abs(tpd - 655 / days) < 1e-6, (tpd, 655 / days)
+    assert abs(tpd - 1.6375) < 0.01, tpd
+    buggy = 655 / (9601 / (24 * 60 // 1))
+    assert abs(buggy - 98.24) < 0.05, buggy
+    assert abs(buggy / tpd - 60.0) < 0.05, (buggy, tpd)
+    print(f"selfcheck OK: WR14 1h fixed={tpd:.4f}/day buggy={buggy:.2f}/day days={days:.2f}")
+
 def run_coin(name, o, h, l, c, tfs, rows):
     for tf, step in tfs:
         if step > 1:
@@ -372,13 +396,16 @@ def run_coin(name, o, h, l, c, tfs, rows):
                     net, trades, wins = fn(c2, *args)
                 if trades >= 10:
                     rows.append([name, tf, sname, str(args), net-1, trades,
-                                 wins/trades if trades else 0, trades/(len(c2)/ (24*60//step))])
+                                 wins/trades if trades else 0, calc_trades_per_day(trades, len(c2), tf)])
             except Exception as ex:
                 print(f"  {name} {tf} {sname} FAIL: {ex}")
 
 rows = []
 # CRV: each timeframe from its own clean file (400d sub-1h files are garbage)
 if __name__ == "__main__":
+    if "--selfcheck" in sys.argv:
+        _selfcheck()
+        sys.exit(0)
     for tf, path in CRV_FILES.items():
         o, h, l, c = load_ohlc(path)
         print(f"CRV {tf}: {len(c)} bars")
