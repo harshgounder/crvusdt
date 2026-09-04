@@ -1536,6 +1536,125 @@ def test_fix9_c_income_dedup_key(tmpdir):
             tc.INCOME_PATH = orig_ip
 
 
+# 30e. FIX9-I: dup-cid re-POST guard. Placement would rebuild an
+#     existing pending cid -> no second POST, reconcile ran, dedupe to 1.
+def test_fix9_i_dup_cid_guard(tmpdir):
+    import io
+    import time as _time
+    orig = _time.time
+    now = 1788364800000.0
+    state_path = os.path.join(tmpdir, 'state-fix9i.json')
+    conn_path = os.path.join(tmpdir, 'connector-state-fix9i.json')
+    book_path = os.path.join(tmpdir, 'paper-book-fix9i.jsonl')
+    fill_path = os.path.join(tmpdir, 'fill-log-fix9i.jsonl')
+    halt_path = os.path.join(tmpdir, 'halt-fix9i.json')
+    for p in (state_path, conn_path, book_path, fill_path, halt_path):
+        if os.path.exists(p):
+            os.remove(p)
+    with open(book_path, 'w') as f:
+        f.write(json.dumps({'variant': 'BASE', 'ts': now + 3600000, 'price': 0.36}) + '\n')
+    with open(state_path, 'w') as f:
+        json.dump({'last_ts': now, 'positions': {
+            'a|BASE': {'variant': 'BASE', 'side': 'LONG'},
+            'b|BASE': {'variant': 'BASE', 'side': 'LONG'},
+            'c|BASE': {'variant': 'BASE', 'side': 'LONG'},
+        }}, f)
+    orig_conn = tc.CONNECTOR_STATE_PATH
+    orig_book = tc.BOOK_PATH
+    orig_state = tc.STATE_PATH
+    orig_fill = tc.FILL_LOG_PATH
+    orig_halt = tc.HALT_PATH
+    orig_stdout = sys.stdout
+    tc.CONNECTOR_STATE_PATH = conn_path
+    tc.BOOK_PATH = book_path
+    tc.STATE_PATH = state_path
+    tc.FILL_LOG_PATH = fill_path
+    tc.HALT_PATH = halt_path
+    orig_read = tc.read_fill_log
+    tc.read_fill_log = lambda path=fill_path: orig_read(path)
+    orig_rb = tc.read_book
+    tc.read_book = lambda path=book_path: orig_rb(path)
+    try:
+        _time.time = lambda: now / 1000.0
+        cid = tc.net_client_order_id(3, now)
+        early_ts = int(now - 90000)
+        late_ts = int(now - 45000)
+        tc.save_connector_state({'last_book_line': 0, 'last_bar_ts': now,
+                                 'last_net': 0, 'filters': None,
+                                 'placed_orders': [
+                                     {'clientOrderId': cid, 'placed_ts': early_ts,
+                                      'side': 'BUY', 'qty': 833.3, 'price': 0.36},
+                                     {'clientOrderId': cid, 'placed_ts': late_ts,
+                                      'side': 'BUY', 'qty': 833.3, 'price': 0.36}],
+                                 'consec_errors': 0,
+                                 'last_confirmed_qty': 0.0}, conn_path)
+        posts = []
+        status_queries = []
+        def fake_fetch(method, url, headers=None, body=None, timeout=30):
+            if '/fapi/v1/positionSide/dual' in url:
+                return {'dualSidePosition': False}
+            if '/fapi/v1/leverage' in url:
+                return {}
+            if '/fapi/v1/marginType' in url:
+                return {}
+            if '/fapi/v2/positionRisk' in url:
+                return [{'symbol': 'CRVUSDT', 'positionAmt': '0.0',
+                          'positionSide': 'LONG', 'markPrice': '0.36',
+                          'marginType': 'cross'}]
+            if '/fapi/v1/openOrders' in url:
+                return []
+            if '/fapi/v1/exchangeInfo' in url:
+                return {'symbols': [{'symbol': 'CRVUSDT', 'filters': [
+                    {'filterType': 'PRICE_FILTER', 'tickSize': '0.0001'},
+                    {'filterType': 'LOT_SIZE', 'stepSize': '0.1'}]}]}
+            if '/fapi/v1/income' in url and 'REALIZED_PNL' in url:
+                return [{'time': now, 'income': '0.0'}]
+            if 'origClientOrderId=' + cid in url:
+                status_queries.append(url)
+                return {'status': 'NEW', 'orderId': 5,
+                        'avgPrice': '0.36', 'executedQty': '0.0',
+                        'updateTime': now}
+            if '/fapi/v1/ticker/bookTicker' in url:
+                return {'bidPrice': '0.3540', 'askPrice': '0.3542'}
+            if '/fapi/v1/order' in url and method == 'POST':
+                posts.append(url)
+                return {}
+            if '/fapi/v1/order' in url:
+                return {}
+            if '/fapi/v1/userTrades' in url:
+                return []
+            if '/fapi/v1/income' in url:
+                return []
+            return {}
+        buf = io.StringIO()
+        sys.stdout = buf
+        try:
+            rc = tc.run_live('k', 's', fake_fetch)
+        finally:
+            sys.stdout = orig_stdout
+        out = buf.getvalue()
+        c = tc.load_connector_state(conn_path)
+        check('FIX9-I: no second POST for pending cid', len(posts) == 0)
+        check('FIX9-I: reconcile path ran (status queried)', len(status_queries) >= 1)
+        check('FIX9-I: guard line printed',
+              ('dup-cid guard: %s already pending, reconciling instead' % cid) in out)
+        check('FIX9-I: dedupe line printed',
+              ('placed_orders deduped: %s x2' % cid) in out)
+        check('FIX9-I: placed_orders collapsed to 1 entry', len(c.get('placed_orders', [])) == 1)
+        kept = c.get('placed_orders', [{}])[0]
+        check('FIX9-I: earliest placed_ts kept', kept.get('placed_ts') == early_ts)
+        check('FIX9-I: exit 0', rc == 0)
+    finally:
+        _time.time = orig
+        tc.read_fill_log = orig_read
+        tc.read_book = orig_rb
+        tc.CONNECTOR_STATE_PATH = orig_conn
+        tc.BOOK_PATH = orig_book
+        tc.STATE_PATH = orig_state
+        tc.FILL_LOG_PATH = orig_fill
+        tc.HALT_PATH = orig_halt
+
+
 def main():
     test_signature()
     test_rounding()
@@ -1572,6 +1691,7 @@ def main():
     test_fix9_c_income_dedup_key('/tmp/opencode')
     test_fix8_e_ambiguous_halt('/tmp/opencode')
     test_fix8_f_in_sync_noop('/tmp/opencode')
+    test_fix9_i_dup_cid_guard('/tmp/opencode')
     print('')
     print('RESULT: %d passed, %d failed' % (PASS, FAIL))
     if FAILED_NAMES:

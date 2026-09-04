@@ -1025,6 +1025,32 @@ def run_live(key, secret, fetch=_fetch):
     state = load_state()
     net = compute_net(state)
     conn = load_connector_state()
+    _by_cid = {}
+    _dup_count = {}
+    _deduped = []
+    for _o in conn.get('placed_orders', []):
+        _k = _o.get('clientOrderId')
+        if _k not in _by_cid:
+            _by_cid[_k] = _o
+            _deduped.append(_o)
+        else:
+            _dup_count[_k] = _dup_count.get(_k, 1) + 1
+            try:
+                _prev_ts = int(_by_cid[_k].get('placed_ts', 0))
+            except (TypeError, ValueError):
+                _prev_ts = 0
+            try:
+                _cur_ts = int(_o.get('placed_ts', 0))
+            except (TypeError, ValueError):
+                _cur_ts = 0
+            if _cur_ts < _prev_ts:
+                _idx = _deduped.index(_by_cid[_k])
+                _deduped[_idx] = _o
+                _by_cid[_k] = _o
+    if _dup_count:
+        conn['placed_orders'] = _deduped
+        for _k, _n in _dup_count.items():
+            print('placed_orders deduped: %s x%s' % (_k, _n))
     last_net = conn.get('last_net', 0)
     delta = net - last_net
     print('=== TESTNET CONNECTOR (LIVE) ===')
@@ -1186,7 +1212,22 @@ def run_live(key, secret, fetch=_fetch):
             append_fills_from_trades(conn, key, secret, fetch, cid)
         except ApiError as exc:
             print('pre-place reconcile API error: %s' % exc)
-    if delta != 0 and conn.get('_f8_fills', 0) == 0:
+    dup_cid_skip = False
+    if delta != 0:
+        _pending = {o.get('clientOrderId') for o in conn.get('placed_orders', [])}
+        if cid in _pending:
+            print('dup-cid guard: %s already pending, reconciling instead' % cid)
+            try:
+                for _o in list(conn.get('placed_orders', [])):
+                    try:
+                        get_order_status(key, secret, _o['clientOrderId'], fetch)
+                    except ApiError:
+                        pass
+                append_fills_from_trades(conn, key, secret, fetch, cid)
+            except ApiError as exc:
+                print('pre-place reconcile API error: %s' % exc)
+            dup_cid_skip = True
+    if delta != 0 and conn.get('_f8_fills', 0) == 0 and not dup_cid_skip:
         price = find_trigger_price(read_book(), conn.get('last_bar_ts', 0))
         source = 'book'
         if price is None:
