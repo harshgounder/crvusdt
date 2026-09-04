@@ -109,6 +109,102 @@ def test_halt(tmpdir):
     halt = tc.load_halt(halt_path)
     check('halt file loads', halt is not None and halt['reason'] == 'test')
     check('halt active', halt['halted_until'] > 0)
+    # fix9-e: expired halt proceeds down the normal path, unexpired still halts
+    import io
+    import time as _time
+    orig_time = _time.time
+    now = 1788364800000.0
+    halt_e = os.path.join(tmpdir, 'halt-expired.json')
+    halt_a = os.path.join(tmpdir, 'halt-active.json')
+    conn_e = os.path.join(tmpdir, 'connector-state-halt-e.json')
+    state_e = os.path.join(tmpdir, 'state-halt-e.json')
+    fill_e = os.path.join(tmpdir, 'fill-log-halt-e.jsonl')
+    income_e = os.path.join(tmpdir, 'income-halt-e.jsonl')
+    for p in (halt_e, halt_a, conn_e, state_e, fill_e, income_e):
+        if os.path.exists(p):
+            os.remove(p)
+    orig_halt = tc.HALT_PATH
+    orig_conn = tc.CONNECTOR_STATE_PATH
+    orig_state = tc.STATE_PATH
+    orig_fill = tc.FILL_LOG_PATH
+    orig_income = tc.INCOME_LOG_PATH
+    orig_stdout = sys.stdout
+    try:
+        _time.time = lambda: now / 1000.0
+        with open(state_e, 'w') as f:
+            json.dump({'last_ts': now, 'positions': {}}, f)
+        tc.save_connector_state({'last_book_line': 0, 'last_bar_ts': 0,
+                                 'last_net': 0, 'filters': None,
+                                 'placed_orders': [], 'consec_errors': 0}, conn_e)
+        tc.HALT_PATH = halt_e
+        tc.CONNECTOR_STATE_PATH = conn_e
+        tc.STATE_PATH = state_e
+        tc.FILL_LOG_PATH = fill_e
+        tc.INCOME_LOG_PATH = income_e
+
+        def fake_fetch(method, url, headers=None, body=None, timeout=30):
+            if '/fapi/v1/positionSide/dual' in url:
+                return {'dualSidePosition': False}
+            if '/fapi/v1/leverage' in url:
+                return {}
+            if '/fapi/v1/marginType' in url:
+                return {}
+            if '/fapi/v2/positionRisk' in url:
+                return [{'symbol': 'CRVUSDT', 'positionAmt': '0.0',
+                          'positionSide': 'LONG', 'markPrice': '0.36',
+                          'marginType': 'cross'}]
+            if 'openOrders' in url:
+                return []
+            if '/fapi/v1/exchangeInfo' in url:
+                return {'symbols': [{'symbol': 'CRVUSDT', 'filters': [
+                    {'filterType': 'PRICE_FILTER', 'tickSize': '0.0001'},
+                    {'filterType': 'LOT_SIZE', 'stepSize': '0.1'}]}]}
+            if '/fapi/v1/income' in url and 'REALIZED_PNL' in url:
+                return [{'time': now, 'income': '0.0'}]
+            if '/fapi/v1/userTrades' in url:
+                return []
+            if '/fapi/v1/income' in url:
+                return []
+            return {}
+        # (1) expired halt: halted_until in the past -> normal path
+        with open(halt_e, 'w') as f:
+            json.dump({'halted_until': int(now - 1000), 'reason': 'test-expired'}, f)
+        buf = io.StringIO()
+        sys.stdout = buf
+        try:
+            rc_e = tc.run_live('k', 's', fake_fetch)
+        finally:
+            sys.stdout = orig_stdout
+        out_e = buf.getvalue()
+        check('halt expired proceeds (no HALTED line)', 'HALTED' not in out_e)
+        check('halt expired file deleted', not os.path.exists(halt_e))
+        check('halt expired reaches live path', rc_e == 0 and 'LIVE' in out_e)
+        # (2) unexpired halt: far-future halted_until -> still halts
+        with open(halt_a, 'w') as f:
+            json.dump({'halted_until': int(now + 86400000), 'reason': 'test-active'}, f)
+        tc.HALT_PATH = halt_a
+        calls = []
+        def no_net_fetch(method, url, headers=None, body=None, timeout=30):
+            calls.append(url)
+            return {}
+        buf2 = io.StringIO()
+        sys.stdout = buf2
+        try:
+            rc_a = tc.run_live('k', 's', no_net_fetch)
+        finally:
+            sys.stdout = orig_stdout
+        out_a = buf2.getvalue()
+        check('halt unexpired still prints HALTED', 'HALTED' in out_a)
+        check('halt unexpired exits 0', rc_a == 0)
+        check('halt unexpired file kept', os.path.exists(halt_a))
+    finally:
+        _time.time = orig_time
+        tc.HALT_PATH = orig_halt
+        tc.CONNECTOR_STATE_PATH = orig_conn
+        tc.STATE_PATH = orig_state
+        tc.FILL_LOG_PATH = orig_fill
+        tc.INCOME_LOG_PATH = orig_income
+        sys.stdout = orig_stdout
 
 
 # 7. dry-run default

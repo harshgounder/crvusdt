@@ -994,8 +994,21 @@ def _orders_terminal(conn, cid):
 def run_live(key, secret, fetch=_fetch):
     halt = load_halt()
     if halt:
-        print('HALTED: %s' % halt.get('reason'))
-        return 0
+        try:
+            halted_until = int(halt.get('halted_until', 0))
+        except (TypeError, ValueError):
+            halted_until = 0
+        if halted_until and int(time.time() * 1000) >= halted_until:
+            try:
+                if os.path.exists(HALT_PATH):
+                    os.remove(HALT_PATH)
+            except OSError:
+                pass
+            print('halt expired, resuming normal operation.')
+            halt = None
+        else:
+            print('HALTED: %s' % halt.get('reason'))
+            return 0
     state = load_state()
     net = compute_net(state)
     conn = load_connector_state()
