@@ -2,7 +2,8 @@
 
 > Status: proposal brief from Ayush's side, 2026-09-04. Phase 0 (safety
 > tooling) and Phase 1 (first supervised mutation cycle) are done on Ayush's
-> host. This doc is the design plus the current state. Nothing in this PR
+> host. This doc is the design plus the current state. The full spec lives
+> beside it at docs/EVOLUTION-ENGINE-SPEC.md. Nothing in this PR
 > changes live code or strategy params.
 
 ## 1. What this is
