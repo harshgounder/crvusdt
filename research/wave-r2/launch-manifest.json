@@ -4,22 +4,30 @@
     "crv-structural": {
       "run_id": "trun_2efa40c04a05422d8c41317c73c3dc39",
       "key_idx": 362,
-      "key_tail": "-5eZt3"
+      "key_tail": "-5eZt3",
+      "done": true,
+      "chars": 88048
     },
     "live-gap-autopsy": {
       "run_id": "trun_6ec26cf6fa4847ddbca167688bae9742",
       "key_idx": 363,
-      "key_tail": "IUfmvd"
+      "key_tail": "IUfmvd",
+      "done": true,
+      "chars": 103984
     },
     "maker-execution-feasibility": {
       "run_id": "trun_7627110c13824cc19e72c8c20b9c1a49",
       "key_idx": 364,
-      "key_tail": "izePiZ"
+      "key_tail": "izePiZ",
+      "done": true,
+      "chars": 95918
     },
     "of ofi-test-design": {
       "run_id": "trun_e47aaabec20a438db8b6585e15190580",
       "key_idx": 360,
-      "key_tail": "2CKqOm"
+      "key_tail": "2CKqOm",
+      "done": true,
+      "chars": 105487
     },
     "pr7-fold-analysis": {
       "run_id": "trun_4a67e463e3ba4089addef5e8d7a67d5b",

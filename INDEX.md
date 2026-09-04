@@ -6,6 +6,7 @@
 
 | File | What it is |
 |---|---|
+| RESEARCH-DEBT-20260905.md | **READ SECOND (after REDACT)**: honest ledger of assumed-complete/skipped/incomplete research (18 items: no trial ledger = DSR/SPA uncomputable, per-fold mutation data never requested, ledger non-reconciled, funding 500-row window, DC ledger + cross-scale equation + maker probe + softmax + VIX re-test never started) + wave-r1/r2 research verdicts: ALL NO-GO on capital/promotions (wr14 FAIL 97%, EVO-0002 HOLD, EVO-0003 REJECT), GO = 14-day instrumented diagnostic, vehicle = BTC primary + CRV testbed (port order zscore/candle3/rsi_fade) |
 | ADDENDUM-20260904-A.md | worker cross-exam corrections: my F3/t11/phantom-screen claims retracted (2874 = 222+2640+12 exact), fix8-D double-append traced, restart race, R1 interim +136.52% |
 | EXTERNAL-REVIEW-20260903.md | Kiki's third-party review of 5150e48 (PR1, merged 09-04): fee once-per-RT, opens-only %R, connector gate refs; 400d-corrupt claim inside it was wrong (column misread) |
 | ADDENDUM-20260904-B.md | **final worker-wave findings F10-F20**: halt expiry never checked (P1: halt.json = forever), income same-ms dedup loss, cron blind to corrections, flat-side correction hole, TP/SL -72% MAE realism, trades_per_day 60x inflation, M-04 locked-rule margin +2.74% not +12.1%, fold t=1.90 not significant, feature-batch "never built" false, root JSONs 24d stale |
