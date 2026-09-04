@@ -387,10 +387,11 @@ def income_fallback_key(r):
     return (r.get('incomeType'), r.get('income'), r.get('time'))
 
 
-def append_income(rows, path=None):
+def append_income(rows, path=None, max_new_rows=None):
     if path is None:
         path = INCOME_LOG_PATH
     existing = set()
+    max_existing_time = None
     if os.path.exists(path):
         with open(path) as f:
             for line in f:
@@ -401,16 +402,63 @@ def append_income(rows, path=None):
                     r = json.loads(line)
                     existing.add(income_dedup_key(r))
                     existing.add(income_fallback_key(r))
+                    t = r.get('time')
+                    if isinstance(t, bool):
+                        pass
+                    elif isinstance(t, (int, float)):
+                        if max_existing_time is None or t > max_existing_time:
+                            max_existing_time = t
                 except ValueError:
                     continue
+
+    def _itime(r):
+        t = r.get('time')
+        if isinstance(t, bool):
+            return 0
+        if isinstance(t, (int, float)):
+            return t
+        return 0
+
+    rows = list(rows or [])
+    candidates = rows
+    if max_new_rows is not None and len(rows) > max_new_rows:
+        if max_existing_time is None:
+            fresh = []
+            stale = list(rows)
+        else:
+            fresh = [r for r in rows if _itime(r) > max_existing_time]
+            fresh_ids = set(map(id, fresh))
+            stale = [r for r in rows if id(r) not in fresh_ids]
+        if len(fresh) >= max_new_rows:
+            candidates = sorted(fresh, key=_itime, reverse=True)
+        else:
+            need = max_new_rows - len(fresh)
+            stale_sorted = sorted(stale, key=_itime, reverse=True)
+            candidates = sorted(fresh, key=_itime, reverse=True) + stale_sorted[:need]
+    probe = set(existing)
+    total_new = 0
+    for r in rows:
+        k = income_dedup_key(r)
+        fk = income_fallback_key(r)
+        if k in probe or fk in probe:
+            continue
+        total_new += 1
+        probe.add(k)
+        probe.add(fk)
+    written = 0
     with open(path, 'a') as f:
-        for r in rows:
+        for r in candidates:
             key = income_dedup_key(r)
             if key in existing or income_fallback_key(r) in existing:
                 continue
             f.write(json.dumps(r) + '\n')
+            written += 1
             existing.add(key)
             existing.add(income_fallback_key(r))
+    suppressed = total_new - written
+    if max_new_rows is not None and suppressed > 0:
+        print('income backfill guard: suppressed %d of %d new rows (stale backfill)'
+              % (suppressed, total_new))
 
 
 # ---------------------------------------------------------------------------
@@ -1290,7 +1338,7 @@ def run_live(key, secret, fetch=_fetch):
         print('trades API error: %s' % exc)
         _bump_consec_errors(conn, key, secret, fetch)
     try:
-        append_income(get_income(key, secret, fetch))
+        append_income(get_income(key, secret, fetch), max_new_rows=5)
     except ApiError as exc:
         print('income API error: %s' % exc)
         _bump_consec_errors(conn, key, secret, fetch)

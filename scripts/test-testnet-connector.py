@@ -1655,6 +1655,72 @@ def test_fix9_i_dup_cid_guard(tmpdir):
         tc.HALT_PATH = orig_halt
 
 
+# 30f. FIX9-J: income backfill guard caps one tick to newest 5.
+def test_fix9_j_backfill_guard(tmpdir):
+    import io
+    income_path = os.path.join(tmpdir, 'income-fix9j.jsonl')
+    if os.path.exists(income_path):
+        os.remove(income_path)
+    orig_income = tc.INCOME_LOG_PATH
+    tc.INCOME_LOG_PATH = income_path
+    if hasattr(tc, 'INCOME_PATH'):
+        orig_ip = tc.INCOME_PATH
+        tc.INCOME_PATH = income_path
+    else:
+        orig_ip = None
+    orig_stdout = sys.stdout
+    try:
+        base = 1788300000000
+        seed = [
+            {'tranId': 1, 'incomeType': 'COMMISSION',
+             'income': '-0.01000000', 'time': base, 'symbol': 'CRVUSDT'},
+            {'tranId': 2, 'incomeType': 'REALIZED_PNL',
+             'income': '0.50000000', 'time': base, 'symbol': 'CRVUSDT'},
+        ]
+        tc.append_income(seed)
+        batch = []
+        for i in range(7):
+            batch.append({'tranId': 100 + i, 'incomeType': 'COMMISSION',
+                          'income': '-0.01000000',
+                          'time': base - 7000 + i * 1000, 'symbol': 'CRVUSDT'})
+        for i in range(3):
+            batch.append({'tranId': 200 + i, 'incomeType': 'REALIZED_PNL',
+                          'income': '1.00000000',
+                          'time': base + 1000 + i * 1000, 'symbol': 'CRVUSDT'})
+        buf = io.StringIO()
+        sys.stdout = buf
+        try:
+            tc.append_income(batch, max_new_rows=5)
+        finally:
+            sys.stdout = orig_stdout
+        out = buf.getvalue()
+        with open(income_path) as f:
+            lines = [json.loads(l) for l in f if l.strip()]
+        check('FIX9-J: guard keeps exactly 5 of 10 new (7 total)', len(lines) == 7)
+        kept_times = sorted([r['time'] for r in lines if r.get('tranId', 0) >= 100])
+        expected5 = sorted([r['time'] for r in batch], reverse=True)[:5]
+        check('FIX9-J: kept are the 5 newest', kept_times == sorted(expected5))
+        check('FIX9-J: alert line printed',
+              'income backfill guard: suppressed 5 of 10 new rows (stale backfill)' in out)
+        check('FIX9-J: fresh rows present',
+              all(t in kept_times for t in (base + 1000, base + 2000, base + 3000)))
+        n_before = len(lines)
+        buf2 = io.StringIO()
+        sys.stdout = buf2
+        try:
+            tc.append_income(batch, max_new_rows=5)
+        finally:
+            sys.stdout = orig_stdout
+        with open(income_path) as f:
+            lines2 = [l for l in f if l.strip()]
+        check('FIX9-J: second call adds 0 rows', len(lines2) == n_before)
+    finally:
+        tc.INCOME_LOG_PATH = orig_income
+        if orig_ip is not None:
+            tc.INCOME_PATH = orig_ip
+        sys.stdout = orig_stdout
+
+
 def main():
     test_signature()
     test_rounding()
@@ -1692,6 +1758,7 @@ def main():
     test_fix8_e_ambiguous_halt('/tmp/opencode')
     test_fix8_f_in_sync_noop('/tmp/opencode')
     test_fix9_i_dup_cid_guard('/tmp/opencode')
+    test_fix9_j_backfill_guard('/tmp/opencode')
     print('')
     print('RESULT: %d passed, %d failed' % (PASS, FAIL))
     if FAILED_NAMES:
