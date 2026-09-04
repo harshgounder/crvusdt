@@ -52,10 +52,13 @@ def main():
     print("-" * len(hdr))
     totals = collections.defaultdict(list)
     for (strat, var, reason), pnls in sorted(cells.items()):
-        n = len(pnls)
-        wins = sum(1 for p in pnls if p is not None and p > 0)
-        avg = sum(p for p in pnls if p is not None) / n
-        total = sum(p for p in pnls if p is not None)
+        valid = [p for p in pnls if p is not None]
+        n = len(valid)
+        if n == 0:
+            continue
+        wins = sum(1 for p in valid if p > 0)
+        avg = sum(valid) / n
+        total = sum(valid)
         print(f"{str(strat):<10} {str(var):<10} {str(reason):<18} "
               f"{n:>4} {100.0*wins/n:>6.1f}% {fmt_pct(avg)} {fmt_pct(total)}")
         totals[var].extend(p for p in pnls if p is not None)

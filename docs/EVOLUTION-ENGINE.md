@@ -69,7 +69,9 @@ hash-pinned, and it lives outside what the mutator is allowed to touch.
   is refused by the ledger schema).
 - EVO-0001 (first real mutation, class D) is PR #3 on this repo:
   `research/paper-book-exit-audit.py`, a read-only readout that breaks the
-  committed paper book's 251 exits down by (strategy, variant, reason).
+  committed paper book's exits down by (strategy, variant, reason): 251
+  exits at the 09-03 snapshot it ran on, 253 exits at the 09-04 snapshot
+  (512 rows, 259 entries, 6 open implied).
   Finding: BASE exits win 71.8%, HARD/ATR stops read 0% by construction
   (they are stop outs; loss control is the right lens, not winrate),
   TIME-STOP is positive only on wr14 (n=17, +0.045). So exit shaping is

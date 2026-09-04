@@ -213,6 +213,15 @@ G3 STYLE      no em dashes, no AI-tell filler words (full word list lives
 G4 A/B OOS    baseline (lineage HEAD) vs mutant, same engine, same data:
               - walk-forward 11 folds, folds 1-8 trade-weighted net > 0 and
                 >= 20 trades for class A (registry criteria)
+              - FILL REALISM (red-team requirement 09-04): every zoo/registry
+                number inherits same-bar-close fill optimism
+                (strategy-zoo.py:153-177 via zoo-walk-forward.py:80-82 and
+                zoo-edge-gate.py:96-102). Before ANY class-A candidate is
+                judged "beats registry", the gate MUST also run next-bar-open
+                fills as a second lens, or the loop optimizes into the same
+                optimism the paper loop falsified (BASE -0.43%/trade live
+                vs glowing backtests). A candidate that wins only on
+                same-bar-close fills is REJECTED with cause=fill-optimism.
               - both split windows for class B (early + hostile tail, Kiki
                 v2 rule: a single-window winner is a loser in costume)
               - dose-response when the mutation exposes a knob: monotone
