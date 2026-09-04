@@ -680,12 +680,23 @@ def _tracked_intended_price(conn, cid):
 
 def append_fills_from_trades(conn, key, secret, fetch=_fetch, cid=None):
     known = set()
+    logged = set()
     for fl in read_fill_log():
         fl_cid = fl.get('clientOrderId')
         if fl_cid:
             known.add(fl_cid)
+        try:
+            logged.add((fl_cid, fl.get('order_id'),
+                        float(fl.get('filled_price')), float(fl.get('qty')), fl.get('ts')))
+        except (TypeError, ValueError):
+            pass
     for o in conn.get('placed_orders', []):
         known.add(o['clientOrderId'])
+    seen_ids = conn.setdefault('seen_trade_ids', {})
+    stored = set()
+    for v in seen_ids.values():
+        for k in v:
+            stored.add(k if isinstance(k, str) else '|'.join(map(str, k)))
     trades = get_user_trades(key, secret, fetch)
     seen = set()
     for t in trades:
@@ -696,6 +707,36 @@ def append_fills_from_trades(conn, key, secret, fetch=_fetch, cid=None):
         if dedup in seen:
             continue
         seen.add(dedup)
+        pkey = '%s|%s|%s|%s|%s|%s' % (
+            tc_cid if tc_cid else t.get('orderId'),
+            t.get('id'), t.get('orderId'), t.get('price'), t.get('qty'), t.get('time'))
+        if pkey in stored:
+            continue
+        try:
+            sig = (tc_cid, t.get('orderId'),
+                   float(t.get('price')), float(t.get('qty')), t.get('time'))
+        except (TypeError, ValueError):
+            sig = None
+        if sig is not None and sig in logged:
+            if cid is not None and tc_cid == cid:
+                conn['_f8_fills'] = conn.get('_f8_fills', 0) + 1
+            stored.add(pkey)
+            bucket = tc_cid if tc_cid else str(t.get('orderId'))
+            lst = seen_ids.setdefault(bucket, [])
+            lst.append(pkey)
+            del lst[:-50]
+            total = sum(len(v) for v in seen_ids.values())
+            while total > 500:
+                for k in list(seen_ids.keys()):
+                    if seen_ids[k]:
+                        seen_ids[k].pop(0)
+                        total -= 1
+                        if not seen_ids[k]:
+                            del seen_ids[k]
+                        break
+                else:
+                    break
+            continue
         if cid is not None and tc_cid == cid:
             conn['_f8_fills'] = conn.get('_f8_fills', 0) + 1
         side = 'LONG' if t.get('side') == 'BUY' else 'SHORT'
@@ -719,6 +760,24 @@ def append_fills_from_trades(conn, key, secret, fetch=_fetch, cid=None):
             row['slippage_bps'] = None
             row['note'] = 'no-intent-ref'
         append_fill(row)
+        stored.add(pkey)
+        if sig is not None:
+            logged.add(sig)
+        bucket = tc_cid if tc_cid else str(t.get('orderId'))
+        lst = seen_ids.setdefault(bucket, [])
+        lst.append(pkey)
+        del lst[:-50]
+        total = sum(len(v) for v in seen_ids.values())
+        while total > 500:
+            for k in list(seen_ids.keys()):
+                if seen_ids[k]:
+                    seen_ids[k].pop(0)
+                    total -= 1
+                    if not seen_ids[k]:
+                        del seen_ids[k]
+                    break
+            else:
+                break
 
 
 # ---------------------------------------------------------------------------

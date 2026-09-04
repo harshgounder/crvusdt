@@ -1100,6 +1100,56 @@ def test_fix8_d_live_corrupted_reduce_only(tmpdir):
         tc.FILL_LOG_PATH = orig_fill
 
 
+# 30b. FIX9-A: crash-between-append-and-save recovery. Fill row already in
+#     log (sig match), _f8_fills absent -> logged-hit path must still count
+#     the fill for cid so transition can advance.
+def test_fix9_a_crash_recovery_fills_counter(tmpdir):
+    now = 1788364800000.0
+    fill_path = os.path.join(tmpdir, 'fill-log-fix9a.jsonl')
+    if os.path.exists(fill_path):
+        os.remove(fill_path)
+    orig_fill = tc.FILL_LOG_PATH
+    tc.FILL_LOG_PATH = fill_path
+    # read_fill_log() binds its default path at import time, so route its
+    # no-arg internal reads to the temp log for this test (same override idea).
+    orig_read = tc.read_fill_log
+    tc.read_fill_log = lambda path=fill_path: orig_read(path)
+    try:
+        cid = tc.net_client_order_id(0, now)
+        trade = {'id': 1, 'clientOrderId': cid, 'orderId': 9,
+                 'side': 'SELL', 'price': '0.3505', 'qty': '823.9',
+                 'time': now, 'commission': '0.0'}
+        with open(fill_path, 'w') as f:
+            f.write(json.dumps({'ts': now, 'clientOrderId': cid,
+                                'strategy': 'net', 'event': 'FILL',
+                                'side': 'SELL', 'intended_price': 0.355,
+                                'filled_price': 0.3505, 'qty': 823.9,
+                                'slippage_bps': -126.76, 'commission': 0.0,
+                                'order_id': 9}) + '\n')
+        before = tc.read_fill_log(fill_path)
+        conn = {'placed_orders': [{'clientOrderId': cid,
+                                   'placed_ts': now,
+                                   'side': 'SELL', 'qty': 823.9,
+                                   'price': 0.355}],
+                'last_net': 0, 'last_bar_ts': now, 'consec_errors': 0}
+        def fake_fetch(method, url, headers=None, body=None, timeout=30):
+            if '/fapi/v1/userTrades' in url:
+                return [dict(trade)]
+            return []
+        tc.append_fills_from_trades(conn, 'k', 's', fake_fetch, cid)
+        after = tc.read_fill_log(fill_path)
+        check('FIX9-A: no duplicate FILL row appended', len(after) == len(before))
+        check('FIX9-A: _f8_fills counted on logged-hit path', conn.get('_f8_fills') == 1)
+        pkey = '%s|%s|%s|%s|%s|%s' % (
+            cid, trade.get('id'), trade.get('orderId'),
+            trade.get('price'), trade.get('qty'), trade.get('time'))
+        seen = conn.get('seen_trade_ids', {})
+        check('FIX9-A: seen_trade_ids contains pkey', pkey in seen.get(cid, []))
+    finally:
+        tc.read_fill_log = orig_read
+        tc.FILL_LOG_PATH = orig_fill
+
+
 # 31. FIX8-E: genuinely ambiguous drift (net != last_net, position matches
 #     neither baseline) -> rc 2 operator halt
 def test_fix8_e_ambiguous_halt(tmpdir):
@@ -1258,6 +1308,7 @@ def main():
     test_fix8_b_skipped_no_advance('/tmp/opencode')
     test_fix8_c_fill_advances('/tmp/opencode')
     test_fix8_d_live_corrupted_reduce_only('/tmp/opencode')
+    test_fix9_a_crash_recovery_fills_counter('/tmp/opencode')
     test_fix8_e_ambiguous_halt('/tmp/opencode')
     test_fix8_f_in_sync_noop('/tmp/opencode')
     print('')
