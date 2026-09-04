@@ -24,7 +24,7 @@ TCL="${TCL:-0}"
 BCR="$(printf '%s\n' "$ENG_OUT" | sed -n 's/.*book_entries_created=\([0-9][0-9]*\).*/\1/p' | head -1)"
 BCR="${BCR:-0}"
 
-CONN_DELTA="$(printf '%s\n' "$CONN_OUT" | grep -c 'Placing delta order')"
+CONN_DELTA="$(printf '%s\n' "$CONN_OUT" | grep -c -e 'Placing delta order' -e 'Placing reduce-only correction' -e 'Placing correction')"
 
 if [ "$CONN_RC" -eq 2 ]; then
     printf '=== RECONCILE-NEEDED ===\n'
@@ -52,6 +52,6 @@ printf 'PAPER TICK SUMMARY\n'
 printf 'engine: new_bars_processed=%s signals_fired=%s trades_closed=%s book_entries_created=%s\n' \
     "$NBP" "$SIG" "$TCL" "$BCR"
 [ "$CONN_RC" -ne 0 ] && printf 'connector: exit %s\n' "$CONN_RC"
-[ "$CONN_DELTA" -gt 0 ] && printf '%s\n' "$CONN_OUT" | grep 'Placing delta order' | sed -n '1,6p'
+[ "$CONN_DELTA" -gt 0 ] && printf '%s\n' "$CONN_OUT" | grep -e 'Placing delta order' -e 'Placing reduce-only correction' -e 'Placing correction' | sed -n '1,6p'
 [ "$HALT" -gt 0 ] && printf '%s\n' "$CONN_OUT" | grep -i 'HALT' | sed -n '1,4p'
 exit 0
