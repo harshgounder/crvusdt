@@ -7,6 +7,7 @@
 | File | What it is |
 |---|---|
 | ADDENDUM-20260904-A.md | worker cross-exam corrections: my F3/t11/phantom-screen claims retracted (2874 = 222+2640+12 exact), fix8-D double-append traced, restart race, R1 interim +136.52% |
+| EXTERNAL-REVIEW-20260903.md | Kiki's third-party review of 5150e48 (PR1, merged 09-04): fee once-per-RT, opens-only %R, connector gate refs; 400d-corrupt claim inside it was wrong (column misread) |
 | ADDENDUM-20260904-B.md | **final worker-wave findings F10-F20**: halt expiry never checked (P1: halt.json = forever), income same-ms dedup loss, cron blind to corrections, flat-side correction hole, TP/SL -72% MAE realism, trades_per_day 60x inflation, M-04 locked-rule margin +2.74% not +12.1%, fold t=1.90 not significant, feature-batch "never built" false, root JSONs 24d stale |
 | AUDIT-20260904-REDACT.md | **READ FIRST (supersedes the two 09-03 audits where they conflict)**: hostile red-team pass: errata E1-E4 (+117% fee-math error retracted to +86.5%; PART2 "400d positionally broken" retracted by exact-value vote, constant-offset alignment 99.9%+; zero-vol rows 90 not 3; 09-03 tranche accusations t22/t21/t23 all wrong, books reconcile 28/28), NEW: fresh-klines pipeline frozen Aug 12 (OFI root-cause candidate, cron ERROR Sep 4), zoo same-bar-close optimism quantified (candle3 +626 vs +459 next-bar), M-01 registry evidence drifts from CSV, PR4 251-vs-253 exits, wave-A dead citation, PR threads empty, A0 landmine still live, errata + PR-comms + A-FRESH/A-VISIBILITY queue |
 | AUDIT-20260903-DEEP.md | full-lab audit: loop P0 fix8 state + uncommitted risk, P1 last_confirmed_qty landmine, both PRs (Kiki) adjudicated, promised-ledger failures (external review 08-11 10-item checklist 0/10, topology plan 40% rot, quantum results unconsumed, wave-A usage maps unactioned, monster-hunt ledger drift), fix queue A0-A6, new-window verify procedure. CAVEAT 09-04: sec 3.1 +117% math error, sec 4.5 tranche examples wrong: see AUDIT-20260904-REDACT.md |
@@ -20,6 +21,9 @@
 | SESSION-LOG-2026-08-12.md | OOS validation, quantum hierarchy, electron cloud, Hawkes fit + audit revisions |
 | CONTINUATION-20260811.md | Next-window handoff (older era) |
 | CONTINUATION-20260903.md | **READ THIS FIRST**: full paper-trading loop state, P0 bug (section 6), fix8 spec, wave A/B/C state, demo-fapi quirks, procedures |
+| docs/SELF-IMPROVEMENT-BRIEF.md | Kiki engine v2 proposal (PR2, merged 09-04): evidence feed + guarded weight adaptation, registry params frozen, phases 0-3; per-cell readout via scripts/paper-selfimprove-report.py |
+| docs/EVOLUTION-ENGINE.md | EVO-CRV design brief (PR4, merged 09-04): LLM mutator + frozen evaluator + human gates + ten-evolution wall; open governance questions in sec 5 |
+| docs/EVOLUTION-ENGINE-SPEC.md | full EVO-CRV spec beside the brief (PR4, merged 09-04) |
 | WAVE-A-BRIEF.md | Research contract for the bots/strats wave (extraction + usage map mandatory) |
 | README.md | Repo overview |
 
@@ -39,6 +43,7 @@
 |---|---|
 | paper-signal-engine.py | PAPER LOOP phase 1: 4 registry strategies x 4 stop variants on CRV 1h, funding-HISTORY gate, closed-bars-only, writes data/paper/ |
 | testnet-connector.py | PAPER LOOP phase 2: mirrors BASE portfolio net onto Binance demo-fapi (post-only GTX, TTL, kill switches, fill-log) |
+| paper-selfimprove-report.py | READ-ONLY paper-book evidence readout (PR2, merged 09-04): per (strategy, variant) n/winrate/expectancy/maxDD/early-vs-late flip, guarded BASE weight suggestion; no writes/network |
 | paper-tick.sh | cron wrapper: engine + connector --live, silent unless events (cron e936f7f4294f, every 10 min) |
 | parallel-wave-a.py | parallel.ai wave launcher (CORRECTED API shape: x-api-key header, processor base/pro, /v1beta create + /v1 poll) |
 | walk-forward-validate.py | 11-fold walk-forward validation (train 60d/test 30d/roll 30d) → results/walk-forward.csv: uses klines-1h-400d-ts.csv.gz (real openTime) |
@@ -77,6 +82,7 @@
 | crv-cross-holdings.content.md | Oil theory REJECTED, Egorov $140M liquidation, DWF case |
 | crv-factor-math.content.md | Modeling playbook (returns not levels, GAM gate) |
 | paywalled-data-via-parallel.content.md | Free stack = 80% of value, escalation path |
+| paper-book-exit-audit.py | EVO-0001 class-D readout (PR3, merged 09-04): EXIT rows by (strategy, variant, reason), n/win%/avg%/sum%; latent None-pnl guard owed (ADDENDUM-B) |
 
 ## SIBLING REPOS
 
