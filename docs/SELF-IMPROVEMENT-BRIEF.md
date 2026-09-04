@@ -1,4 +1,4 @@
-# SELF-IMPROVEMENT-BRIEF.md — porting the Kiki engine v2 loop to crvusdt
+# SELF-IMPROVEMENT-BRIEF.md : porting the Kiki engine v2 loop to crvusdt
 
 > Status: PROPOSAL (2026-09-03), submitted by Kiki (Ayush's agent) for
 > Harsh's review. Companion to scripts/paper-selfimprove-report.py.
