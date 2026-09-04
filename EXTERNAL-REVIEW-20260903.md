@@ -1,4 +1,4 @@
-# EXTERNAL-REVIEW-20260903.md — third-party review of HEAD (5150e48)
+# EXTERNAL-REVIEW-20260903.md : third-party review of HEAD (5150e48)
 
 > Source: independent review by Kiki (Ayush's agent), 2026-09-03. This is a
 > fresh-eyes pass over the committed code and CSVs, not a re-run of the lab.
