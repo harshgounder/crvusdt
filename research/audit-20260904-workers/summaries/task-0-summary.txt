@@ -1,0 +1,112 @@
+All verification complete. Final adjudication:
+
+```json
+{
+  "summary": "All 4 open PRs by pixie-chan read line-by-line from fetched branches (no checkout, no writes in repo). Repo moved during audit: task brief said HEAD 1cfdcdf, session started at bef87eb, and addendum 980b859 (ADDENDUM-20260904-A.md) landed mid-session; origin/main is now 980b859. All 4 PRs are docs-only or inert read-only tools; none write state, spawn processes, touch the network, or change trading behavior if merged. Load-bearing math recomputed: 1.0005^729 = 1.43966; walk-forward.csv compound = 2.6855 = +168.55% with 729 trades and trade-weighted wr 67.35% (all exact); fee-corrected headline 2.6855/1.43966 = 1.8654 = +86.54%, so PR1's ~+86.5% is correct and the 09-03 audit's ~+117% was the error (retracted by erratum E1 in bef87eb). PR1's fee-once-per-RT and opens-only Williams %R findings verified in code at 5150e48 AND current HEAD; its last_confirmed_qty-never-written finding is true at HEAD but stale against the uncommitted fix8 tree which adds the write; its corrupt-400d-klines claim is wrong (its quoted medians reproduce exactly as volume-column medians; repo erratum E2 retracted the claim). PR2's script verified read-only (static scan + md5-neutral execution) and every per-cell stat independently reproduced; the expect% column is mean*n cumulative, not expectancy. PR3's script is read-only and its output matches the committed book; one latent None-denominator bug; its evidence ledger is not on this host so host-side claims are unverifiable. PR4's docs are internally consistent with the repo's audit philosophy; the 251-exits figure is stale (253 at HEAD, 251 at its 5150e48-era base) and one host-relative data-path claim reads false on this machine. Verdicts: PR1 merge (with two corrections posted on the thread per the repo's addenda convention), PR2 fix-first (trivial relabel), PR3 fix-first (one-line None guard), PR4 merge as docs with a number refresh and a framing clarification; the four governance questions including LLM-authored source vs the opencode-mandatory rule are the user's call.",
+  "prs": [
+    {
+      "branch": "review-kiki-20260903",
+      "claims_checked": [
+        "VERIFIED: fee deducted once per round trip, scripts/walk-forward-validate.py:71 and :76 read `net *= (1 + ret - 0.0005)` identically at 5150e48, 1cfdcdf, and current HEAD bef87eb/980b859",
+        "VERIFIED: STRATEGY-SPEC.md:19 states 0.05% per side (0.1% round trip), so spec text and code disagree exactly as claimed",
+        "VERIFIED by recompute: 1.0005^729 = 1.43966; walk-forward.csv has 11 folds, compound 2.6855 = +168.55%, 729 test trades, trade-weighted winrate 67.35%; fee-corrected 2.6855/1.43966 = +86.54%, matching PR1's ~+86.5% (repo erratum E1 in bef87eb confirms and retracts the 09-03 audit's ~+117% counter-claim)",
+        "VERIFIED: opens-only oscillator; load_1h (walk-forward-validate.py:24-28) returns (openTime, open), line 53 passes opens to williams_r, lines 42-43 take max/min of the open window; STRATEGY-SPEC.md:35-37 defines %R on highest-high/lowest-low/close",
+        "VERIFIED: three unreconciled wr14 numbers exist: spec walk-forward +168.55%, registry M-04 tw_net +12.1% on 530 trades (MONSTER-REGISTRY.md:56), zoo true-OOS +5.26% (commit 78dff42 message)",
+        "VERIFIED: sync-advance gate at scripts/testnet-connector.py:1007-1020 at 5150e48 and HEAD advances last_net and zeroes delta without sending an exit when delta != 0, no open orders, and actual_qty == last_confirmed_qty",
+        "VERIFIED: last_confirmed_qty is read at connector lines 1008, 1009, 1025, 1026 with zero writes (grep at 5150e48 and HEAD); load_connector_state defaults (313-331) omit the key",
+        "STALE: the uncommitted fix8 working tree adds the persistent write at tree line 1172 (conn['last_confirmed_qty'] = confirmed_qty after a post-fill position confirm, guarded at 1171) plus a read at 1083, and removes the old gate; the claim is accurate at HEAD and closes when fix8 commits",
+        "VERIFIED: run_reconcile prints auto-correcting with reduce-only delta then returns 0 without sending (connector 895-896 at 5150e48); process_ttl_orders calls cancel_all_orders on any resting NEW TTL order (line 644); the PHASE2-BRIEF rule 10 citation itself I could not confirm at either ref (UNVERIFIED)",
+        "VERIFIED: results counts re-derived exactly: pattern-miner 54 rows, zoo-results 1280, coins-5m 526, catalog-classified 11312, 28 sweep CSVs with 2640 data rows",
+        "VERIFIED: both-sides-gate-combos.csv top row is 0.805048 / 196 / 74.49 matching the spec 90d funding-gate claim, though the top row is F1+F6 (F1 alone is row 2 with identical numbers)",
+        "REFUTED: PR1's corrupt-400d-klines medians 85,205 / 342,080 / 1,168,702 / 5,049,330 reproduce exactly as VOLUME-column medians of klines-{1m,5m,15m,1h}-400d.csv.gz (my recompute: 85205.25 / 342080.95 / 1168702.55 / 5049330.1); true price columns are CRV-scale (~0.35); repo erratum E2 (AUDIT-20260904-REDACT.md) retracted the corrupt claim via an exact-value alignment vote",
+        "VERIFIED: hardcoded sibling paths are real (walk-forward-validate.py:21-22 and 10+ other scripts) and /home/liebert511/crypto-quant-lab/data/crv/klines-1h-400d-ts.csv.gz exists on this host",
+        "MINOR: engine test file has 9 test functions at 5150e48 (PR1 says ~8); connector 26 test functions at 5150e48 matches"
+      ],
+      "discrepancies": [
+        "The corrupt-400d-klines finding and its median-close figures are a volume-column misread, not corruption; both the repo's 09-04 erratum and my independent recompute overturn it. The doc bakes this false claim into section 5.",
+        "The last_confirmed_qty-never-written finding is stale against the current dirty working tree (fix8 adds the write at tree line 1172); still true at HEAD 980b859, so it needs a tree-status note, not a retraction.",
+        "Engine test function count stated as ~8, actual 9 at the reviewed HEAD (cosmetic).",
+        "Gate-combos top row labeled F1 in section 5 wording; the 80.50% row is F1+F6 (cosmetic).",
+        "The review targets 5150e48; HEAD has since moved twice (1cfdcdf, bef87eb, 980b859). All load-bearing code claims re-verified unchanged at current HEAD, so the review is not invalidated by the moves."
+      ],
+      "files": ["EXTERNAL-REVIEW-20260903.md (+120 lines)"],
+      "intent": "Doc-only external review of HEAD 5150e48 by Kiki: fee charged once per round trip vs spec's per-side, Williams %R computed on opens only, connector P0 sync-advance gate plus last_confirmed_qty never written, minor reconcile/TTL items, a verified-ok list, and open questions for Harsh. No code changes.",
+      "trust_surface": "Markdown only. No executable code, no writes, no network, no process spawning, no trading behavior change if merged. Safe.",
+      "verdict": "merge"
+    },
+    {
+      "branch": "self-improvement-merge",
+      "claims_checked": [
+        "VERIFIED read-only: only open() call is default-read mode (script line 47); grep found no w/a/x modes, no os.remove/shutil, no subprocess/os.system, no network imports (only collections/json/os/sys), no eval/exec",
+        "VERIFIED by execution: ran against the committed HEAD book (512 rows, 253 exits) with .venv python; md5 of the book identical before and after; also ran clean against the 5150e48-era book the author tested on",
+        "VERIFIED by independent recompute (my own code, not reusing the script's): candle3|BASE n=33 win 69.7% avg -0.4983 expect -16.4426 maxDD -23.6476 trades/day 1.63 early -0.482 late -0.516; rsi_fade|BASE, zscore|BASE, wr14|BASE all match to 4 decimals",
+        "VERIFIED: wr14|TIME-STOP n=18, avg +0.3259, cumulative +5.866, early +1.791% vs late -1.139%, FLIP flag fires; matches the brief's late-window flip claim",
+        "VERIFIED: all four HARD-STOP cells average exactly -1.1% per trade with 100% HARD_STOP exit reason (stop 1.0% + 0.1% fees, no signal exit), matching the body's by-construction claim",
+        "VERIFIED: all four BASE cells negative per-trade expectancy (-0.4983, -0.1833, -0.7592, -0.4853)",
+        "VERIFIED: expect% column is mean*n cumulative cell return, not expectancy: candle3|BASE expect -16.4426 == avg -0.4983 * 33; docstring line 8 self-labels it 'expectancy (sum of pnl_pct)' which contradicts the column name",
+        "VERIFIED: brief line 20's 'equal 100 USDT each' matches paper-signal-engine.py:25 NOTIONAL = 100.0",
+        "VERIFIED: brief's three wr14 figures (+168.55% spec walk-forward, zoo walk-forward, registry tw_net +12.1%) all exist as quoted",
+        "STALE-BY-TWO-EXITS: the brief's printed numbers match the 5150e48-era book (251 exits, wr14|TIME-STOP n=17 cumulative +4.48); the current HEAD book has 253 exits and wr14|TIME-STOP n=18 +5.87; the tool recomputes so only the doc text ages",
+        "MINOR: single-exit cells print trades/day 1.00 due to the 1-hour span floor (script line 118), meaningless for n=1 but harmless"
+      ],
+      "discrepancies": [
+        "expect% column is mislabeled: it is mean*n cumulative cell PnL, not expectancy. The docstring defines it as the sum while the name and the PR body say expectancy. Trivial relabel or header definition needed.",
+        "Doc-staleness: the sample readout quoted in the PR body and brief section 2 reflects the 251-exit book at the branch point; HEAD's book has 253 exits and slightly different wr14|TIME-STOP figures. Cosmetic since the tool recomputes.",
+        "No read-only, no-network, no-write violations found: the trust-surface claim is fully confirmed."
+      ],
+      "files": ["docs/SELF-IMPROVEMENT-BRIEF.md (+73 lines)", "scripts/paper-selfimprove-report.py (+196 lines)"],
+      "intent": "Port the Kiki engine v2 self-improvement loop as a proposal: a read-only offline per-(strategy, variant) evidence report over data/paper/paper-book.jsonl plus a phased brief (MFE/MAE logging, monthly review glued to the registry re-test, guarded weight A/B) with registry params frozen and human approval required.",
+      "trust_surface": "Script reads one JSONL path (argv-overridable) and prints to stdout. No writes, no network, no subprocess, no eval; weights.json explicitly not written. Merging changes no trading behavior. The brief's later phases would touch engine code and weights but this PR ships none of that.",
+      "verdict": "fix-first"
+    },
+    {
+      "branch": "evolution/sandbox",
+      "claims_checked": [
+        "VERIFIED behavior by full read: loads a JSONL book (argv[1] or repo-relative data/paper/paper-book.jsonl), filters event==EXIT rows, groups pnl_pct by (strategy, variant, reason), prints per-group n, win% (share of pnl > 0), avg%, sum%, then a pooled by-variant section; stdlib only (collections, json, os, sys)",
+        "VERIFIED read-only: executed with .venv python against the HEAD book; md5 identical before and after; no write modes, no network, no subprocess in the source",
+        "VERIFIED output: 512 book rows, 253 exits at HEAD; pooled BASE n=110 win 71.8% avg -0.004 sum -0.48; HARD-STOP 70 exits 0% win; ATR-STOP 12 exits 0% win; only wr14|TIME-STOP is positive (n=18, sum +0.059)",
+        "BUG (latent): per-group average at line 57 divides the sum of non-None pnl_pct by n = len(pnls) including potential None rows, so one missing pnl_pct skews the average and an all-None group raises ZeroDivisionError; line 56's win count excludes Nones while the denominator includes them. Currently 0 None pnl_pct rows exist in the book (verified), so output is correct today. Note: the repo's 09-04 audit located this crash in the pooled section; my read shows the pooled path filters Nones at line 61 and is safe; the per-group path is the fragile one",
+        "UNVERIFIED: the PR body's claim that ledger evidence lives at ~/projects/crvusdt-analysis/evolution/ on Ayush's host; /home/liebert511/projects does not exist on this host, so no EVO-CRV ledger, gate tools, or evidence bundles can be checked here",
+        "CLARIFICATION: the script contains no hardcoded 251 anywhere; the stale 251-exits figure lives in PR4's docs and the repo's 09-04 audit misattributed it to this script",
+        "VERIFIED: the PR branch contains only research/paper-book-exit-audit.py (+73 lines)"
+      ],
+      "discrepancies": [
+        "Latent None-denominator bug in the per-group stats (line 57): wrong average or ZeroDivisionError if any EXIT row lacks pnl_pct; zero such rows exist today so all printed numbers are currently correct; a one-line guard fixes it",
+        "All evidence claims tied to the author's host ledger are unverifiable from this host (path absent); treat the EVO-0001 narrative numbers as unverified until the bundle lands in-repo; the script's own printed stats are verified against the committed book",
+        "Missing-field keys (strategy/variant/reason None) would print as 'None' rather than a labeled bucket (cosmetic)"
+      ],
+      "files": ["research/paper-book-exit-audit.py (+73 lines)"],
+      "intent": "EVO-0001, the first class-D mutation from the author's EVO-CRV evolution engine: a throwaway read-only research script that breaks the committed paper book's EXIT rows down by (strategy, variant, exit reason) to decide whether exit shaping (class B) is worth proposing.",
+      "trust_surface": "Inert read-only tool: stdlib, one input path, stdout only, no writes, no network, no subprocess, md5-neutral execution verified. The workflow it advertises (auto-committed class-D files from an external loop) is worth watching but this PR adds one benign script and changes no trading behavior.",
+      "verdict": "fix-first"
+    },
+    {
+      "branch": "docs/evolution-engine",
+      "claims_checked": [
+        "STALE: EVOLUTION-ENGINE.md:72 says the committed paper book has 251 exits; the HEAD book has 253 exits and 512 rows (my count); 251 was correct at the branch-point book (5150e48, 251 exits verified), so the number aged",
+        "STALE: EVOLUTION-ENGINE.md:75 'TIME-STOP is positive only on wr14 (n=17, +0.045)' matches the 5150e48-era book exactly (sum in fraction 0.0448, n=17, my recompute); at HEAD it is n=18, +0.059",
+        "VERIFIED: BASE exits win 71.8% (110 pooled BASE exits at HEAD) and HARD/ATR stop cells read 0% winrate by construction",
+        "VERIFIED: the 2,874-cell monster-hunt figure is consistent: my counts give 2,640 sweep rows across 28 CSVs plus 12 sweep-nd rows, plus 222 screen rows per the repo's addendum C1 = 2,874; zero-monsters verdict matches MONSTER-REGISTRY",
+        "VERIFIED: the spec's Phase 2 calibration targets +8.9/+10.9/+10.5/+12.1 tw_net match MONSTER-REGISTRY.md lines 26/36/46/56 (M-01 through M-04); the 09-04 audit's M-01 drift accusation was itself withdrawn by addendum C1-C3",
+        "HOST-FRAMING FALSE ON THIS BOX: SPEC lines 290-293 say klines-1h-400d-ts.csv.gz 'does not exist on this box'; the hardcoded path is real in 10+ scripts and the file EXISTS on this host; the sentence is written from the mirror-host perspective and reads false where the doc would be read",
+        "VERIFIED: the repo itself tracks klines-1h-400d.csv.gz at root (9,600 data rows, header open,high,low,close,volume,quotevol) with no openTime column, confirming the spec's no-openTime fact",
+        "STALE-MINOR: SPEC's test-suite counts (9 engine + 26 connector) match 5150e48; the uncommitted fix8 tree has 32 connector test functions",
+        "UNVERIFIABLE: Phase 0/1 completion, negative tests, the append-only ledger, and the Sep-3 fan-out anecdote all live on the author's host (~/projects/crvusdt-analysis absent here); the PR ships none of it so nothing in-repo can confirm or refute",
+        "NO CONTRADICTION with AUDIT-20260903-DEEP found: the frozen-evaluator, human-gate, and ten-evolution-wall rails mirror the audit's machine-gate philosophy; the one governance tension (class A normalizes LLM-authored strategy modules vs the opencode-mandatory source rule at CONTINUATION-20260903.md:45) is surfaced by the doc itself as an open question rather than hidden",
+        "STYLE: both docs contain no em dashes on my line-by-line read"
+      ],
+      "discrepancies": [
+        "251-exits figure is false at HEAD (253) and needs a refresh at merge; it was true at the branch base",
+        "wr14|TIME-STOP (n=17, +0.045) is stale at HEAD (n=18, +0.059); correct when written",
+        "'does not exist on this box' (SPEC line 292) is false on this host where the file exists; host-relative framing needs one clarifying word",
+        "Test-count quote (26 connector tests) goes stale the moment fix8 commits (tree has 32)",
+        "All Phase 0/1 host-side state claims are unverifiable from this repo; the PR ships no artifacts to check"
+      ],
+      "files": ["docs/EVOLUTION-ENGINE-SPEC.md (+411 lines)", "docs/EVOLUTION-ENGINE.md (+100 lines)"],
+      "intent": "Docs-only design brief and full spec for EVO-CRV, a self-evolving engine running on the author's mirror: an LLM mutator writes diffs, a frozen hash-pinned gate judges them, an append-only pre-registered ledger records outcomes, big mutation classes stop for human review, a ten-evolution wall hard-stops the loop, and promotion to this repo happens only via normal PRs. Asks Harsh four governance questions.",
+      "trust_surface": "Markdown only; nothing executes on merge and no trading path changes. The design itself, if later implemented, would run an LLM mutation loop on the external host, but the spec correctly freezes the evaluator, data, registry rows, and live connector paths, and routes all class A/B/C work through human-approved PRs. The real decision being requested is governance: whether LLM-authored strategy modules may ever become registry candidates against the repo's opencode-mandatory source rule. That is the user's call, not a merge risk.",
+      "verdict": "merge"
+    }
+  ]
+}
+```

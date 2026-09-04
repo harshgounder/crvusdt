@@ -1,0 +1,62 @@
+```json
+{
+  "summary": "Verified all 5 prior-audit claims from disk + my own re-runs on the real 400d 1h file (9,601 bars), and found 6 NEW findings the prior audit missed. (1) FEE BUG VERIFIED with an exact recomputed correction: walk-forward-validate.py:71,76 applies 0.05% ONCE per round trip while STRATEGY-SPEC.md:19 specifies 0.05% per side. The prior audit's rough deflator (1.0005^729=1.4397, compound/1.44 = ~+117%) is imprecise. My recomputation replicates the script's +168.55% (729 trades, trade-weighted wr 67.35%) bit-for-bit, then re-runs the identical 11-fold grid with the honest 0.1% RT fee: +86.57% (identical fold params and trade counts, so it is a pure fee delta of -81.98pp). A per-trade analytic correction of the saved CSV gives +86.41%, confirming the re-run. (2) OPENS-ONLY %R VERIFIED: load_1h returns opens and williams_r is fed that opens series; strategy-zoo.py:75-81 uses true high/low/close. Opens-%R and true %R fire overlapping entry signals on only 2,791 of 5,479 opens-signal bars (corr 0.79), so the +168.55% headline describes a different indicator than the spec. (3) THREE WR14 NUMBERS all traced and reproduced: spec walk-forward +168.55%/729t = results/walk-forward.csv (recomputed exactly); zoo OOS +5.26%/381t = ZOO-WALK-FORWARD-FINDINGS.md:15, reproduced (+5.16% compound, +2.74% tw, 381t, matches results/oos-zoo/zoo-edge-oos.csv); registry tw_net +12.1%/530t = MONSTER-REGISTRY.md:56, reproduced exactly (+12.14%/530t). (4) RE-TEST DUE ~09-13 VERIFIED (CONTINUATION-20260903.md:264-265, MONSTER-REGISTRY.md:71-77): NO automation. No repo script or shell hook invokes zoo-edge-gate.py on a schedule, no crontab entry, and of 31 Hermes cron jobs only ofi-nightly-extract and crv-paper-tick touch this repo; the registry itself says the re-test is a manual monthly step. (5) NEW FINDINGS, ranked: NEW-1 (high) wrong short-leg return formula entry/P-1 instead of 1-P/E in 4 scripts; re-running the identical walk-forward with the correct formula alone cuts +168.55% to +120.97%, and with correct short formula PLUS honest fees the fully corrected headline is +53.50% over 330d. NEW-2 (high) zoo/registry engines fill at close[i] using an indicator computed through close[i]: same-bar close fill on its own input. NEW-3 (medium) TP cap and liq floor are exit-bar clips only, no intrabar TP/SL; walk-forward has neither stop nor cap; MAE probe on the 530 zoo WR14 trades: 14.0% see intrabar adverse excursion worse than -5%, worst -72.7%, while booked returns bottom at -30.6%. NEW-4 (medium) trades_per_day column off by 60x on 1h rows (98.24/day shown, true 1.64/day). NEW-5 (low) registry M-04 headline +12.1% but its locked folds-1-8 rule gives only +2.74% tw, and no automation watches the ~09-13 re-test. NEW-6 (low) spec annualization '~+198%' is wrong arithmetic (correct: +78.1%); fold-level t-stat 1.90 (n=11), not significant at 5%. Verified NOT bugs: the 11-fold overlap structure is honest (folds 9-11 overlap the zoo's 90d in-sample window by 20/30/30d and zoo-walk-forward.py:94 quarantines them; registry folds-1-8 numbers exclude them); indicator-screen.py:316-317 shifts signals one bar, no lookahead; zoo-edge-gate embargo design is correct.",
+  "verified_numbers": [
+    "results/walk-forward.csv recomputed: compound +168.55% (product of 1+test_net = 2.6855), 729 trades, trade-weighted wr 67.35%: matches STRATEGY-SPEC.md:73 exactly",
+    "exact fee correction (my method): replicate the script's 11-fold run on the real 400d data (bit-exact +168.55%), re-run with honest 0.1% RT fee: +86.57% (same folds, same params, same 729 trades); CSV-based per-trade analytic correction (honest factor (1+ret)(1-0.0005)^2 vs script factor (1+ret-0.0005), per-trade returns as fold geometric means): +86.41%; prior audit's rough compound/1.4397 = ~+117% understates the correction",
+    "deflators: 1.0005^729 = 1.4397 (prior audit's divisor); correct multiplicative deflator 0.9995^729 = 0.6945",
+    "fully corrected headline incl. NEW-1 short-formula fix: +53.50% over 330d (not +168.55%, not ~+117%)",
+    "short-formula impact alone (script fee kept): +168.55% -> +120.97% (delta -47.58pp); zoo WR14 11-fold compound +160.90% -> +120.78%",
+    "opens-only %R: walk-forward-validate.py:24-28 load_1h returns (openTime, open); :53 wr=williams_r(prices,...) fed opens; strategy-zoo.py:75-81 williams_r(h,l,c) true spec; opens-%R vs true-%R entry-signal overlap 2,791/5,479 bars (49.1%), corr 0.7915",
+    "true-spec %R re-run of the walk-forward (h/l/c, close fills, script fee): +222.92%, 635 trades; with honest 0.1% RT fee: +136.52%, 594 trades",
+    "spec fold claims verified: worst fold -27.3% (fold 2), best +43.9% (fold 3), 9/11 folds positive; funding gate fired 11 vetoes in fold 7 only, ungated fold 7 is -8.45% vs gated -8.84%: matches spec v1.1 note; ungated compound +169.71%",
+    "zoo OOS +5.26%/381t: ZOO-WALK-FORWARD-FINDINGS.md:15; my frozen-param re-run folds1-8 compound +5.16%/381t, trade-weighted basis +2.74%/381t matches results/oos-zoo/zoo-edge-oos.csv wr14 row",
+    "registry tw_net +12.1%/530t: MONSTER-REGISTRY.md:56; reproduced +12.14%/530t from zoo.strat_williams(14,-80,-20,-50); folds1-8 tw +2.74%/381t; wr14&trend NOT-PROVEN (-0.48%) reproduced",
+    "candle3/rsa_fade/zscore reproductions all match ZOO-WALK-FORWARD-FINDINGS.md: candle3 +245.58%/631t, folds1-8 +116.25%/438t; rsi_fade +130.46%/541t, +78.43%/382t; zscore +99.69%/132t, +84.33%/93t",
+    "11-fold overlap: fold k test window = days 60+30(k-1) to 90+30(k-1); folds 9/10/11 overlap the zoo's 90d in-sample window (days 310-400) by 20/30/30d; zoo-walk-forward.py:94-98 excludes the last 3 folds from the OOS verdict: quarantine correct",
+    "zoo discovery cell: results/zoo/zoo-results.csv CRVUSDT 1h williams_r (14,-80,-20,-50) net +169.35%, 655 trades (the frozen registry params trace back here)",
+    "re-test due ~09-13: CONTINUATION-20260903.md:264-265 + MONSTER-REGISTRY.md:71-77; automation: NONE (no repo script invokes zoo-edge-gate.py on a schedule, no crontab entry, none of the 31 Hermes cron jobs cover it; registry says manual monthly)",
+    "MAE probe on 530 zoo WR14 trades: 14.0% intrabar MAE < -5%, 3.0% < -10%, 0.4% < -20%, worst -72.7%; min exit-bar booked return -30.6%",
+    "trades_per_day bug: WR14 CRV 1h row shows 98.24 trades/day; correct = 655/400d = 1.64/day (strategy-zoo.py:375 divides by 24*60//step, treating 1h bars as 1m)",
+    "spec annualization check: 1.6855^(365/330)-1 = +78.1% vs spec's '~+198%'; honest-fee +86.57% annualizes to +99.3%; fold-level mean test_net +11.02%, sd 19.19%, n=11, t=1.90"
+  ],
+  "new_findings": [
+    {
+      "title": "NEW-1 (HIGH): Short-leg return formula inflates every short trade: entry/P-1 instead of 1-P/E",
+      "evidence": "walk-forward-validate.py:75 'ret = entry/prices[i] - 1' (also :76), both-sides-gate-combos.py:147, strategy-zoo.py:172 'r = entry/c[i] - 1'. A 1x short's return on entry notional is (E-P)/E = 1 - P/E, not (E-P)/P. Since E<P on winning shorts, (E-P)/P > (E-P)/E always (equality only at E=P). Re-running the identical 11-fold walk-forward (same data, folds, grid, fills) with the correct formula: +168.55% -> +120.97% with the script's fee model; +86.57% -> +53.50% with honest 0.1% RT fees. The zoo engine carrying registry M-01..M-04 evidence has the same defect: WR14 11-fold compound +160.90% -> +120.78%. Missed by AUDIT-20260903-DEEP and PART2.",
+      "file": "scripts/walk-forward-validate.py:75-76; scripts/strategy-zoo.py:172; scripts/both-sides-gate-combos.py:147",
+      "severity": "high"
+    },
+    {
+      "title": "NEW-2 (HIGH): Same-bar close fill on a close-computed indicator in the zoo/registry engines",
+      "evidence": "strategy-zoo.py simulate():153-177 enters at c[i] when entry mask[i] is True, and the masks use wr[i]/rsi[i]/z[i] computed THROUGH bar i's close. The fill price is the last input of the indicator: executable only by sending a market order timed to the printed close of the same 1h bar you just observed finish. zoo-walk-forward.py:80-82 and zoo-edge-gate.py:96-102 inherit this via zoo.simulate(). walk-forward-validate.py has the opposite purity (fills at bar open on open-only data) but its indicator is wrong per spec (opens-only %R). No engine in the repo tests a simultaneously spec-correct and fill-honest variant; even my true-spec %R re-run (+222.92% script fee / +136.52% honest fee) still embeds this same-bar-close optimism.",
+      "file": "scripts/strategy-zoo.py:153-177 (simulate), via zoo-walk-forward.py:80-82 and zoo-edge-gate.py:96-102",
+      "severity": "high"
+    },
+    {
+      "title": "NEW-3 (MEDIUM): No TP/SL path realism: TP cap and liq floor are exit-bar clips only, and the walk-forward has neither stop nor cap",
+      "evidence": "strategy-zoo.py:166-167,173-174 'r = max(r, -1.0); r = min(r, TP)' clips only the return observed AT the exit-signal bar; there is no intrabar TP/SL fill logic anywhere in the repo. walk-forward-validate.py:47-78 (the +168.55% headline) has no stop and no cap at all. MAE probe on the 530 zoo WR14 trades: 14.0% have intrabar adverse excursion worse than -5%, 3.0% worse than -10%, worst -72.7%, while booked exit returns bottom at -30.6%. A real -50% intrabar move against a -100% liquidation floor would not book the same number. STRATEGY-SPEC.md:44,49 'no stop' is accurate for the walk-forward but the registry evidence silently assumes you hold through -72% adverse excursions.",
+      "file": "scripts/strategy-zoo.py:166-167,173-174; scripts/walk-forward-validate.py:47-78",
+      "severity": "medium"
+    },
+    {
+      "title": "NEW-4 (MEDIUM): trades_per_day column in zoo-results.csv is off by 60x on 1h rows",
+      "evidence": "strategy-zoo.py:375 'trades/(len(c2) / (24*60//step))' assumes 1-minute bars regardless of the actual interval: for tf='1h', step=1 it divides bars by 1440 instead of 24. WR14 CRV 1h row shows trades_per_day=98.24; the true value is 655 trades / 400 days = 1.64/day. All 20 CRV 1h rows and every 1h top-20 row inherit the 60x inflation; any downstream consumer of this column (candidate funnel, regime map, the '10%/day' sizing notes) overstates tradeable frequency by 60x.",
+      "file": "scripts/strategy-zoo.py:375",
+      "severity": "medium"
+    },
+    {
+      "title": "NEW-5 (LOW): Registry M-04 evidence is thinner than the +12.1% headline suggests, and no automation watches the ~09-13 re-test",
+      "evidence": "MONSTER-REGISTRY.md:56 quotes tw_net +12.1% over 530 trades, but the registry's own locked entry rule (folds 1-8, true OOS) gives +2.74% tw (+5.16% compound) on 381 trades; folds 9-11 multiply the compound 2.48x. Registry:71-77 and CONTINUATION-20260903.md:264-265 set the re-test ~09-13 with zero automation: no repo script, no crontab entry, and none of the 31 Hermes cron jobs invoke zoo-edge-gate.py (the registry itself admits it is 'a separate monthly manual step'). With a +2.7% folds-1-8 margin, one mediocre month flips the verdict and nothing would notice.",
+      "file": "MONSTER-REGISTRY.md:56,71-77",
+      "severity": "low"
+    },
+    {
+      "title": "NEW-6 (LOW): STRATEGY-SPEC annualization arithmetic is wrong; walk-forward aggregate not significant at fold level",
+      "evidence": "STRATEGY-SPEC.md:77 claims 'Annualized (if edge holds): ~+198%'. Correct annualization of +168.55% over 330 days is 1.6855^(365/330)-1 = +78.1% (the honest-fee +86.57% annualizes to +99.3%); no compounding of the headline yields ~+198%. Separately, per-fold test nets (n=11, mean +11.02%, sd 19.19%) give t=1.90: the walk-forward alone does not clear 5% significance even before applying the fee, oscillator, and short-formula corrections.",
+      "file": "STRATEGY-SPEC.md:77 (repo root)",
+      "severity": "low"
+    }
+  ]
+}
+```

@@ -1,5 +1,8 @@
 # ADDENDUM-20260904-A.md: corrections to AUDIT-20260904-REDACT.md after worker cross-examination
 
+> Followed by ADDENDUM-20260904-B.md (final worker-wave findings F10-F20, read
+> after A).
+
 > Written 2026-09-04 ~19:15 IST. This repo's own rule: audit findings are never
 > silently edited, corrections land as addenda. Three of my own claims did not
 > survive verification. Corrections numbered C1-C3, plus worker-borne additions
