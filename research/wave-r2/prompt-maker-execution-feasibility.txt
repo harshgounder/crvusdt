@@ -1,0 +1,29 @@
+
+
+VERIFIED LAB FACTS TO ANALYZE (all execution-verified on real data, 9601 1h bars CRVUSDT 2025-07-07..2026-08-11):
+walk-forward 11 folds (60d train / 30d test / 30d roll, frozen params):
+  wr14  same-close honest folds1-8: +5.26% tw / 381 tr | next-open: -14.64% tw / 381 tr (FLIPS)
+  candle3 same-close honest: +12.70% / 438 | next-open: +10.54% / 438 (SURVIVES)
+  rsi_fade same-close honest: +10.58% / 382 | next-open: +9.02% / 382 (SURVIVES)
+  zscore same-close honest: +11.40% / 93 | next-open: +11.07% / 93 (SURVIVES)
+  full-window tw (11 folds): candle3 +14.91%, wr14 +12.14%, rsi_fade +10.90%, zscore +10.54%
+  per-fold wr14 nets (folds 1-11, same-close): -6.6% -22.8% +20.3% +5.6% +34.4% -9.6% -15.1% +11.3% +13.8% +43.5% +51.8%
+  per-fold candle3 nets: -20.13% +6.49% +27.74% +14.22% +20.71% +29.39% -7.25% +20.30% +5.16% +2.65% +48.05%
+candidate mutations under review (PR7, EVO loop, by external agent Kiki):
+  EVO-0002 candle3 entries + RSI(7)-cross-50 exit: folds1-8 same-close +14.26% / 583 tr | next-open +10.70% / 583
+    (vs baseline candle3 +12.70% / 438 -> mutation adds 145 trades, +1.56pp tw same-close)
+  EVO-0003 zscore threshold 1.5: folds1-8 same +11.40% / 130 | next-open +10.11% / 130
+    (dose grid: 2.0 -> +11.40% / 93 = exact M-03 parity; 2.5 -> +6.63% / 65)
+  EVO-0004 candle3 long-only: REJECTED at author gate -2.06% honest window (never submitted)
+live paper loop (Binance demo, post-only maker, ~3.5 weeks): registry BASE book = 110 exits,
+  candle3 -0.498%/tr, wr14 -0.485%/tr, zscore -0.759%/tr, rsi_fade -0.183%/tr (mean -0.43%/tr)
+  6 orphan stop-variant positions open +24..55% unrealized (NOT registry entries)
+  income census: 24 commissions (one entry burst), 1 funding event, 2 realized pnl = +6.70 USDT demo
+fees modeled: 0.05% taker per side (0.1% RT); venue VIP0 = 0.02% maker / 0.05% taker; loop is post-only maker
+search history for trial ledger: the 4 registry strategies came from an 11,312-row indicator catalog +
+  2,874-cell monster hunt (0 monsters, 74 artifact positives killed) + 222-cell screen; per-strategy the
+  zoo grid tried many params before freezing (exactly the multiple-search problem the DSR/SPA literature warns about)
+
+DEMANDS (hard): (1) analyze OUR numbers, not the abstract method: quote the exact figures above in your tables and verdicts; (2) every claim gets an inline [n] citation to a real source; (3) final VERDICT section with explicit pass/fail or go/no-go calls and confidence levels; (4) minimum 12,000 words, deeper is better: every section drills into edge cases, counterexamples, and failure scenarios, not summaries; (5) if a computation is needed on our numbers (t-stats, DSR inputs, dose-response fits, marginal-trade expectancy), show the arithmetic step by step.
+Deep research drill: can maker execution rescue our registry on CRVUSDT specifically?
+Our loop is post-only maker on demo. Fees: 0.02% maker vs 0.05% taker (VIP0). Backtests assume taker 0.05%. Wave-r1 ranked queue-aware maker contrarian as the most viable surviving family (+0.71bp RT in one BTC experiment). Our signals: 1h bar close events, 4 strategies, avg holding hours to a day. (1) Fill-probability reality: for a post-only order placed at bar close on a small-cap perp (CRV ~$500K-2M/day futures volume), what fraction of signals would actually fill within the useful window (before the signal decays or price leaves the zone)? Cite limit-order fill-probability models and crypto empirical studies; adapt their parameters to CRV liquidity explicitly, showing the arithmetic. (2) The adverse-selection ledger: maker fills concentrate exactly when price trades through you: quantify expected markout distribution for the loser side of our fades (3-red-closes long, RSI(7)<25 long, z<-1.5 long, WR14<-80 long) given their historical continuation rates. (3) Fee arithmetic: rebuild the 4 registry strategies' net expectancy under [maker entry + maker exit], [maker entry + taker exit], [taker+taker] using OUR per-trade numbers, and state which cells stay positive at all. (4) Alternatives: mid-or-prior-close limit entries with timeout (the wr14-repair tree's path), execution on a deeper venue (which venues list CRV perps and their depth), or a longer-holding variant that needs fewer fills. (5) VERDICT: is a maker-executed registry plausible on CRV, and the exact experiment (order type, placement rule, timeout, success metric) for the next 2 weeks of demo.

@@ -1,0 +1,29 @@
+
+
+VERIFIED LAB FACTS TO ANALYZE (all execution-verified on real data, 9601 1h bars CRVUSDT 2025-07-07..2026-08-11):
+walk-forward 11 folds (60d train / 30d test / 30d roll, frozen params):
+  wr14  same-close honest folds1-8: +5.26% tw / 381 tr | next-open: -14.64% tw / 381 tr (FLIPS)
+  candle3 same-close honest: +12.70% / 438 | next-open: +10.54% / 438 (SURVIVES)
+  rsi_fade same-close honest: +10.58% / 382 | next-open: +9.02% / 382 (SURVIVES)
+  zscore same-close honest: +11.40% / 93 | next-open: +11.07% / 93 (SURVIVES)
+  full-window tw (11 folds): candle3 +14.91%, wr14 +12.14%, rsi_fade +10.90%, zscore +10.54%
+  per-fold wr14 nets (folds 1-11, same-close): -6.6% -22.8% +20.3% +5.6% +34.4% -9.6% -15.1% +11.3% +13.8% +43.5% +51.8%
+  per-fold candle3 nets: -20.13% +6.49% +27.74% +14.22% +20.71% +29.39% -7.25% +20.30% +5.16% +2.65% +48.05%
+candidate mutations under review (PR7, EVO loop, by external agent Kiki):
+  EVO-0002 candle3 entries + RSI(7)-cross-50 exit: folds1-8 same-close +14.26% / 583 tr | next-open +10.70% / 583
+    (vs baseline candle3 +12.70% / 438 -> mutation adds 145 trades, +1.56pp tw same-close)
+  EVO-0003 zscore threshold 1.5: folds1-8 same +11.40% / 130 | next-open +10.11% / 130
+    (dose grid: 2.0 -> +11.40% / 93 = exact M-03 parity; 2.5 -> +6.63% / 65)
+  EVO-0004 candle3 long-only: REJECTED at author gate -2.06% honest window (never submitted)
+live paper loop (Binance demo, post-only maker, ~3.5 weeks): registry BASE book = 110 exits,
+  candle3 -0.498%/tr, wr14 -0.485%/tr, zscore -0.759%/tr, rsi_fade -0.183%/tr (mean -0.43%/tr)
+  6 orphan stop-variant positions open +24..55% unrealized (NOT registry entries)
+  income census: 24 commissions (one entry burst), 1 funding event, 2 realized pnl = +6.70 USDT demo
+fees modeled: 0.05% taker per side (0.1% RT); venue VIP0 = 0.02% maker / 0.05% taker; loop is post-only maker
+search history for trial ledger: the 4 registry strategies came from an 11,312-row indicator catalog +
+  2,874-cell monster hunt (0 monsters, 74 artifact positives killed) + 222-cell screen; per-strategy the
+  zoo grid tried many params before freezing (exactly the multiple-search problem the DSR/SPA literature warns about)
+
+DEMANDS (hard): (1) analyze OUR numbers, not the abstract method: quote the exact figures above in your tables and verdicts; (2) every claim gets an inline [n] citation to a real source; (3) final VERDICT section with explicit pass/fail or go/no-go calls and confidence levels; (4) minimum 12,000 words, deeper is better: every section drills into edge cases, counterexamples, and failure scenarios, not summaries; (5) if a computation is needed on our numbers (t-stats, DSR inputs, dose-response fits, marginal-trade expectancy), show the arithmetic step by step.
+Deep research + computation drill: apply validation-statistics rigor to OUR two mutation candidates.
+Run and show: (1) sign-test and paired-t analysis on the per-fold nets for EVO-0002 vs its baseline: baseline candle3 folds are listed above (-20.13% ... +48.05%), we do NOT have per-fold nets for the mutation variant: state exactly what per-fold data must be requested from the author and what test you would run the moment it arrives; compute what the baseline's own fold distribution implies (sign count, mean, sd, t-stat) and whether the BASELINE itself would clear your significance bar. (2) Marginal-trade analysis for EVO-0003: the mutation admits 130 vs 93 trades. The 37 marginal trades (z between 1.5 and 2.0) carry the entire incremental claim: write the exact procedure (data slicing, per-trade expectancy with fees, block bootstrap on the trade series) and the pass/fail threshold. (3) Dose-plateau judgment: is {1.5, 2.0, 2.5} enough points to call a plateau? Specify the minimal grid that would convince you (state the values). (4) Trial-ledger burden: given the catalog + monster-hunt search history above, estimate the multiple-testing burden and whether DSR >= 0.95 or SPA p <= 0.05 is even computable for this registry; if not, what minimal ledger must be reconstructed from git history and result CSVs. (5) Final: your personal vote, MERGE / HOLD / REJECT for each candidate, with the single most decisive reason.
