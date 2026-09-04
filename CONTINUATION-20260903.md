@@ -1,4 +1,4 @@
-# CONTINUATION — read this first in the new window
+# CONTINUATION: read this first in the new window
 
 > **SUPERSEDED PARTIALLY by AUDIT-20260903-DEEP.md (written later the same
 > day): fix8 IS IMPLEMENTED in the working tree (uncommitted), the P0 is

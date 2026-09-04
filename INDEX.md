@@ -6,8 +6,9 @@
 
 | File | What it is |
 |---|---|
-| AUDIT-20260903-DEEP.md | **READ FIRST, BEFORE CONTINUATION**: full-lab audit — loop P0 fix8 state + uncommitted risk, P1 last_confirmed_qty landmine, both PRs (Kiki) adjudicated, promised-ledger failures (external review 08-11 10-item checklist 0/10, topology plan 40% rot, quantum results unconsumed, wave-A usage maps unactioned, monster-hunt ledger drift), fix queue A0-A6, new-window verify procedure |
-| STRATEGY-SPEC.md | THE validated strategy (both-sides WR(14) 1h + funding gate): complete spec for external verification — CAVEAT: headline +168.55% overstated (fee once-per-RT + opens-only %R; see AUDIT-20260903-DEEP.md sec 3 PR1, all claims verified) |
+| AUDIT-20260903-DEEP.md | **READ FIRST, BEFORE CONTINUATION**: full-lab audit: loop P0 fix8 state + uncommitted risk, P1 last_confirmed_qty landmine, both PRs (Kiki) adjudicated, promised-ledger failures (external review 08-11 10-item checklist 0/10, topology plan 40% rot, quantum results unconsumed, wave-A usage maps unactioned, monster-hunt ledger drift), fix queue A0-A6, new-window verify procedure |
+| AUDIT-20260903-PART2.md | **READ WITH PART 1**: data-provenance recheck: the "400d sub-1h GARBAGE" flag is a COLUMN MISREAD (files value-clean; Kiki/INDEX measured volume); BUT files are positionally broken (1m->5m resample 34% best) -> re-pull w/ openTime unlocks 4x-13x sub-1h data; monster-hunt verdicts STAND (conservative fees, clean data); +245.58 IS in-repo; idea-vs-execution audit all 30 USER-IDEAS (3 FULL, biggest gap: cross-scale equation #4 never built, rank-1 finding unconsumed); recompute list R1-R5, game plan A-DATA/B1-B4 |
+| STRATEGY-SPEC.md | THE validated strategy (both-sides WR(14) 1h + funding gate): complete spec for external verification: CAVEAT: headline +168.55% overstated (fee once-per-RT + opens-only %R; see AUDIT-20260903-DEEP.md sec 3 PR1, all claims verified) |
 | CORRELATION-FINDINGS.md | CRV vs 526 coins + 12 macro entities: full battery results (linear/quad/trig/lag/tail/copula/coint) |
 | CORRELATION-METHODS-MASTERLIST.md | The full universe of dependence tests (v1/v2 running, v3 pending) |
 | EXTERNAL-REVIEW-20260811.md | Independent critique of STRATEGY-SPEC v1.1 (received, analysis pending) |

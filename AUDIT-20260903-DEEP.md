@@ -1,4 +1,4 @@
-# AUDIT-20260903-DEEP.md — full-lab audit, two passes + both PRs adjudicated
+# AUDIT-20260903-DEEP.md: full-lab audit, two passes + both PRs adjudicated
 
 > Written 2026-09-03 ~23:15 IST by Hermes (read-only audit + live probes;
 > no source code changed). Every finding below is VERIFIED on disk/by
@@ -26,7 +26,7 @@ VERIFIED CORRECT, including one new code-level fact the lab missed
   committed. Only copy = dirty working tree. One disk crash = fix8 gone.
 - Committed state is RED: HEAD connector suite = 98 pass / 4 fail
   (FIX3-C x2, FIX6-C x2). CONTINUATION/README say "102 tests, full
-  chain 5/5" — true for the fix7 era, false at this HEAD.
+  chain 5/5": true for the fix7 era, false at this HEAD.
 - Working tree suite = 124 pass / 2 fail (root causes in section 2).
 - main is ahead of origin/main by 1 commit; 5 modified data files +
   2 modified scripts + 1 untracked report (wave-a refire) pending.
@@ -53,7 +53,7 @@ VERIFIED CORRECT, including one new code-level fact the lab missed
   +6.56 + 0.12 = +6.68 USDT. But fill-log.jsonl records it as
   SKIPPED / ARCHIVED_NO_FILLS, NO FILL row. Root cause (code read):
   process_ttl_orders matches userTrades via
-  `t.get('clientOrderId') == o['clientOrderId']` — demo-fapi DROPS
+  `t.get('clientOrderId') == o['clientOrderId']`: demo-fapi DROPS
   clientOrderId on userTrades (documented quirk #4!). fix6 built the
   orderId-linkage recovery for the -2013 path; the TTL resolution path
   never got it. So the exit's slippage datapoint exists only in
@@ -101,7 +101,7 @@ VERIFIED CORRECT, including one new code-level fact the lab missed
 
 ## 3. BOTH PRs ADJUDICATED (Kiki / Ayush's agent, pixie-chan)
 
-### PR #1 — EXTERNAL-REVIEW-20260903.md (doc only, +120) — VERDICT: strong, mostly CORRECT
+### PR #1: EXTERNAL-REVIEW-20260903.md (doc only, +120): VERDICT: strong, mostly CORRECT
 Independently verified each claim at HEAD:
 1. FEE UNDERCOUNT: CONFIRMED. walk-forward-validate.py lines 71/76
    `net *= (1 + ret - 0.0005)` = 0.05% ONCE per round trip; STRATEGY-SPEC
@@ -125,13 +125,13 @@ Independently verified each claim at HEAD:
 4. run_reconcile prints "auto-correcting" without sending; TTL cancels
    ALL open orders: NOT individually verified (marked UNVERIFIED here;
    both plausible from the code read; low severity vs 1-3).
-5. Verified-ok list: RE-CONFIRMED by us — walk-forward.csv compound =
+5. Verified-ok list: RE-CONFIRMED by us: walk-forward.csv compound =
    exactly +168.55%, 729 trades, trade-weighted wr 67.35% (note: spec
-   says 66.9% — likely fold-avg vs trade-weighted, another small
+   says 66.9%: likely fold-avg vs trade-weighted, another small
    reconciliation the spec owes); 11,312 catalog rows; 2,640 sweep rows
    across 28 files (matches our count); root 400d klines corrupt + the
    headline data lives at a HARDCODED sibling path
-   (/home/liebert511/crypto-quant-lab/data/crv/...) — fresh-clone boot
+   (/home/liebert511/crypto-quant-lab/data/crv/...): fresh-clone boot
    of walk-forward-validate.py is IMPOSSIBLE. Reproducibility hole.
 6. His "our own discipline is good" read + the 4 open questions match
    this audit's independent conclusions.
@@ -139,7 +139,7 @@ RECOMMENDATION: merge PR #1 (doc-only contribution, all load-bearing
 claims verified). Then answer his open questions 1-2 in STRATEGY-SPEC
 rework (that IS external-review-0811 checklist item territory).
 
-### PR #2 — self-improvement report (+73 doc, +196 script) — VERDICT: clean, useful, merge after 1 nit
+### PR #2: self-improvement report (+73 doc, +196 script): VERDICT: clean, useful, merge after 1 nit
 - Source scan: no writes, no network, no subprocess, reads only
   paper-book.jsonl. CONFIRMED read-only as promised.
 - Executed against the real 512-row book: works, and its per-cell
@@ -149,7 +149,7 @@ rework (that IS external-review-0811 checklist item territory).
 - NIT: the "expect%" column is mean*n (cumulative cell return), not
   expectancy; rename the column or define it in the doc header.
 - HARD-STOP cells -1.1% flat by construction (stop-only exits, no
-  signal exit in that variant) — his doc already says this; worth
+  signal exit in that variant): his doc already says this; worth
   confirming with opencode's engine intent (was stop-only for HARD
   variants deliberate? if not, the engine has a variant-logic gap).
 - His phase plan (MFE/MAE logging, monthly review glued to registry
@@ -159,7 +159,7 @@ rework (that IS external-review-0811 checklist item territory).
 
 ## 4. THE PROMISED-LEDGER AUDIT (pass 2 findings, all file:line-checkable)
 
-### 4.1 EXTERNAL-REVIEW-20260811.md — the real-money gate, 23 days open
+### 4.1 EXTERNAL-REVIEW-20260811.md: the real-money gate, 23 days open
 README still says "(analysis pending)". Its 10-item checklist at EOF:
 ALL 10 boxes UNCHECKED. Kiki's 09-03 PR independently confirms items
 1 (stops: variants built but stop-variant RE-WALK-FORWARD never run;
@@ -168,7 +168,7 @@ re-run: never; fee model itself now suspect per PR1), 3 (long/short
 split: never), 4 (Bonferroni pattern table: never; 54 patterns p=0.022
 "REAL" stands uncorrected), 6-10 all never. Partial credit he notes:
 stop variants exist in the paper engine; zoo cross-asset answered the
-"other coins" question honestly (all non-CRV die OOS) — but the
+"other coins" question honestly (all non-CRV die OOS): but the
 reviewer's ask was a FROZEN-PARAM cross-asset run of the WR14+gate
 spec, which is different and unactioned.
 Reviewer's price-path claim (single-downtrend 400d window) was NEVER
@@ -176,7 +176,7 @@ verified against our own CSVs. Two-line pandas check, open since 08-11.
 AND HIS MATH WAS NEVER CHECKED: he used external prices. The lab's
 standard is verify-everything; this one input was trusted.
 
-### 4.2 TOPOLOGY-NEXT-PLAN.md — decision tree, ~60% executed, tail rots
+### 4.2 TOPOLOGY-NEXT-PLAN.md: decision tree, ~60% executed, tail rots
 - 0a venue re-select: DONE in substance (MEXC out, Hyperliquid/USDC-M/
   Lighter verified, fee-engine-venues PASSES on ALL-DOWN+UP-VOL
   baseline: Lighter 0/0 +0.086%/tr). Promised artifact
@@ -188,12 +188,12 @@ standard is verify-everything; this one input was trusted.
   Betti/Euler 12%): NEVER BUILT. scripts/topology-feature-batch.py and
   TOPOLOGY-FEATURE-BATCH-FINDINGS.md do not exist. The lab scattered
   into quantum-suite one-offs instead. Some items (DC overshoot,
-  extrema) WERE later run under quantum-suite — but the +0.5pp-OOS
+  extrema) WERE later run under quantum-suite: but the +0.5pp-OOS
   batch gate with the per-feature kill design never ran as specced.
 - PHASE 3a OFI extractor: BUILT. PHASE 3b (pre-registered test at
   2-week mature tape): NEVER RUN. Tape is 23+ DAYS old. The 2-week
   gate is 9 days past due. Worse: the nightly reports EXACT bars
-  "still all dropped" EVERY NIGHT since ~08-12 — meaning the anchored
+  "still all dropped" EVERY NIGHT since ~08-12: meaning the anchored
   seq-id reconstruction may be broken at the extractor level, and
   nobody investigates because the cron "honestly reports" and
   delivers. 23 nights of silent failure with a green-looking report.
@@ -208,7 +208,7 @@ standard is verify-everything; this one input was trusted.
   that survived all fee gates (ALL-DOWN+UP-VOL) is NOT in the paper
   engine at all. grep confirms: engine has 0 ALL-DOWN features.
 
-### 4.3 QUANTUM-SUITE-SYNTHESIS.md (08-13) — real results, zero consumption
+### 4.3 QUANTUM-SUITE-SYNTHESIS.md (08-13): real results, zero consumption
 - TROUGH=BUY W=16: 59.4% next-1-buy, CI99 [0.587,0.599], monotone
   window ladder, 1.206x, on CRV mid-price. STRONGEST measured signal
   in the lab after the registry. Never tested at 5m/1h, never
@@ -220,15 +220,15 @@ standard is verify-everything; this one input was trusted.
   23 more days of data accumulated with NO consumer except the broken
   EXACT path.
 - The queue-imbalance report's OWN ranked next-steps (#3 "test causal
-  trough x QI1 x OFI — VERY HIGH") never run.
+  trough x QI1 x OFI: VERY HIGH") never run.
 - Cross-coin trough death was self-caught via embargo (exemplary).
   The CRV-only survivor is still untested at tradable horizons.
-- Power-law 1.21 formally REJECTED (Weibull wins) — but the electron-
+- Power-law 1.21 formally REJECTED (Weibull wins): but the electron-
   cloud FINDINGS doc (08-12) still advertises "quanta NOT random
   (CV=78, power-law 1.21)" with no pointer to the rejection. README
   line for lane H repeats it. Stale headline, fix on next doc pass.
 
-### 4.4 WAVE A + research corpus — usage debt paid in FORMAT, not ACTION
+### 4.4 WAVE A + research corpus: usage debt paid in FORMAT, not ACTION
 - Wave A original: PARTIAL contract (12 URLs). Refire (09-03, run
   trun_5eaca51a81754e7f82302...): 92 unique URLs, EXTRACTION x2 +
   USAGE MAP + CITATION REGISTER + [CLAIMED]/[MEASURED] labels:
@@ -297,7 +297,7 @@ standard is verify-everything; this one input was trusted.
   connector 32" post-commit, or count checks, but ONE convention.
 - "102 tests, full-chain ad-hoc 5/5" at HEAD is FALSE (4 red at HEAD).
 - electron-cloud power-law 1.21 stale headline (see 4.3).
-- README "Recorder: systemd-hardened" — service runs as USER systemd
+- README "Recorder: systemd-hardened": service runs as USER systemd
   (crv-recorder.service + crv-watchdog.timer in ~/.config/systemd/
   user/), enabled, alive. Claim true, location noted for the new window.
 
@@ -345,7 +345,7 @@ more prose.
   monster-hunt per-tranche findings-vs-CSV row reconciliation;
   tape-gap detector; consumer-filters-p>0 check. MANDATORY first
   action in new windows, exit 0 = safe.
-- A3 (the keystone, 23 days late): action EXTERNAL-REVIEW-20260811 —
+- A3 (the keystone, 23 days late): action EXTERNAL-REVIEW-20260811 -
   10 boxes each DONE or REJECTED-with-reason, starting with: verify
   his price-path against our CSVs; long/short split of walk-forward;
   slippage sensitivity; funding CARRY booking; RE-WALK-FORWARD the
