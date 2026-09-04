@@ -1480,6 +1480,62 @@ def test_fix8_f_in_sync_noop(tmpdir):
         tc.STATE_PATH = orig_state
 
 
+# 30d. FIX9-C: income dedup key uses tranId, fallback for legacy rows.
+def test_fix9_c_income_dedup_key(tmpdir):
+    income_path = os.path.join(tmpdir, 'income-fix9c.jsonl')
+    if os.path.exists(income_path):
+        os.remove(income_path)
+    orig_income = tc.INCOME_LOG_PATH
+    tc.INCOME_LOG_PATH = income_path
+    if hasattr(tc, 'INCOME_PATH'):
+        orig_ip = tc.INCOME_PATH
+        tc.INCOME_PATH = income_path
+    else:
+        orig_ip = None
+    try:
+        t0 = 1788364800000
+        rows = [
+            {'tranId': 101, 'incomeType': 'COMMISSION',
+             'income': '-0.01000000', 'time': t0, 'symbol': 'CRVUSDT'},
+            {'tranId': 102, 'incomeType': 'REALIZED_PNL',
+             'income': '1.50000000', 'time': t0, 'symbol': 'CRVUSDT'},
+            {'tranId': 103, 'incomeType': 'COMMISSION',
+             'income': '-0.02000000', 'time': t0 + 1, 'symbol': 'CRVUSDT'},
+            {'tranId': 104, 'incomeType': 'REALIZED_PNL',
+             'income': '-2.00000000', 'time': t0 + 2, 'symbol': 'CRVUSDT'},
+        ]
+        tc.append_income(rows)
+        with open(income_path) as f:
+            lines = [l for l in f if l.strip()]
+        check('FIX9-C: same-ms COMMISSION+PNL both survive (4 rows)', len(lines) == 4)
+        tc.append_income(rows)
+        with open(income_path) as f:
+            lines2 = [l for l in f if l.strip()]
+        check('FIX9-C: re-append same 4 adds 0 rows', len(lines2) == 4)
+        legacy_path = os.path.join(tmpdir, 'income-fix9c-legacy.jsonl')
+        if os.path.exists(legacy_path):
+            os.remove(legacy_path)
+        legacy_rows = []
+        for r in rows:
+            legacy_rows.append({'incomeType': r['incomeType'],
+                                'income': r['income'], 'time': r['time'],
+                                'symbol': 'CRVUSDT'})
+        with open(legacy_path, 'w') as f:
+            for r in legacy_rows:
+                f.write(json.dumps(r) + '\n')
+        tc.INCOME_LOG_PATH = legacy_path
+        if hasattr(tc, 'INCOME_PATH'):
+            tc.INCOME_PATH = legacy_path
+        tc.append_income(rows)
+        with open(legacy_path) as f:
+            lines3 = [l for l in f if l.strip()]
+        check('FIX9-C: legacy rows not duplicated by tranId arrivals', len(lines3) == 4)
+    finally:
+        tc.INCOME_LOG_PATH = orig_income
+        if orig_ip is not None:
+            tc.INCOME_PATH = orig_ip
+
+
 def main():
     test_signature()
     test_rounding()
@@ -1513,6 +1569,7 @@ def main():
     test_fix8_d_live_corrupted_reduce_only('/tmp/opencode')
     test_fix9_a_crash_recovery_fills_counter('/tmp/opencode')
     test_fix9_b_restart_race_guard('/tmp/opencode')
+    test_fix9_c_income_dedup_key('/tmp/opencode')
     test_fix8_e_ambiguous_halt('/tmp/opencode')
     test_fix8_f_in_sync_noop('/tmp/opencode')
     print('')

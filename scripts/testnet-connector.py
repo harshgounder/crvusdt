@@ -376,6 +376,17 @@ def append_fill(fill, path=None):
         f.write(json.dumps(fill) + '\n')
 
 
+def income_dedup_key(r):
+    tid = r.get('tranId')
+    if tid is not None:
+        return ('tranId', tid)
+    return (r.get('incomeType'), r.get('income'), r.get('time'))
+
+
+def income_fallback_key(r):
+    return (r.get('incomeType'), r.get('income'), r.get('time'))
+
+
 def append_income(rows, path=None):
     if path is None:
         path = INCOME_LOG_PATH
@@ -388,16 +399,18 @@ def append_income(rows, path=None):
                     continue
                 try:
                     r = json.loads(line)
-                    existing.add((r.get('trancheId'), r.get('time')))
+                    existing.add(income_dedup_key(r))
+                    existing.add(income_fallback_key(r))
                 except ValueError:
                     continue
     with open(path, 'a') as f:
         for r in rows:
-            key = (r.get('trancheId'), r.get('time'))
-            if key in existing:
+            key = income_dedup_key(r)
+            if key in existing or income_fallback_key(r) in existing:
                 continue
             f.write(json.dumps(r) + '\n')
             existing.add(key)
+            existing.add(income_fallback_key(r))
 
 
 # ---------------------------------------------------------------------------

@@ -510,3 +510,7 @@
 {"ts": 1788400800000, "strategy": "rsi_fade", "variant": "BASE", "event": "EXIT", "side": "LONG", "price": 0.3616, "fees": 0.05, "pnl_pct": -0.007866245536940406, "reason": "BASE_SIGNAL", "run_id": "2026-09-03T03:00:24.285708+00:00"}
 {"ts": 1788433200000, "strategy": "rsi_fade", "variant": "TIME-STOP", "event": "EXIT", "side": "LONG", "price": 0.3695, "fees": 0.05, "pnl_pct": 0.013831090359791312, "reason": "TIME_STOP", "run_id": "2026-09-03T12:00:34.840323+00:00"}
 {"ts": 1788433200000, "strategy": "wr14", "variant": "TIME-STOP", "event": "EXIT", "side": "LONG", "price": 0.3695, "fees": 0.05, "pnl_pct": 0.013831090359791312, "reason": "TIME_STOP", "run_id": "2026-09-03T12:00:34.840323+00:00"}
+{"ts": 1788534000000, "strategy": "wr14", "variant": "BASE", "event": "ENTRY", "side": "LONG", "price": 0.3531, "fees": 0.05, "pnl_pct": null, "reason": null, "run_id": "2026-09-04T17:30:53.257259+00:00"}
+{"ts": 1788534000000, "strategy": "wr14", "variant": "TIME-STOP", "event": "ENTRY", "side": "LONG", "price": 0.3531, "fees": 0.05, "pnl_pct": null, "reason": null, "run_id": "2026-09-04T17:30:53.257259+00:00"}
+{"ts": 1788537600000, "strategy": "rsi_fade", "variant": "BASE", "event": "ENTRY", "side": "LONG", "price": 0.3571, "fees": 0.05, "pnl_pct": null, "reason": null, "run_id": "2026-09-04T17:30:53.257259+00:00"}
+{"ts": 1788537600000, "strategy": "rsi_fade", "variant": "TIME-STOP", "event": "ENTRY", "side": "LONG", "price": 0.3571, "fees": 0.05, "pnl_pct": null, "reason": null, "run_id": "2026-09-04T17:30:53.257259+00:00"}
