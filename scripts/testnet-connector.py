@@ -1147,6 +1147,19 @@ def run_live(key, secret, fetch=_fetch):
         if not matches_confirmed and not matches_target and not tracked_cids:
             print('RECONCILE: drift > 1 CRV, operator decides. No auto-fix.')
             return 2
+    if delta != 0 and conn.get('placed_orders'):
+        # fix9-b: reconcile before any new delta. A fill may land within
+        # TTL while placed_orders still tracks the cid; book it first so
+        # the placement branch below sees _f8_fills and skips the second POST.
+        try:
+            for _o in list(conn.get('placed_orders', [])):
+                try:
+                    get_order_status(key, secret, _o['clientOrderId'], fetch)
+                except ApiError:
+                    pass
+            append_fills_from_trades(conn, key, secret, fetch, cid)
+        except ApiError as exc:
+            print('pre-place reconcile API error: %s' % exc)
     if delta != 0 and conn.get('_f8_fills', 0) == 0:
         price = find_trigger_price(read_book(), conn.get('last_bar_ts', 0))
         source = 'book'

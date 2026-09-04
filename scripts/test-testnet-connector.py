@@ -1150,6 +1150,113 @@ def test_fix9_a_crash_recovery_fills_counter(tmpdir):
         tc.FILL_LOG_PATH = orig_fill
 
 
+# 30c. FIX9-B: restart race guard (PROBE-A). Fill lands within TTL, next
+#     tick must place ZERO new orders (exactly 1 POST total across 2 ticks).
+def test_fix9_b_restart_race_guard(tmpdir):
+    import time as _time
+    orig = _time.time
+    now = 1788364800000.0
+    state_path = os.path.join(tmpdir, 'state-fix9b.json')
+    conn_path = os.path.join(tmpdir, 'connector-state-fix9b.json')
+    book_path = os.path.join(tmpdir, 'paper-book-fix9b.jsonl')
+    fill_path = os.path.join(tmpdir, 'fill-log-fix9b.jsonl')
+    for p in (state_path, conn_path, book_path, fill_path):
+        if os.path.exists(p):
+            os.remove(p)
+    with open(book_path, 'w') as f:
+        f.write(json.dumps({'variant': 'BASE', 'ts': now + 3600000, 'price': 0.36}) + '\n')
+    with open(state_path, 'w') as f:
+        json.dump({'last_ts': now, 'positions': {
+            'a|BASE': {'variant': 'BASE', 'side': 'LONG'},
+            'b|BASE': {'variant': 'BASE', 'side': 'LONG'},
+            'c|BASE': {'variant': 'BASE', 'side': 'LONG'},
+        }}, f)
+    orig_conn = tc.CONNECTOR_STATE_PATH
+    orig_book = tc.BOOK_PATH
+    orig_state = tc.STATE_PATH
+    orig_fill = tc.FILL_LOG_PATH
+    tc.CONNECTOR_STATE_PATH = conn_path
+    tc.BOOK_PATH = book_path
+    tc.STATE_PATH = state_path
+    tc.FILL_LOG_PATH = fill_path
+    orig_read = tc.read_fill_log
+    tc.read_fill_log = lambda path=fill_path: orig_read(path)
+    orig_rb = tc.read_book
+    tc.read_book = lambda path=book_path: orig_rb(path)
+    try:
+        _time.time = lambda: now / 1000.0
+        tc.save_connector_state({'last_book_line': 0, 'last_bar_ts': now,
+                                 'last_net': 0, 'filters': None,
+                                 'placed_orders': [], 'consec_errors': 0,
+                                 'last_confirmed_qty': 0.0}, conn_path)
+        cid = tc.net_client_order_id(3, now)
+        trade = {'id': 1, 'clientOrderId': cid, 'orderId': 2,
+                 'side': 'BUY', 'price': '0.36', 'qty': '833.3',
+                 'time': now, 'commission': '0.0'}
+        phase = {'n': 1}
+        posts = []
+        status_queries = []
+        def fake_fetch(method, url, headers=None, body=None, timeout=30):
+            if '/fapi/v1/positionSide/dual' in url:
+                return {'dualSidePosition': False}
+            if '/fapi/v1/leverage' in url:
+                return {}
+            if '/fapi/v1/marginType' in url:
+                return {}
+            if '/fapi/v2/positionRisk' in url:
+                amt = '0.0' if phase['n'] == 1 else '833.3'
+                return [{'symbol': 'CRVUSDT', 'positionAmt': amt,
+                         'positionSide': 'LONG', 'markPrice': '0.36',
+                         'marginType': 'cross'}]
+            if '/fapi/v1/openOrders' in url:
+                return []
+            if '/fapi/v1/exchangeInfo' in url:
+                return {'symbols': [{'symbol': 'CRVUSDT', 'filters': [
+                    {'filterType': 'PRICE_FILTER', 'tickSize': '0.0001'},
+                    {'filterType': 'LOT_SIZE', 'stepSize': '0.1'}]}]}
+            if '/fapi/v1/income' in url and 'REALIZED_PNL' in url:
+                return [{'time': now, 'income': '0.0'}]
+            if 'origClientOrderId=' + cid in url:
+                status_queries.append(url)
+                return {'status': 'FILLED', 'orderId': 2,
+                        'avgPrice': '0.36', 'executedQty': '833.3',
+                        'updateTime': now}
+            if '/fapi/v1/ticker/bookTicker' in url:
+                return {'bidPrice': '0.3540', 'askPrice': '0.3542'}
+            if '/fapi/v1/order' in url and method == 'POST':
+                posts.append(url)
+                return {}
+            if '/fapi/v1/order' in url:
+                return {}
+            if '/fapi/v1/userTrades' in url:
+                if phase['n'] == 1:
+                    return []
+                return [dict(trade)]
+            if '/fapi/v1/income' in url:
+                return []
+            return {}
+        rc1 = tc.run_live('k', 's', fake_fetch)
+        check('FIX9-B: tick1 places one delta order', len(posts) == 1)
+        check('FIX9-B: tick1 exit 0', rc1 == 0)
+        phase['n'] = 2
+        rc2 = tc.run_live('k', 's', fake_fetch)
+        c2 = tc.load_connector_state(conn_path)
+        fills = tc.read_fill_log(fill_path)
+        filled = [f for f in fills if f.get('event') == 'FILL']
+        check('FIX9-B: exactly 1 POST total across 2 ticks', len(posts) == 1)
+        check('FIX9-B: tick2 exit 0', rc2 == 0)
+        check('FIX9-B: last_net advanced to 3', c2.get('last_net') == 3)
+        check('FIX9-B: FILL row booked', len(filled) >= 1)
+    finally:
+        _time.time = orig
+        tc.read_fill_log = orig_read
+        tc.read_book = orig_rb
+        tc.CONNECTOR_STATE_PATH = orig_conn
+        tc.BOOK_PATH = orig_book
+        tc.STATE_PATH = orig_state
+        tc.FILL_LOG_PATH = orig_fill
+
+
 # 31. FIX8-E: genuinely ambiguous drift (net != last_net, position matches
 #     neither baseline) -> rc 2 operator halt
 def test_fix8_e_ambiguous_halt(tmpdir):
@@ -1309,6 +1416,7 @@ def main():
     test_fix8_c_fill_advances('/tmp/opencode')
     test_fix8_d_live_corrupted_reduce_only('/tmp/opencode')
     test_fix9_a_crash_recovery_fills_counter('/tmp/opencode')
+    test_fix9_b_restart_race_guard('/tmp/opencode')
     test_fix8_e_ambiguous_halt('/tmp/opencode')
     test_fix8_f_in_sync_noop('/tmp/opencode')
     print('')
