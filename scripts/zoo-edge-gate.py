@@ -84,6 +84,7 @@ def run_cell(label, sname, cond, ts, o, h, lo, c, v):
     bpd = 24
     train_b, test_b, roll_b = 60 * bpd, 30 * bpd, 30 * bpd
     folds = []
+    folds_next = []
     start = 0
     while start + train_b + test_b <= N:
         s = start + train_b
@@ -100,10 +101,14 @@ def run_cell(label, sname, cond, ts, o, h, lo, c, v):
         el = el & cm
         es = es & cm
         net, trades, wins = zoo.simulate(te_c, el, es, xl, xs)
+        net_n, trades_n, wins_n = zoo.simulate(te_c, el, es, xl, xs,
+                                               fill_model='next_open', o=te_o)
         if trades < 5:
             start += roll_b
             continue
         folds.append({"net": net - 1, "n": trades, "wr": wins / trades if trades else 0})
+        folds_next.append({"net": net_n - 1, "n": trades_n,
+                           "wr": wins_n / trades_n if trades_n else 0})
         start += roll_b
 
     if not folds:
@@ -117,13 +122,24 @@ def run_cell(label, sname, cond, ts, o, h, lo, c, v):
     oos = folds[:-3] if len(folds) > 3 else folds
     oos_tw = sum(f["net"] * f["n"] for f in oos) / sum(f["n"] for f in oos) if oos else 0
     oos_t = sum(f["n"] for f in oos)
+    # next_open lens on the SAME fold set (fold inclusion ruled by the
+    # same_close lens so legacy columns stay bit-identical)
+    at_n = sum(f["n"] for f in folds_next)
+    tw_net_n = (sum(f["net"] * f["n"] for f in folds_next) / at_n) if at_n else 0
+    oos_n = folds_next[:-3] if len(folds_next) > 3 else folds_next
+    oos_t_n = sum(f["n"] for f in oos_n)
+    oos_tw_n = (sum(f["net"] * f["n"] for f in oos_n) / oos_t_n) if oos_t_n else 0
     verdict = "REAL" if tw_net > 0 and at >= MIN_TRIG else "NOT-PROVEN"
     print(f"{label:<40} folds={len(folds):>2} tw_net={tw_net:>+8.2%} trades={at:>4} wr={wr:>5.1%} -> {verdict}")
     print(f"  per-fold: " + " ".join(f"{f['net']:+.2%}" for f in folds))
     print(f"  HONEST folds 1-8: tw_net={oos_tw:+.2%} trades={oos_t} -> "
           f"{'SURVIVES' if oos_tw > 0 and oos_t >= 20 else 'NOT-PROVEN-OOS'}")
+    print(f"  NEXT_OPEN folds 1-8: tw_net={oos_tw_n:+.2%} trades={oos_t_n} -> "
+          f"{'SURVIVES' if oos_tw_n > 0 and oos_t_n >= 20 else 'NOT-PROVEN-OOS'}")
     return {"label": label, "folds": len(folds), "agg": tw_net, "trades": at, "wr": wr,
-            "verdict": verdict, "oos_agg": oos_tw, "oos_trades": oos_t}
+            "verdict": verdict, "oos_agg": oos_tw, "oos_trades": oos_t,
+            "agg_next": tw_net_n, "trades_next": at_n,
+            "oos_agg_next": oos_tw_n, "oos_trades_next": oos_t_n}
 
 def main():
     import argparse
@@ -168,11 +184,13 @@ def main():
 
     with open(f"{args.out}/zoo-edge-oos.csv", "w") as f:
         w = csv.writer(f)
-        w.writerow(["label", "folds", "tw_net", "trades", "wr", "verdict", "oos_tw", "oos_trades"])
+        w.writerow(["label", "folds", "tw_net", "trades", "wr", "verdict", "oos_tw", "oos_trades",
+                    "tw_net_next", "trades_next", "oos_tw_next", "oos_trades_next"])
         for r in results:
             w.writerow([r["label"], r["folds"], round(r["agg"], 6), r["trades"],
                         round(r["wr"], 4), r["verdict"], round(r["oos_agg"], 6),
-                        r["oos_trades"]])
+                        r["oos_trades"], round(r["agg_next"], 6), r["trades_next"],
+                        round(r["oos_agg_next"], 6), r["oos_trades_next"]])
     print(f"\nsaved -> {args.out}/zoo-edge-oos.csv")
 
 if __name__ == "__main__":

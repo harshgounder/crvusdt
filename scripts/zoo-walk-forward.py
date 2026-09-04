@@ -57,11 +57,30 @@ def load_ts(path):
             h.append(float(r[2])); l.append(float(r[3])); c.append(float(r[4]))
     return ts, o, h, l, c
 
+def masks_for(sname, args, te_o, te_h, te_l, te_c):
+    """Zoo mask builders for the next_open lens (same params as same_close)."""
+    if sname == "williams_r":
+        return zoo.williams_masks(te_c, te_h, te_l, *args)
+    if sname == "candle3":
+        return zoo.candle3_masks(te_c)
+    if sname == "bollinger":
+        return zoo.bollinger_masks(te_c, *args)
+    if sname == "rsi_fade":
+        return zoo.rsi_masks(te_c, *args)
+    if sname == "zscore":
+        return zoo.zscore_masks(te_c, *args)
+    if sname == "stochastic":
+        return zoo.stoch_masks(te_c, te_h, te_l, *args)
+    if sname == "donchian":
+        return zoo.donchian_masks(te_c, te_h, te_l, *args)
+    raise ValueError(f"no masks for {sname} {args}")
+
 def run_cell(label, path, bpd, sname, args):
     ts, o, h, l, c = load_ts(path)
     N = len(c)
     train_b, test_b, roll_b = 60*bpd, 30*bpd, 30*bpd
     folds = []
+    folds_next = []
     start = 0
     while start + train_b + test_b <= N:
         # numpy arrays — the zoo strategies need np semantics (list slices
@@ -69,6 +88,7 @@ def run_cell(label, path, bpd, sname, args):
         te_c = np.array(c[start+train_b:start+train_b+test_b])
         te_h = np.array(h[start+train_b:start+train_b+test_b])
         te_l = np.array(l[start+train_b:start+train_b+test_b])
+        te_o = np.array(o[start+train_b:start+train_b+test_b])
         fn = None
         for zname, zfn, zargs in zoo.ZOO:
             if zname == sname and tuple(zargs) == tuple(args):
@@ -81,6 +101,11 @@ def run_cell(label, path, bpd, sname, args):
         else:
             net, t, w = fn(te_c, *args)
         folds.append({"test_net": net-1, "test_trades": t, "test_wr": w/t if t else 0})
+        el_n, es_n, xl_n, xs_n = masks_for(sname, args, te_o, te_h, te_l, te_c)
+        net_n, t_n, w_n = zoo.simulate(te_c, el_n, es_n, xl_n, xs_n,
+                                       fill_model='next_open', o=te_o)
+        folds_next.append({"test_net": net_n-1, "test_trades": t_n,
+                           "test_wr": w_n/t_n if t_n else 0})
         start += roll_b
     agg = 1.0; at = 0; aw = 0
     for i, f in enumerate(folds):
@@ -96,13 +121,30 @@ def run_cell(label, path, bpd, sname, args):
     for f in oos:
         oos_agg *= (1 + f["test_net"])
         oos_t += f["test_trades"]
+    # next_open lens, same compounding math on the same fold set
+    agg_n = 1.0; at_n = 0; aw_n = 0
+    for f in folds_next:
+        agg_n *= (1 + f["test_net"])
+        at_n += f["test_trades"]
+        aw_n += f["test_wr"] * f["test_trades"]
+    wr_n = aw_n/at_n if at_n else 0
+    oos_n = folds_next[:-3] if len(folds_next) > 3 else folds_next
+    oos_agg_n = 1.0; oos_t_n = 0
+    for f in oos_n:
+        oos_agg_n *= (1 + f["test_net"])
+        oos_t_n += f["test_trades"]
     verdict = "REAL" if agg > 1.0 and at >= 30 else "NOT-PROVEN"
     print(f"{label:<22} folds={len(folds):>2}  agg={agg-1:>+9.2%}  trades={at:>4}  wr={wr:>6.1%}  -> {verdict}")
     print(f"  per-fold: " + " ".join(f"{f['test_net']:+.1%}" for f in folds))
     print(f"  HONEST: folds 1-8 (true OOS, pre-zoo-window) agg={oos_agg-1:+.2%} trades={oos_t} "
           f"-> {'SURVIVES' if oos_agg > 1.0 and oos_t >= 20 else 'NOT-PROVEN-OOS'}")
+    print(f"  NEXT_OPEN: agg={agg_n-1:+.2%} trades={at_n} wr={wr_n:.1%} "
+          f"honest agg={oos_agg_n-1:+.2%} trades={oos_t_n} "
+          f"-> {'SURVIVES' if oos_agg_n > 1.0 and oos_t_n >= 20 else 'NOT-PROVEN-OOS'}")
     return {"label": label, "folds": len(folds), "agg": agg-1, "trades": at, "wr": wr,
-            "verdict": verdict, "oos_agg": oos_agg-1, "oos_trades": oos_t}
+            "verdict": verdict, "oos_agg": oos_agg-1, "oos_trades": oos_t,
+            "agg_next": agg_n-1, "trades_next": at_n, "wr_next": wr_n,
+            "oos_agg_next": oos_agg_n-1, "oos_trades_next": oos_t_n}
 
 print("ZOO WALK-FORWARD (frozen params, 11-fold, out-of-sample)")
 print("="*70)

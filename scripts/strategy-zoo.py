@@ -150,26 +150,60 @@ def poly_predict(c, p=30, deg=2):
     return out
 
 # ---------------------------------------------------------------- vectorized sim
-def simulate(c, entry_long, entry_short, exit_long, exit_short):
-    """One position at a time, both sides. Returns (net, trades, wins)."""
+def simulate(c, entry_long, entry_short, exit_long, exit_short,
+             fill_model='same_close', o=None):
+    """One position at a time, both sides. Returns (net, trades, wins).
+
+    fill_model='same_close' (default): enter/exit at close[i], legacy behavior.
+    fill_model='next_open': enter at open[i+1] for entry mask i, exit at
+      open[i+1] for exit mask i. Entry with i+1 out of range does not open.
+      Exit with i+1 out of range exits at last close c[-1]. TP cap, liq
+      floor and 2x fee are identical in both modes. Requires o (opens,
+      same length as c) when fill_model='next_open'.
+    """
+    if fill_model not in ('same_close', 'next_open'):
+        raise ValueError(f"unknown fill_model {fill_model!r}")
     n = len(c)
+    if fill_model == 'next_open':
+        if o is None:
+            raise ValueError("fill_model='next_open' requires o (opens)")
+        if len(o) != n:
+            raise ValueError(f"o length {len(o)} != c length {n}")
     pos = 0; entry = 0.0; net = 1.0; trades = 0; wins = 0
     for i in range(1, n):
         if pos == 0:
             if entry_long[i] and not np.isnan(entry_long[i]):
-                pos = 1; entry = c[i]
+                if fill_model == 'same_close':
+                    pos = 1; entry = c[i]
+                else:
+                    if i + 1 >= n:
+                        continue  # no next open, skip the open
+                    pos = 1; entry = o[i + 1]
             elif entry_short[i] and not np.isnan(entry_short[i]):
-                pos = -1; entry = c[i]
+                if fill_model == 'same_close':
+                    pos = -1; entry = c[i]
+                else:
+                    if i + 1 >= n:
+                        continue  # no next open, skip the open
+                    pos = -1; entry = o[i + 1]
         elif pos == 1:
             if exit_long[i]:
-                r = c[i]/entry - 1
+                if fill_model == 'same_close':
+                    fill = c[i]
+                else:
+                    fill = o[i + 1] if i + 1 < n else c[-1]
+                r = fill/entry - 1
                 r = max(r, -1.0)   # liquidation floor
                 r = min(r, TP)     # take-profit cap (realistic: no one rides 5x on 1m)
                 net *= (1 + r - 2*FEE); trades += 1; wins += r > 0
                 pos = 0
         elif pos == -1:
             if exit_short[i]:
-                r = entry/c[i] - 1
+                if fill_model == 'same_close':
+                    fill = c[i]
+                else:
+                    fill = o[i + 1] if i + 1 < n else c[-1]
+                r = entry/fill - 1
                 r = max(r, -1.0)   # liquidation floor
                 r = min(r, TP)     # take-profit cap
                 net *= (1 + r - 2*FEE); trades += 1; wins += r > 0
