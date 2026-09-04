@@ -5,7 +5,7 @@ crvusdt paper loop.
 Reads data/paper/paper-book.jsonl (the engine's event book), groups EXIT
 rows by (strategy, variant), and prints a per-cell evidence table:
 
-  n, winrate, avg pnl_pct per trade, expectancy (sum of pnl_pct), max
+  n, winrate, avg pnl_pct per trade, cumulative sum of pnl_pct, max
   drawdown of the cumulative curve, first/last ts, late-vs-early flip.
 
 For BASE cells (the books the connector mirrors) it also prints a WEIGHT
@@ -60,7 +60,7 @@ def table_line(cells, title):
     print()
     print('=== %s ===' % title)
     hdr = '%-18s %6s %7s %12s %12s %12s %14s %10s %10s' % (
-        'strategy|variant', 'n', 'win%', 'avg_pnl%', 'expect%',
+        'strategy|variant', 'n', 'win%', 'avg_pnl%', 'sum%',
         'maxDD%', 'trades/day', 'early%', 'late%')
     print(hdr)
     print('-' * len(hdr))
@@ -70,7 +70,7 @@ def table_line(cells, title):
         late = ('%9.3f%%' % (100.0 * c['late_avg'])) if c['late_avg'] is not None else '%9s' % '-'
         print('%-18s %6d %6.1f%% %11.4f%% %11.4f%% %11.4f%% %13.2f %s %s%s' % (
             key, c['n'], 100.0 * c['winrate'], 100.0 * c['avg'],
-            100.0 * c['expect'], 100.0 * c['maxdd'], c['per_day'],
+            100.0 * c['sum_pct'], 100.0 * c['maxdd'], c['per_day'],
             early, late,
             '  <-- FLIP' if (c['flip'] and c['n'] >= MIN_EVIDENCE) else ''))
     return True
@@ -100,7 +100,7 @@ def analyze(rows):
             continue
         c['winrate'] = c['wins'] / c['n']
         c['avg'] = c['sum'] / c['n']
-        c['expect'] = c['sum']
+        c['sum_pct'] = c['sum']
         order = sorted(zip(c['ts'], c['curve']))
         run = 0.0
         peak = 0.0

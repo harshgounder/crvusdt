@@ -33,14 +33,18 @@ trade compounds by a factor of 1.0005^729 = 1.44. The aggregate +168.55%
 (compound of fold nets, verified from results/walk-forward.csv) becomes about
 +86.5% under the spec's own fee assumption. Question: was the single 0.05%
 deduction intentional (0.05% RT model) or a bug? The spec text and the code
-disagree; one of them should change.
+disagree; one of them should change. Fee-basis note (per red-team review):
+the +86.5% figure assumes 0.05% taker per side. Binance VIP0 futures is
+0.02% maker / 0.05% taker, so if the live loop runs post-only maker entries
+the honest number sits between +86.5% and the true-h/l/c rerun (+136.52%
+honest-fee basis per the 09-04 red-team audit).
 
 ## 2. Oscillator mismatch (CONFIRMED IN CODE)
 
 STRATEGY-SPEC.md section 2 defines Williams %R(14) using highest-high and
 lowest-low of the 14-bar window (price bars with high/low/close). The
 walk-forward code computes williams_r() over the OPEN series only
-(walk-forward-validate.py: load_1h returns (openTime, open); line 53 passes
+(walk-forward-validate.py: load_1h (:28) returns (openTime, open); line 53 passes
 prices to williams_r; lines 42-43 take max/min of the open window). The
 +168.55% headline is therefore for an opens-only oscillator variant, not the
 spec'd %R. The zoo engine (strategy-zoo.py) implements %R over high/low/close
