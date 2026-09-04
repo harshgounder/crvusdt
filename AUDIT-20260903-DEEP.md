@@ -110,6 +110,11 @@ Independently verified each claim at HEAD:
    correction of the compound (divide by 1.44) lands ~+117%. Either way
    the headline is overstated by a third to a half. UNRESOLVED QUESTION
    stands: which fee model is real (spec text vs code disagree).
+   ERRATA 09-04: the "+117%" line above is OUR math error (divided the
+   GAIN by the deflator instead of the compound factor). Exact:
+   2.6855 / 1.43966 = 1.8654 = +86.54%. Kiki's +86.5% stands; re-run
+   with honest per-side fees on identical folds gives +86.57%, analytic
+   CSV correction +86.41%. See AUDIT-20260904-REDACT.md E1.
 2. OSCILLATOR ON OPEN PRICES ONLY: CONFIRMED. load_1h returns
    (openTime, open); williams_r gets the opens series. The spec %R uses
    highest-high/lowest-low. Three wr14 numbers exist (verified on disk:

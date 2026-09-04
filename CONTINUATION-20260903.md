@@ -302,3 +302,29 @@ VERIFICATION REQUIRED AFTER FIX8 (ad-hoc script then delete):
 6. whether to keep 16-variant paper books or trim (current: 4
    strategies x 4 variants in the engine ledger; connector mirrors
    BASE only).
+
+## ADDENDUM 09-04 (post-freeze events; read AUDIT-20260904-REDACT.md + ADDENDUM-A/B first)
+
+1. A0 EXECUTED 09-04 ~19:35 IST: last_confirmed_qty 823.9 -> 0.0
+   (account verified flat before flip; snapshot /tmp/connector-state
+   .pre-A0.json; two manual ticks rc=0, state held 0.0). Paper-tick
+   cron deliver changed local -> telegram (error alerts now reach
+   the phone; idle ticks stay silent).
+2. PRs 1-4 (pixie-chan) all MERGED 09-04 ~14:04 UTC rebase, after
+   per-PR adjudication comments posted on every thread. INDEX rows
+   added for all 4 artifacts.
+3. Post-freeze defects found (fix9 scope): fix8-D double-append
+   (connector:721, per-tick while pending), restart duplicate-order
+   race (probe-proven), halt.json never expires (P1), income dedup
+   key (trancheId vs tranId) drops same-ms rows, cron wrapper blind
+   to reduce-only corrections, flat-side correction -2022 hole,
+   trades_per_day 60x inflation on 1h rows.
+4. Fresh-klines pipeline found FROZEN since Aug 12 (data/live/
+   klines-*-fresh): OFI nightly extractor anchored against dead
+   klines = root-cause candidate for the EXACT-bars-all-dropped
+   nights. A-FRESH refresh queued.
+5. Statistical posture after honest re-runs: headline chain +168.55
+   raw -> +86.57 honest-fee -> +136.52 true-%R honest-fee; fold-level
+   t=1.90 (not significant); M-04 locked-rule margin +2.74% tw; same
+   -bar-close optimism quantified on all zoo engines. VALIDATED label
+   is provisional until R-series reruns with next-open fills.

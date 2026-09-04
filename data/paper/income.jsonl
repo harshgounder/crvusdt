@@ -23,3 +23,5 @@
 {"symbol": "CRVUSDT", "incomeType": "COMMISSION", "income": "-0.00107179", "asset": "USDT", "time": 1788376535000, "info": "69663481", "tranId": 9091169663481, "tradeId": "69663481"}
 {"symbol": "CRVUSDT", "incomeType": "COMMISSION", "income": "-0.00101501", "asset": "USDT", "time": 1788376537000, "info": "69663485", "tranId": 9091169663485, "tradeId": "69663485"}
 {"symbol": "CRVUSDT", "incomeType": "FUNDING_FEE", "income": "0.04284941", "asset": "USDT", "time": 1788393600000, "info": "FUNDING_FEE", "tranId": 1476823711185634460, "tradeId": ""}
+{"symbol": "CRVUSDT", "incomeType": "REALIZED_PNL", "income": "0.11676000", "asset": "USDT", "time": 1788410453000, "info": "69744498", "tranId": 9091069744498, "tradeId": "69744498"}
+{"symbol": "CRVUSDT", "incomeType": "REALIZED_PNL", "income": "6.56460000", "asset": "USDT", "time": 1788410454000, "info": "69744501", "tranId": 9091069744501, "tradeId": "69744501"}
