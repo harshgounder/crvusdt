@@ -91,6 +91,24 @@ Per bar: entry open, TP if the 1m path crosses it (pessimistic
 tie-break), force close at close, costs per section 0, funding
 flagged on bars whose hold crosses an 8h boundary (~3 bars/480:
 negligible, still modeled).
+G1 FOLDED DECISIONS (r3a audit, research/wave-r3/audit-r3a.md):
+ - TP grid = fixed gross levels {0.06..0.30%} (12 values, centre
+   0.08-0.11 = our honest net band); NO sweep above 0.30% (>0.3
+   per-bar claim = simulator bug guard); ATR-scaled g_t =
+   clamp(k x ATRpct, 0.08, 0.30), L_ATR={20,48,96}, K={0.10..0.35}
+ - trailing/decay forms = TICK-REPLAY RESEARCH ONLY (not live,
+   not primary): 6 trail pairs + D1-D3 decay, documented as
+   secondary (adverse-selection + path-dependence unresolved)
+ - DUAL BOOKS in sim + bar-log: Book A taker-at-touch, Book B
+   queue-aware maker with fields price_touched/venue_filled_qty/
+   residual_qty/force_close_qty; Book B = 'unknown' when queue
+   data absent (never invented)
+ - tie-break INVARIANCE TEST for fixed TP (unit test: pessimistic
+   vs optimistic must not move fixed-TP results; if it does, the
+   path reconstruction is wrong)
+ - PRE-REJECT: raw 15m OFI-triggered exits (R2~0 our tape);
+   GTX-only limit-at-close without market fallback (can strand a
+   position open across bars = violates the defining contract)
 Metrics: green-rate (played-only), play-rate, mean net/played
 bar, worst bar, longest red streak, PnL/day at $100, ALL vs the
 0.06% fee floor. Vectorized: 38,400 bars in < 2 min.
