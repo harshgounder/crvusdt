@@ -7,6 +7,7 @@ nothing). Never prints API keys or signatures.
 """
 import hashlib
 import hmac
+import fcntl
 import json
 import math
 import os
@@ -1054,7 +1055,70 @@ def _orders_terminal(conn, cid):
     return True
 
 
+def _connector_lock_path():
+    # fix9-m: advisory exclusive lock, sibling of the connector state file.
+    # Derived from the EFFECTIVE connector-state path (env override else
+    # module global, which the replay harness / tests re-point at sandbox
+    # files) so sandboxed runs lock sandbox files, never data/paper.
+    base = os.environ.get('CONNECTOR_STATE_PATH') or CONNECTOR_STATE_PATH
+    if not base:
+        base = os.path.join(DATA_DIR, 'connector-state.json')
+    return base + '.lock'
+
+
+def _acquire_connector_lock():
+    lock_path = _connector_lock_path()
+    try:
+        parent = os.path.dirname(lock_path)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+    except OSError:
+        pass
+    try:
+        fh = open(lock_path, 'a+')
+    except OSError:
+        return None
+    try:
+        fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except (OSError, IOError):
+        try:
+            fh.close()
+        except OSError:
+            pass
+        return None
+    return fh
+
+
+def _release_connector_lock(fh):
+    if fh is None:
+        return
+    try:
+        fcntl.flock(fh, fcntl.LOCK_UN)
+    except Exception:
+        pass
+    try:
+        fh.close()
+    except Exception:
+        pass
+
+
 def run_live(key, secret, fetch=_fetch):
+    # fix9-m TOCTOU guard: serialize concurrent run_live executions with
+    # an exclusive non-blocking flock held for the whole run (load-mutate-
+    # save). Second concurrent runner exits 7 immediately. --status and
+    # other modes never take this lock. Lock path derives from the
+    # effective CONNECTOR_STATE_PATH so sandbox runs lock sandbox files.
+    _lock_fh = _acquire_connector_lock()
+    if _lock_fh is None:
+        print('connector busy: another run_live holds the lock (TOCTOU guard fix9-m)')
+        return 7
+    try:
+        return _run_live_impl(key, secret, fetch)
+    finally:
+        _release_connector_lock(_lock_fh)
+
+
+def _run_live_impl(key, secret, fetch=_fetch):
     halt = load_halt()
     if halt:
         try:
