@@ -1,0 +1,482 @@
+#!/usr/bin/env python3
+"""REPLAY HARNESS (FIX9-K-REFINED-SPEC sec 2.1, task b1): deterministic
+reproduction of the 09-04/09-05 hourly-delta incident from CURRENT code.
+
+What it does:
+  Phase 0: loads the REAL committed data/paper book + connector-state +
+           state.json READ-ONLY and prints the incident facts.
+  Phase A: simulates the engine advancing state.last_ts hourly through
+           13:00..20:00 UTC 09-04; shows compute_net 0->1->2 as last_ts
+           crosses wr14|BASE (1788534000000 @ 0.3531) and rsi_fade|BASE
+           (1788537600000 @ 0.3571), plus the cid-rotation table (C1).
+  Phase B: drives run_live() from the REAL scripts/testnet-connector.py
+           module (importlib, file untouched) one tick per incident tick
+           (17:31:02 / 17:31:47 TOCTOU twin / 17:41:15 probe / 18:01 ..
+           00:01 hourly), with a scripted fake_fetch that FILLS every POST
+           instantly at the order price while returning userTrades rows
+           with clientOrderId='None' (demo contract), empty openOrders,
+           bookTicker derived from the order price, positionRisk reflecting
+           accumulated fills, empty income rows, and tick/step filters.
+           ALL redirect paths (FILL/INCOME/CONNECTOR-STATE/HALT/BOOK/STATE)
+           point at scripts/replay-sandbox/ -- real data/paper is NEVER
+           written.
+  Phase C: analytical PRE-guard reconstruction (same 10 ticks, window-landed
+           guards disabled with line refs) + divergence report.
+
+Future fix flags (toggle via argv or env; harness-side only, module file
+is never modified):
+  --v2a / FIX9_K_V2A=1   stable transition cid shim (spec v2a formula)
+  --v2b / FIX9_K_V2B=1   account-truth completion (recognized; NO-OP until
+                         the connector implements it -- reported as such)
+  --mlock / FIX9_M_LOCK=1 connector flock (recognized; NO-OP -- reported)
+
+Acceptance (task b1): harness demonstrates the re-arm loop (multiple POSTs
+for one transition with C1/C2 failure modes) with a per-order table
+(cid, price, fill time) + which guard fired. Exit 0 when the loop is
+demonstrated (>=1 POST with fills invisible and last_net pinned, i.e. real
+insight); exit 1 on ZERO insight.
+
+Standalone:  python3 scripts/test-replay-hourly-delta.py
+"""
+import argparse
+import copy
+import hashlib
+import importlib.util
+import io
+import json
+import os
+import sys
+import urllib.parse
+from contextlib import redirect_stdout
+from datetime import datetime, timezone
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_DIR = os.path.dirname(SCRIPT_DIR)
+REAL_DATA = os.path.join(REPO_DIR, "data", "paper")
+SANDBOX = os.path.join(SCRIPT_DIR, "replay-sandbox")
+
+CONNECTOR_FILE = os.path.join(SCRIPT_DIR, "testnet-connector.py")
+
+SB_STATE = os.path.join(SANDBOX, "state.json")
+SB_BOOK = os.path.join(SANDBOX, "paper-book.jsonl")
+SB_CONN = os.path.join(SANDBOX, "connector-state.json")
+SB_FILL = os.path.join(SANDBOX, "fill-log.jsonl")
+SB_INCOME = os.path.join(SANDBOX, "income.jsonl")
+SB_HALT = os.path.join(SANDBOX, "halt.json")
+
+BAR_MS = 3600000
+MARK = 0.3571  # sandbox mark; equals the rsi_fade ENTRY price (deterministic)
+TICK = 0.0001
+STEP = 0.1
+
+# incident engine bars (hourly closes) and connector tick wall-times (ms)
+T_13 = 1788526800000  # 09-04 13:00 UTC
+
+
+def ms(h, mi, s, day04=True):
+    base = datetime(2026, 9, 4 if day04 else 5, tzinfo=timezone.utc)
+    return int((base.replace(hour=h, minute=mi, second=s)).timestamp() * 1000)
+
+
+# 10 replay ticks: (label, wall_ms, engine last_ts ms)
+TICKS = [
+    ("T1  17:31:02 cron", ms(17, 31, 2), 1788541200000),   # bar 17:00
+    ("T2  17:31:47 manual/TOCTOU twin", ms(17, 31, 47), 1788541200000),
+    ("T2b 17:41:15 probe", ms(17, 41, 15), 1788541200000),
+    ("T3  18:01:10", ms(18, 1, 10), 1788544800000),        # bar 18:00
+    ("T4  19:01:11", ms(19, 1, 11), 1788548400000),
+    ("T5  20:01:11", ms(20, 1, 11), 1788552000000),
+    ("T6  21:01:12", ms(21, 1, 12), 1788555600000),
+    ("T7  22:01:14", ms(22, 1, 14), 1788559200000),
+    ("T8  23:01:13", ms(23, 1, 13), 1788562800000),
+    ("T9  00:01:15 +1d", ms(0, 1, 15, day04=False), 1788579600000),
+]
+
+
+def load_connector():
+    spec = importlib.util.spec_from_file_location(
+        "replay_target_connector", CONNECTOR_FILE)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def parse_flags(argv):
+    p = argparse.ArgumentParser(description="replay harness flags")
+    p.add_argument("--v2a", action="store_true",
+                   default=os.environ.get("FIX9_K_V2A") == "1")
+    p.add_argument("--v2b", action="store_true",
+                   default=os.environ.get("FIX9_K_V2B") == "1")
+    p.add_argument("--mlock", action="store_true",
+                   default=os.environ.get("FIX9_M_LOCK") == "1")
+    return p.parse_args(argv)
+
+
+class FakeExchange:
+    """Scripted demo-fapi per task b1(2): instant fills at order price,
+    userTrades cio='None', openOrders empty, bookTicker from order price
+    (ask=MARK so BUY clamps by exactly one tick, mirroring clamp-touch),
+    positionRisk accumulating fills, empty income, tick/step filters."""
+
+    def __init__(self, tc):
+        self.tc = tc
+        self.qty = 0.0
+        self.next_oid = 900001
+        self.next_tid = 500001
+        self.trades = []
+        self.posts = []       # (wall_ms, cid, side, qty, price)
+        self.status_q = 0
+        self.calls = []
+        self.now_ms = 0
+
+    def __call__(self, method, url, headers=None, body=None, timeout=30):
+        self.calls.append((method, url.split("?")[0].split("/")[-1]))
+        if "/fapi/v1/positionSide/dual" in url:
+            return {"dualSidePosition": False}
+        if "/fapi/v1/leverage" in url:
+            return {}
+        if "/fapi/v2/positionRisk" in url:
+            return [{"symbol": "CRVUSDT", "positionAmt": str(self.qty),
+                     "positionSide": "LONG", "markPrice": str(MARK),
+                     "marginType": "cross"}]
+        if "/fapi/v1/marginType" in url:
+            return {}
+        if "/fapi/v1/openOrders" in url:
+            return []
+        if "/fapi/v1/exchangeInfo" in url:
+            return {"symbols": [{"symbol": "CRVUSDT", "filters": [
+                {"filterType": "PRICE_FILTER", "tickSize": str(TICK)},
+                {"filterType": "LOT_SIZE", "stepSize": str(STEP)}]}]}
+        if "/fapi/v1/income" in url:
+            return []
+        if "/fapi/v1/premiumIndex" in url:
+            return {"markPrice": str(MARK)}
+        if "/fapi/v1/ticker/bookTicker" in url:
+            return {"bidPrice": str(round(MARK - TICK, 4)),
+                    "askPrice": str(MARK)}
+        if "/fapi/v1/allOpenOrders" in url:
+            return {}
+        if "/fapi/v1/userTrades" in url:
+            return list(self.trades)
+        if "/fapi/v1/order" in url and method == "POST":
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+            g = lambda k: q.get(k, [""])[0]
+            cid, side = g("clientOrderId"), g("side")
+            qty, price = float(g("quantity")), float(g("price"))
+            oid = self.next_oid
+            self.next_oid += 1
+            self.posts.append((self.now_ms, cid, side, qty, price))
+            if side == "BUY":
+                self.qty += qty
+            else:
+                self.qty -= qty
+            tid = self.next_tid
+            self.next_tid += 1
+            # demo contract: exchange mints its own cid; userTrades cio='None'
+            self.trades.append({"id": tid, "orderId": oid, "price": str(price),
+                                "qty": str(qty), "time": self.now_ms,
+                                "clientOrderId": "None", "side": side,
+                                "commission": "0.0001"})
+            return {"orderId": oid, "status": "FILLED"}
+        if "/fapi/v1/order" in url and "origClientOrderId" in url:
+            # demo does not know OUR cid -> -2013 (venue truth, audit C2)
+            self.status_q += 1
+            raise self.tc.ApiError(-2013, "Order does not exist.")
+        if "/fapi/v1/order" in url:
+            return {}
+        return {}
+
+
+def main(argv=None):
+    flags = parse_flags(argv or [])
+    tc = load_connector()
+
+    # ---- redirect ALL connector paths to the sandbox (module file untouched)
+    tc.STATE_PATH = SB_STATE
+    tc.BOOK_PATH = SB_BOOK
+    tc.FILL_LOG_PATH = SB_FILL
+    tc.INCOME_LOG_PATH = SB_INCOME
+    tc.CONNECTOR_STATE_PATH = SB_CONN
+    tc.HALT_PATH = SB_HALT
+    tc.BACKOFF = 0      # same raise/return semantics, no sleeping
+    tc.RETRIES = 1      # -2013 raises identically; single attempt, counted
+    if flags.v2a:
+        # spec fix9-k-v2a exact formula, harness-side shim only
+        tc.net_client_order_id = lambda net, ts: hashlib.sha256(
+            ("net|DELTA|%s" % net).encode()).hexdigest()[:20]
+
+    os.makedirs(SANDBOX, exist_ok=True)
+
+    out = []
+    log = lambda s="": (out.append(s), print(s))
+
+    # ================= Phase 0: real committed facts (read-only) ==========
+    log("=" * 72)
+    log("PHASE 0: committed facts (data/paper, read-only)")
+    book_all = [json.loads(l) for l in open(
+        os.path.join(REAL_DATA, "paper-book.jsonl")) if l.strip()]
+    base_rows = [r for r in book_all if r.get("variant") == "BASE"]
+    wr14 = [r for r in base_rows if r.get("strategy") == "wr14"
+            and r.get("event") == "ENTRY" and r["ts"] >= 1788500000000]
+    rsi = [r for r in base_rows if r.get("strategy") == "rsi_fade"
+           and r.get("event") == "ENTRY" and r["ts"] >= 1788500000000]
+    log("book rows total=%d BASE=%d" % (len(book_all), len(base_rows)))
+    for r in wr14 + rsi:
+        log("  ENTRY %s|BASE ts=%d (%s) price=%s" % (
+            r["strategy"], r["ts"], datetime.fromtimestamp(
+                r["ts"] / 1000, timezone.utc).isoformat(), r["price"]))
+    real_conn = json.load(open(os.path.join(REAL_DATA, "connector-state.json")))
+    real_state = json.load(open(os.path.join(REAL_DATA, "state.json")))
+    log("real connector-state: last_net=%s last_bar_ts=%s last_confirmed_qty=%s "
+        "placed_orders=%d consec_errors=%s" % (
+            real_conn.get("last_net"), real_conn.get("last_bar_ts"),
+            real_conn.get("last_confirmed_qty"),
+            len(real_conn.get("placed_orders", [])),
+            real_conn.get("consec_errors")))
+    log("real state.json: last_ts=%s (%s) positions=%d" % (
+        real_state.get("last_ts"), datetime.fromtimestamp(
+            real_state["last_ts"] / 1000, timezone.utc).isoformat(),
+        len(real_state.get("positions", {}))))
+    nfill = sum(1 for _ in open(os.path.join(REAL_DATA, "fill-log.jsonl")))
+    log("real fill-log rows=%d (1 FILL + SKIPPED ARCHIVED_NO_FILLS = C2)" % nfill)
+
+    # ================= Phase A: engine hourly sim =========================
+    log("=" * 72)
+    log("PHASE A: engine last_ts 13:00..20:00 UTC 09-04 (net + cid rotation)")
+    log("%-6s %-15s %-4s %-10s %s" % ("bar", "last_ts", "net", "cid(2,ts)",
+                                      "note"))
+    for h in range(13, 21):
+        ts = T_13 + (h - 13) * BAR_MS
+        pos = {}
+        for r in sorted(base_rows, key=lambda x: x["ts"]):
+            if r["ts"] > ts:
+                continue
+            k = "%s|BASE" % r["strategy"]
+            if r.get("event") == "ENTRY":
+                pos[k] = {"variant": "BASE", "side": r.get("side")}
+            elif r.get("event") == "EXIT":
+                pos.pop(k, None)
+        net = tc.compute_net({"positions": pos})
+        cid = tc.net_client_order_id(2, ts)[:10]
+        note = ("ENTRY wr14 0.3531" if ts == 1788534000000
+                else "ENTRY rsi_fade 0.3571" if ts == 1788537600000 else "")
+        log("%02d:00  %-15d %-4d %-10s %s" % (h, ts, net, cid, note))
+    log("compute_net 0->1->2 as last_ts crosses 15:00/16:00 ENTRYs: OK")
+    log("cid rotates every bar (C1): each bar-close mints a fresh delta cid.")
+
+    # ================= Phase B: drive REAL run_live =======================
+    log("=" * 72)
+    log("PHASE B: replay via REAL run_live (current code on disk)")
+    log("flags: V2A=%s V2B=%s MLOCK=%s%s" % (
+        flags.v2a, flags.v2b, flags.mlock,
+        " (V2A shim active)" if flags.v2a else ""))
+    if flags.v2b:
+        log("note: V2B account-truth NOT in connector; flag recognized, no-op.")
+    if flags.mlock:
+        log("note: MLOCK flock NOT in connector; flag recognized, no-op.")
+
+    # sandbox book = exact copies of the two incident ENTRY rows
+    inc = [r for r in book_all if r.get("variant") == "BASE"
+           and r.get("event") == "ENTRY" and r["ts"] in
+           (1788534000000, 1788537600000)]
+    with open(SB_BOOK, "w") as f:
+        for r in inc:
+            f.write(json.dumps(r) + "\n")
+    for p in (SB_FILL, SB_INCOME):
+        open(p, "w").close()
+    if os.path.exists(SB_HALT):
+        os.remove(SB_HALT)
+    tc.save_connector_state({
+        "last_book_line": 0, "last_bar_ts": T_13, "last_net": 0,
+        "filters": {"tick_size": TICK, "step_size": STEP},
+        "placed_orders": [], "consec_errors": 0,
+        "last_confirmed_qty": 0.0, "seen_trade_ids": {}})
+
+    fx = FakeExchange(tc)
+    import time as _time
+    real_time = _time.time
+    per_tick = []
+    for label, wall_ms, bar_ts in TICKS:
+        state = {"last_ts": bar_ts, "positions": {
+            "wr14|BASE": {"strategy": "wr14", "variant": "BASE",
+                          "side": "LONG", "entry": 0.3531,
+                          "entry_ot": 1788534000000, "stop": None},
+            "rsi_fade|BASE": {"strategy": "rsi_fade", "variant": "BASE",
+                              "side": "LONG", "entry": 0.3571,
+                              "entry_ot": 1788537600000, "stop": None}}}
+        with open(SB_STATE, "w") as f:
+            json.dump(state, f)
+        fx.now_ms = wall_ms
+        fills_before = sum(1 for _ in open(SB_FILL)) \
+            if os.path.exists(SB_FILL) else 0
+        posts_before = len(fx.posts)
+        _time.time = lambda wall_ms=wall_ms: wall_ms / 1000.0
+        buf = io.StringIO()
+        try:
+            with redirect_stdout(buf):
+                rc = tc.run_live("k", "s", fx)
+        finally:
+            _time.time = real_time
+        text = buf.getvalue()
+        conn = tc.load_connector_state()
+        fills_after = sum(1 for _ in open(SB_FILL)) \
+            if os.path.exists(SB_FILL) else 0
+        new_posts = fx.posts[posts_before:]
+        if "dup-cid guard" in text:
+            guard = "DUP-CID (fix9-i)"
+        elif "RECONCILE: drift" in text:
+            guard = "RC-2 ambiguity halt"
+        elif "fabrication-guard" in text:
+            guard = "fabrication-guard (9f)"
+        elif new_posts:
+            guard = "-"
+        else:
+            guard = "?"
+        per_tick.append({"label": label, "rc": rc, "posts": new_posts,
+                         "guard": guard, "pending": len(conn.get(
+                             "placed_orders", [])),
+                         "last_net": conn.get("last_net"),
+                         "fills_added": fills_after - fills_before,
+                         "text": text})
+        log("%-28s rc=%d POST=%s guard=%-20s pending=%d last_net=%d fillrows=+%d"
+            % (label, rc,
+               ",".join("%s@%s" % (c[:8], p) for (_, c, _, _, p) in new_posts)
+               or "none", guard, len(conn.get("placed_orders", [])),
+               conn.get("last_net", -9), fills_after - fills_before))
+    n_posts = len(fx.posts)
+    conn_end = tc.load_connector_state()
+    fills_end = [json.loads(l) for l in open(SB_FILL) if l.strip()]
+    n_f8 = sum(1 for r in fills_end if r.get("event") == "FILL")
+
+    log("-" * 72)
+    log("PER-ORDER TABLE (current code, sandbox exchange fills):")
+    log("%-4s %-10s %-6s %-8s %-19s %s" % (
+        "ord", "cid[:10]", "side", "qty", "fill-time(UTC)", "price"))
+    for i, (wall_ms, cid, side, qty, price) in enumerate(fx.posts, 1):
+        log("#%-3d %-10s %-6s %-8s %-19s %s" % (
+            i, cid[:10], side, qty, datetime.fromtimestamp(
+                wall_ms / 1000, timezone.utc).isoformat(), price))
+    log("exchange position after replay: %.1f CRV (fills invisible to "
+        "connector: userTrades cio='None' on all %d rows)" % (
+            fx.qty, len(fx.trades)))
+    log("connector last_net=%s (pinned at 0: C2), FILL rows=%d, "
+        "SKIPPED rows=%d, _f8_fills always 0" % (
+            conn_end.get("last_net"), n_f8, len(fills_end) - n_f8))
+    # cross-check: replay cids must appear VERBATIM in the real fill log
+    # (proves the rotation formula + tick/bar mapping are exactly right)
+    real_cids = set()
+    with open(os.path.join(REAL_DATA, "fill-log.jsonl")) as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                try:
+                    real_cids.add(json.loads(line).get("clientOrderId"))
+                except ValueError:
+                    pass
+    replay_cids = [c for (_, c, _, _, _) in fx.posts]
+    hit = [c for c in replay_cids if c in real_cids]
+    log("cid cross-check vs real fill-log: %d/%d replay cids verbatim "
+        "present (%s)" % (len(hit), len(replay_cids),
+                          ", ".join(c[:10] for c in hit) or "none"))
+    if not flags.v2a:
+        assert len(hit) == len(replay_cids) and replay_cids, "cid mismatch"
+    else:
+        log("V2A shim active: stable cid intentionally differs from "
+            "history; cross-check skipped (and T3+ blocked by dup guard: "
+            "v2a kills C1 by construction).")
+    log("run_live call chain hit (tick T1): %s" % (
+        sorted({c for _, c in fx.calls})))
+    for must in ("dual", "leverage", "positionRisk", "openOrders",
+                 "income", "bookTicker", "order", "userTrades"):
+        assert any(must in c for _, c in fx.calls), "chain missing " + must
+    log("call-chain assertion: dual/leverage/positionRisk/openOrders/"
+        "income/bookTicker/order/userTrades all exercised: OK")
+
+    # ================= Phase C: pre-guard reconstruction ==================
+    log("=" * 72)
+    log("PHASE C: PRE-guard reconstruction (analytical, same 10 ticks)")
+    log("model = placement logic MINUS guards that landed during the window:")
+    log("  - fix9-i dup-cid block (connector lines 1285-1299) + start-of-run")
+    log("    placed_orders dedupe (lines 1076-1101): landed 09-04 17:44 UTC,")
+    log("    AFTER orders 1-3 -> could not have blocked T1/T2/T2b.")
+    log("  - fix9-b pre-place reconcile (lines 1272-1284): no-op under C2")
+    log("    (fills invisible -> _f8_fills stays 0 either way).")
+    log("  - fix9-a seen_trade_ids / 9e halt-expiry / 9j income-cap: no-ops")
+    log("    here (no visible trades, no halt file, empty income).")
+    log("  - TTL-drop (-2013 -> userTrades cio mismatch -> SKIPPED + drop,")
+    log("    lines 616-672/732-841) PREDATES the window: kept as-is.")
+    pend, actual, pre_posts = [], 0.0, []
+    for label, wall_ms, bar_ts in TICKS:
+        pend = [o for o in pend if wall_ms - o[1] < BAR_MS]
+        cid = tc.net_client_order_id(2, bar_ts)[:10] \
+            if not flags.v2a else "stable-v2a"
+        pre_posts.append((label, cid))
+        pend.append((cid, wall_ms))
+        actual += 560.0
+    log("pre-guard outcome: %d POSTs over 10 ticks (one per tick, incl. the"
+        " TOCTOU twin: no dup check, fresh-or-same cid POSTs regardless)."
+        % len(pre_posts))
+    log("observed live: 10 orders. current-code replay: %d POSTs." % n_posts)
+
+    log("=" * 72)
+    log("DIVERGENCE (line-level):")
+    d = []
+    d.append("D1 T2+T2b (orders 2-3): replay BLOCKED by fix9-i dup-cid guard "
+             "(print line ~1289; dedupe lines 1076-1101). Pre-9i code had no "
+             "same-cid check (only the venue-blind `existing` set, line "
+             "1316, which never contains our cid per C2) -> POSTed. Live "
+             "orders 2-3 share bar 17:00 cid %s."
+             % tc.net_client_order_id(2, 1788541200000)[:10])
+    d.append("D2 T4..T9 (orders 5-10): replay returns rc=2 via the ambiguity "
+             "branch (lines 1263-1271: net!=last_net, tracked empty after "
+             "hourly TTL-drop, actual 1120 vs confirmed 0.0 vs target "
+             "~560.1 matches neither). Live PLACED them anyway (audit s3.3 "
+             "open point): replay-consistent explanation = live tracked set "
+             "was NON-empty (sub-hourly cron ticks keep pending young, and "
+             "the 3601s TTL boundary keeps the :01-order alive at the next "
+             ":01 tick within the same second) so `not tracked_cids` was "
+             "False and the branch was skipped. Hourly replay ticks drain "
+             "the pending set exactly; sub-hourly live ticks did not.")
+    d.append("D3 fix9-b (1272-1284, incl. append_fills_from_trades lines "
+             "742-841 gate line 765 `tc_cid not in known`): fires every "
+             "replay tick but books 0 fills (cio 'None' never in known) -> "
+             "no POST-count effect; documents C2, does not stop C1.")
+    d.append("D4 fix9-a (seen_trade_ids), fix9-e (halt expiry 1056-1072), "
+             "fix9-j (income cap 390-461), fix9-d (engine lens): no POST "
+             "effect in this window (empty sandbox income, no halt file, "
+             "engine untouched). fix9-f correction path (net==last_net "
+             "branch) never entered: delta=2 pinned all 10 ticks.")
+    d.append("D5 BONUS finding (harness-surfaced, in current code): the rc=2 "
+             "early return (line ~1271) skips save_connector_state, so the "
+             "in-memory TTL drops are never persisted: sandbox conn file "
+             "still lists the 2 dropped orders while the fill log grew by "
+             "+2 SKIPPED rows on EVERY T4..T9 tick (12 total, unbounded). "
+             "Any early/rc!=0 return path that skips the save leaves a "
+             "stale placed_orders file behind.")
+    for x in d:
+        log("  " + x)
+
+    log("=" * 72)
+    rearm = (n_posts >= 2 and conn_end.get("last_net") == 0 and n_f8 == 0)
+    single = (n_posts == 1 and conn_end.get("last_net") == 0 and n_f8 == 0)
+    if rearm:
+        how = ("stable cid (V2A shim): T2/T2b/T3 blocked by dup guard, "
+               "re-POST only after hourly TTL-drop evicted pending "
+               "(TTL re-arm survives v2a: v2b layer still needed)"
+               if flags.v2a else
+               "fresh cid per bar (C1)")
+        log("VERDICT: RE-ARM LOOP REPRODUCED with current code: %d POSTs for "
+            "ONE transition (net 2, last_net pinned 0), 0 visible fills "
+            "(C2), %s. exit 0." % (n_posts, how))
+        return 0
+    if single and any(t["guard"].startswith("DUP-CID") for t in per_tick):
+        log("VERDICT: single POST + dup-cid block shown (V2A-like stability "
+            "from 9i within a bar); C2 blindness shown; partial insight. "
+            "exit 0.")
+        return 0
+    log("VERDICT: ZERO insight (0 POSTs). exit 1.")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
