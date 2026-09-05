@@ -25,10 +25,25 @@ What it does:
 
 Future fix flags (toggle via argv or env; harness-side only, module file
 is never modified):
-  --v2a / FIX9_K_V2A=1   stable transition cid shim (spec v2a formula)
+  --v2a / FIX9_K_V2A=1   stable transition cid shim (spec v2a formula).
+                         After v2a lands in the connector this shim is the
+                         same formula as native (kept so --v2a still passes).
+  --v2c / FIX9_K_V2C=1   use the connector-native stable cid (no shim) and
+                         run the r3 legacy-guard check against the real v2c
+                         path in run_live.
   --v2b / FIX9_K_V2B=1   account-truth completion (recognized; NO-OP until
                          the connector implements it -- reported as such)
   --mlock / FIX9_M_LOCK=1 connector flock (recognized; NO-OP -- reported)
+  default (no flags)     PRE-fix reproduction: forces the legacy rotating
+                         cid formula via harness shim, so the incident
+                         re-arm loop still demonstrates after v2a lands.
+
+Property checks (Phase D, run only in --v2a / --v2c modes):
+  r1 cid stability: same net across 5 simulated bar closes -> same cid.
+  r2 two consecutive runs, same net, different bar closes, EMPTY start ->
+     1 POST total (dup-cid guard holds across bars once v2a lands).
+  r3 fabricated legacy-format pending cid (old hash, same net) blocks the
+     new POST via the native v2c guard (--v2c mode).
 
 Acceptance (task b1): harness demonstrates the re-arm loop (multiple POSTs
 for one transition with C1/C2 failure modes) with a per-order table
@@ -105,6 +120,8 @@ def parse_flags(argv):
     p = argparse.ArgumentParser(description="replay harness flags")
     p.add_argument("--v2a", action="store_true",
                    default=os.environ.get("FIX9_K_V2A") == "1")
+    p.add_argument("--v2c", action="store_true",
+                   default=os.environ.get("FIX9_K_V2C") == "1")
     p.add_argument("--v2b", action="store_true",
                    default=os.environ.get("FIX9_K_V2B") == "1")
     p.add_argument("--mlock", action="store_true",
@@ -204,6 +221,16 @@ def main(argv=None):
         # spec fix9-k-v2a exact formula, harness-side shim only
         tc.net_client_order_id = lambda net, ts: hashlib.sha256(
             ("net|DELTA|%s" % net).encode()).hexdigest()[:20]
+    elif flags.v2c:
+        # v2c mode exercises the connector-native path (v2a landed, no
+        # shim) so r3 tests the real migration guard in run_live.
+        pass
+    else:
+        # PRE-fix reproduction: force the legacy rotating formula so the
+        # default mode keeps demonstrating the incident after v2a lands
+        # in the connector file.
+        tc.net_client_order_id = lambda net, ts: hashlib.sha256(
+            ("net|DELTA|%s|%s" % (net, ts)).encode()).hexdigest()[:20]
 
     os.makedirs(SANDBOX, exist_ok=True)
 
@@ -245,6 +272,7 @@ def main(argv=None):
     log("PHASE A: engine last_ts 13:00..20:00 UTC 09-04 (net + cid rotation)")
     log("%-6s %-15s %-4s %-10s %s" % ("bar", "last_ts", "net", "cid(2,ts)",
                                       "note"))
+    _phase_a_cids = []
     for h in range(13, 21):
         ts = T_13 + (h - 13) * BAR_MS
         pos = {}
@@ -258,18 +286,26 @@ def main(argv=None):
                 pos.pop(k, None)
         net = tc.compute_net({"positions": pos})
         cid = tc.net_client_order_id(2, ts)[:10]
+        _phase_a_cids.append(tc.net_client_order_id(2, ts))
         note = ("ENTRY wr14 0.3531" if ts == 1788534000000
                 else "ENTRY rsi_fade 0.3571" if ts == 1788537600000 else "")
         log("%02d:00  %-15d %-4d %-10s %s" % (h, ts, net, cid, note))
     log("compute_net 0->1->2 as last_ts crosses 15:00/16:00 ENTRYs: OK")
-    log("cid rotates every bar (C1): each bar-close mints a fresh delta cid.")
+    if flags.v2a or flags.v2c:
+        assert len(set(_phase_a_cids)) == 1, "r1: cid must be stable in v2a/v2c"
+        log("cid STABLE across bars (v2a): one cid for net 2 (C1 killed).")
+    else:
+        assert len(set(_phase_a_cids)) > 1, "legacy cid must rotate"
+        log("cid rotates every bar (C1): each bar-close mints a fresh delta cid.")
 
     # ================= Phase B: drive REAL run_live =======================
     log("=" * 72)
     log("PHASE B: replay via REAL run_live (current code on disk)")
-    log("flags: V2A=%s V2B=%s MLOCK=%s%s" % (
-        flags.v2a, flags.v2b, flags.mlock,
-        " (V2A shim active)" if flags.v2a else ""))
+    log("flags: V2A=%s V2C=%s V2B=%s MLOCK=%s%s" % (
+        flags.v2a, flags.v2c, flags.v2b, flags.mlock,
+        " (V2A shim active)" if flags.v2a else
+        (" (V2C native-guard mode)" if flags.v2c else
+         " (legacy-cid PRE-fix reproduction shim)")))
     if flags.v2b:
         log("note: V2B account-truth NOT in connector; flag recognized, no-op.")
     if flags.mlock:
@@ -378,10 +414,10 @@ def main(argv=None):
     log("cid cross-check vs real fill-log: %d/%d replay cids verbatim "
         "present (%s)" % (len(hit), len(replay_cids),
                           ", ".join(c[:10] for c in hit) or "none"))
-    if not flags.v2a:
+    if not flags.v2a and not flags.v2c:
         assert len(hit) == len(replay_cids) and replay_cids, "cid mismatch"
     else:
-        log("V2A shim active: stable cid intentionally differs from "
+        log("V2A/V2C active: stable cid intentionally differs from "
             "history; cross-check skipped (and T3+ blocked by dup guard: "
             "v2a kills C1 by construction).")
     log("run_live call chain hit (tick T1): %s" % (
@@ -409,7 +445,7 @@ def main(argv=None):
     for label, wall_ms, bar_ts in TICKS:
         pend = [o for o in pend if wall_ms - o[1] < BAR_MS]
         cid = tc.net_client_order_id(2, bar_ts)[:10] \
-            if not flags.v2a else "stable-v2a"
+            if not flags.v2a and not flags.v2c else "stable-v2a"
         pre_posts.append((label, cid))
         pend.append((cid, wall_ms))
         actual += 560.0
@@ -457,13 +493,112 @@ def main(argv=None):
         log("  " + x)
 
     log("=" * 72)
+    # ================= Phase D: r1/r2/r3 (v2a/v2c, spec task b2) ==========
+    if flags.v2a or flags.v2c:
+        log("PHASE D: r1/r2/r3 property checks (isolated sandbox ticks)")
+        d_fail = []
+
+        def _one_tick(bar_ts, wall_ms, fx):
+            _st = {"last_ts": bar_ts, "positions": {
+                "wr14|BASE": {"strategy": "wr14", "variant": "BASE",
+                              "side": "LONG", "entry": 0.3531,
+                              "entry_ot": 1788534000000, "stop": None},
+                "rsi_fade|BASE": {"strategy": "rsi_fade", "variant": "BASE",
+                                  "side": "LONG", "entry": 0.3571,
+                                  "entry_ot": 1788537600000, "stop": None}}}
+            with open(SB_STATE, "w") as f:
+                json.dump(_st, f)
+            fx.now_ms = wall_ms
+            _time.time = lambda wall_ms=wall_ms: wall_ms / 1000.0
+            _buf = io.StringIO()
+            try:
+                with redirect_stdout(_buf):
+                    _rc = tc.run_live("k", "s", fx)
+            finally:
+                _time.time = real_time
+            return _rc, _buf.getvalue()
+
+        def _fresh_conn(placed):
+            if os.path.exists(SB_HALT):
+                os.remove(SB_HALT)
+            for _p in (SB_FILL, SB_INCOME):
+                open(_p, "w").close()
+            tc.save_connector_state({
+                "last_book_line": 0, "last_bar_ts": T_13, "last_net": 0,
+                "filters": {"tick_size": TICK, "step_size": STEP},
+                "placed_orders": placed, "consec_errors": 0,
+                "last_confirmed_qty": 0.0, "seen_trade_ids": {}})
+
+        # r1: same net across 5 bar closes -> same cid
+        _r1 = [tc.net_client_order_id(2, T_13 + i * BAR_MS) for i in range(5)]
+        if len(set(_r1)) == 1:
+            log("r1 cid stability: PASS (net 2 x5 bars -> %s)" % _r1[0][:10])
+        else:
+            log("r1 cid stability: FAIL (%s)"
+                % ",".join(_c[:10] for _c in _r1))
+            d_fail.append("r1")
+
+        # r2: two consecutive runs, same net, different bars, EMPTY start
+        _fresh_conn([])
+        _fx2 = FakeExchange(tc)
+        _w0 = ms(18, 5, 0)
+        _one_tick(1788544800000, _w0, _fx2)
+        _one_tick(1788548400000, _w0 + 45000, _fx2)
+        if len(_fx2.posts) == 1:
+            log("r2 consecutive-run dup hold: PASS (1 POST across 2 bars)")
+        else:
+            log("r2 consecutive-run dup hold: FAIL (%d POSTs, want 1)"
+                % len(_fx2.posts))
+            d_fail.append("r2")
+
+        # r3: legacy-format pending cid (same net) blocks the new POST
+        if flags.v2c:
+            _bar3 = 1788544800000
+            _wall3 = ms(18, 5, 0)
+            _leg_state = hashlib.sha256(
+                ("net|DELTA|%s|%s" % (2, _bar3)).encode()).hexdigest()[:20]
+            _fresh_conn([{"clientOrderId": _leg_state,
+                          "placed_ts": _wall3 - 60000, "side": "BUY",
+                          "qty": 560.0, "price": MARK,
+                          "intended_price": MARK}])
+            _fx3a = FakeExchange(tc)
+            _, _t3a = _one_tick(_bar3, _wall3, _fx3a)
+            _r3a = (len(_fx3a.posts) == 0
+                    and "v2c: legacy pending cid" in _t3a)
+            _pts3 = _wall3 - 120000
+            _leg_pts = hashlib.sha256(
+                ("net|DELTA|%s|%s" % (2, _pts3)).encode()).hexdigest()[:20]
+            _fresh_conn([{"clientOrderId": _leg_pts, "placed_ts": _pts3,
+                          "side": "BUY", "qty": 560.0, "price": MARK,
+                          "intended_price": MARK}])
+            _fx3b = FakeExchange(tc)
+            _, _t3b = _one_tick(_bar3, _wall3, _fx3b)
+            _r3b = (len(_fx3b.posts) == 0
+                    and "v2c: legacy pending cid" in _t3b)
+            if _r3a and _r3b:
+                log("r3 legacy-guard block: PASS "
+                    "(state_ts + placed_ts variants, 0 POSTs)")
+            else:
+                log("r3 legacy-guard block: FAIL "
+                    "(state_ts=%s placed_ts=%s)"
+                    % ("ok" if _r3a else "BLOCK-MISS",
+                       "ok" if _r3b else "BLOCK-MISS"))
+                d_fail.append("r3")
+        if d_fail:
+            log("PHASE D VERDICT: FAIL (%s). exit 1." % ",".join(d_fail))
+            return 1
+        log("PHASE D VERDICT: all requested checks GREEN "
+            "(%s). continuing to window verdict."
+            % ("r1+r2+r3" if flags.v2c else "r1+r2"))
+
+    log("=" * 72)
     rearm = (n_posts >= 2 and conn_end.get("last_net") == 0 and n_f8 == 0)
     single = (n_posts == 1 and conn_end.get("last_net") == 0 and n_f8 == 0)
     if rearm:
         how = ("stable cid (V2A shim): T2/T2b/T3 blocked by dup guard, "
                "re-POST only after hourly TTL-drop evicted pending "
                "(TTL re-arm survives v2a: v2b layer still needed)"
-               if flags.v2a else
+               if flags.v2a or flags.v2c else
                "fresh cid per bar (C1)")
         log("VERDICT: RE-ARM LOOP REPRODUCED with current code: %d POSTs for "
             "ONE transition (net 2, last_net pinned 0), 0 visible fills "

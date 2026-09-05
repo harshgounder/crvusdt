@@ -251,7 +251,8 @@ def client_order_id(strategy, event, bar_open_ms):
 
 
 def net_client_order_id(net, state_last_ts):
-    raw = 'net|DELTA|%s|%s' % (net, state_last_ts)
+    'transition-level order id: stable within a net transition so the dup-cid guard can actually hold; venue mints its own exchange cid on POST (demo contract), this id is OUR lock key.'
+    raw = 'net|DELTA|%s' % net
     return hashlib.sha256(raw.encode()).hexdigest()[:20]
 
 
@@ -1298,62 +1299,106 @@ def run_live(key, secret, fetch=_fetch):
                 print('pre-place reconcile API error: %s' % exc)
             dup_cid_skip = True
     if delta != 0 and conn.get('_f8_fills', 0) == 0 and not dup_cid_skip:
-        price = find_trigger_price(read_book(), conn.get('last_bar_ts', 0))
-        source = 'book'
-        if price is None:
-            try:
-                price = get_mark_price(fetch)
-                source = 'premiumIndex'
-            except ApiError as exc:
-                print('mark API error: %s' % exc)
-                _bump_consec_errors(conn, key, secret, fetch)
-                price = None
-        if price is not None:
-            order = compute_delta_order(net, last_net, price,
-                                        filters['tick_size'], filters['step_size'])
-            if order:
-                order['clientOrderId'] = net_client_order_id(net, state.get('last_ts', 0))
-                existing = {o.get('clientOrderId') for o in orders}
-                if order['clientOrderId'] not in existing:
-                    intended_price = order['price']
-                    placed_price = intended_price
-                    clamped = False
+        # fix9-k-v2c: migration + defense-in-depth guard. Legacy pending cids
+        # used the old 'net|DELTA|<net>|<ts>' hash (unparseable: hashed), so
+        # detect by re-hashing candidate nets 0..20 with the OLD format, once
+        # with state_last_ts and once with each order's own placed_ts. Cheap
+        # gate: only run when no pending cid matches the NEW stable format.
+        _v2c_block = False
+        _pending_cids = {o.get('clientOrderId') for o in conn.get('placed_orders', [])}
+        if cid not in _pending_cids:
+            _state_ts = state.get('last_ts', 0)
+            for _o in conn.get('placed_orders', []):
+                _pcid = _o.get('clientOrderId')
+                if not _pcid:
+                    continue
+                try:
+                    _pts = _o.get('placed_ts', 0)
+                except (TypeError, ValueError):
+                    _pts = 0
+                for _n in range(0, 21):
                     try:
-                        book = get_book_ticker(fetch)
-                    except ApiError as exc:
-                        print('bookTicker API error: %s' % exc)
-                        book = None
-                    if book is not None:
-                        placed_price, clamped = clamp_gtx(
-                            order['side'], intended_price, book, filters['tick_size'])
-                        if placed_price <= 0:
-                            print('LIVE: computed price <= 0, placing nothing.')
-                            placed_price = None
-                    if placed_price is not None:
-                        if clamped:
-                            print('(clamped from %s to %s, reason: post-only guard)' % (
-                                format_price(intended_price, filters['tick_size']),
-                                format_price(placed_price, filters['tick_size'])))
-                        order['price'] = placed_price
-                        order['tick_size'] = filters['tick_size']
-                        order['step_size'] = filters['step_size']
-                        print('Placing delta order: %s %s @ %s (price source: %s)' % (
-                            order['side'], order['qty'], order['price'], source))
+                        _old_state = hashlib.sha256(
+                            ('net|DELTA|%s|%s' % (_n, _state_ts)).encode()).hexdigest()[:20]
+                    except (TypeError, ValueError):
+                        _old_state = None
+                    try:
+                        _old_placed = hashlib.sha256(
+                            ('net|DELTA|%s|%s' % (_n, _pts)).encode()).hexdigest()[:20]
+                    except (TypeError, ValueError):
+                        _old_placed = None
+                    if _n == net and (_pcid == _old_state or _pcid == _old_placed):
+                        print('v2c: legacy pending cid for same transition (net %s)' % net)
                         try:
-                            place_order(key, secret, order, fetch)
-                            conn['placed_orders'].append({
-                                'clientOrderId': order['clientOrderId'],
-                                'placed_ts': int(time.time() * 1000),
-                                'side': order['side'],
-                                'qty': order['qty'],
-                                'price': placed_price,
-                                'intended_price': intended_price,
-                            })
+                            for _ro in list(conn.get('placed_orders', [])):
+                                try:
+                                    get_order_status(key, secret, _ro['clientOrderId'], fetch)
+                                except ApiError:
+                                    pass
+                            append_fills_from_trades(conn, key, secret, fetch, cid)
                         except ApiError as exc:
-                            print('order API error: %s' % exc)
-                            rc = _save_error_state(conn, key, secret, fetch)
-                            if rc == 0:
-                                return 0
+                            print('pre-place reconcile API error: %s' % exc)
+                        _v2c_block = True
+                        break
+                if _v2c_block:
+                    break
+        if not _v2c_block:
+            price = find_trigger_price(read_book(), conn.get('last_bar_ts', 0))
+            source = 'book'
+            if price is None:
+                try:
+                    price = get_mark_price(fetch)
+                    source = 'premiumIndex'
+                except ApiError as exc:
+                    print('mark API error: %s' % exc)
+                    _bump_consec_errors(conn, key, secret, fetch)
+                    price = None
+            if price is not None:
+                order = compute_delta_order(net, last_net, price,
+                                            filters['tick_size'], filters['step_size'])
+                if order:
+                    order['clientOrderId'] = net_client_order_id(net, state.get('last_ts', 0))
+                    existing = {o.get('clientOrderId') for o in orders}
+                    if order['clientOrderId'] not in existing:
+                        intended_price = order['price']
+                        placed_price = intended_price
+                        clamped = False
+                        try:
+                            book = get_book_ticker(fetch)
+                        except ApiError as exc:
+                            print('bookTicker API error: %s' % exc)
+                            book = None
+                        if book is not None:
+                            placed_price, clamped = clamp_gtx(
+                                order['side'], intended_price, book, filters['tick_size'])
+                            if placed_price <= 0:
+                                print('LIVE: computed price <= 0, placing nothing.')
+                                placed_price = None
+                        if placed_price is not None:
+                            if clamped:
+                                print('(clamped from %s to %s, reason: post-only guard)' % (
+                                    format_price(intended_price, filters['tick_size']),
+                                    format_price(placed_price, filters['tick_size'])))
+                            order['price'] = placed_price
+                            order['tick_size'] = filters['tick_size']
+                            order['step_size'] = filters['step_size']
+                            print('Placing delta order: %s %s @ %s (price source: %s)' % (
+                                order['side'], order['qty'], order['price'], source))
+                            try:
+                                place_order(key, secret, order, fetch)
+                                conn['placed_orders'].append({
+                                    'clientOrderId': order['clientOrderId'],
+                                    'placed_ts': int(time.time() * 1000),
+                                    'side': order['side'],
+                                    'qty': order['qty'],
+                                    'price': placed_price,
+                                    'intended_price': intended_price,
+                                })
+                            except ApiError as exc:
+                                print('order API error: %s' % exc)
+                                rc = _save_error_state(conn, key, secret, fetch)
+                                if rc == 0:
+                                    return 0
     try:
         append_fills_from_trades(conn, key, secret, fetch, cid)
     except ApiError as exc:
