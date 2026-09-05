@@ -188,4 +188,3 @@ R6 two-lane interference: combined net accepted (one wallet);
    the 1h lane's exits can coincide with greens bar exits:
    delta = net difference, mirror handles; soak authorization
    extended to match EITHER book source.
-</content>
