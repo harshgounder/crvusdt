@@ -12,9 +12,13 @@
 ## 0. HONESTY GATE (non-negotiable math, unchanged)
 
 - Oracle bound (ORACLE-BOUND-FINDINGS.md): perfect-hindsight 15m
-  = +49.6%/DAY = ~0.345% net per bar WITH CLAIRVOYANCE. Real
-  strategies land ~2% of oracle. "Every bar green" is an
-  ASYMPTOTE, not this week's promise. What IS promised: every
+  = +49.6%/DAY. ERRATUM (r3b audit, 09-05): the ~0.345%/bar I
+  quoted divided by 144 (the 10-min example); 15m has 96 bars/day.
+  Correct: 0.5167% simple, 0.4205% geometric per bar WITH
+  CLAIRVOYANCE. The 0.3% tripwire stays (conservative: below the
+  true ceiling, fires early). Real strategies land ~2% of oracle.
+  "Every bar green" is an ASYMPTOTE, not this week's promise.
+  What IS promised: every
   bar gets a decision + result + logged reason + a measured
   green-rate the optimizer climbs.
 - Winnable share: 64.4% of 15m bars range >= 0.6%.
@@ -167,8 +171,23 @@ H6 Book pollution risk: draft said 'write to paper book'; greens
 
 G0 fetch (blocking) -> integrity acceptance
 G1 sim (uses G0) -> sanity vs known bounds (mean net/played bar
-   must be < oracle 0.345%; any family at/above = simulator bug,
-   investigate before believing)
+   must be < oracle ceiling 0.42%/bar geometric [0.3% tripwire
+   kept as conservative early-fire]; any family at/above =
+   simulator bug, investigate before believing)
+G1 FOLDED DECISIONS (r3b census audit, audit-r3b.md): P5
+   range/channel-breakout = PRIMARY core; P1/P2 conditional;
+   P3/P4/P6 = conditioners/features only (P3 standalone REJECT);
+   P7/P8 mandatory controls. Entry spec: gate on lagged 1m
+   realized-vol + UTC session + one lagged BTC-relative shock;
+   OI/premium/funding/taker-imbalance as interaction/veto;
+   FLAT permitted when predicted net < threshold. Cost lock:
+   ALL sims run 6/8/10 bps RT, denominators defined in report
+   headers (per played bar vs per bar; simple vs compounded).
+   Kill list (no relitigating without new tape): raw 15m OFI,
+   standalone oscillator sweeps, candlestick-as-signal,
+   completed-1m BTC-lead entries (57s lead - 60s bar = -3s),
+   naked funding/OI/UTC/liquidation rules, TP < 6 bps gross.
+   Old 14,408 looks QUARANTINED from greens DSR ledger.
 G2 walk-forward + ledger -> GREENS-FINDINGS.md + certified pick
    (or documented zero)
     |
