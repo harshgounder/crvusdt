@@ -1,11 +1,15 @@
 # GREENS-RESEARCH-WAVE-R3.md: briefs for the plan-hardening + policy-discovery wave
 
-> Status: WRITTEN, NOT FIRED. The parallel pool (367 keys, file
-> ~/Desktop/parallel spams) is 401-dead as of 2026-09-05 15:00 IST
-> (fresh probe: newest + spread sample, all HTTP 401 'Authentication
-> required', old keys included -> pool revoked at account level, not
-> quota). These briefs fire with mode=ultra8x the moment fresh keys
-> are dropped into the pool file. Launcher:
+> STATUS UPDATE 2026-09-05 ~16:50 IST: FIRED + ALL 7 LANDED,
+> committed (37cf2a9; fetcher scripts/fetch_wave_r3.py). The
+> "401-dead" report below was a WRONG-ENDPOINT probe artifact
+> (I tested /apps/search/v1beta; our launcher uses
+> https://api.parallel.ai/v1/tasks/runs with x-api-key): 5/5
+> newest keys alive on the correct endpoint. RETRACTED on record.
+> Audits: r3a PASS+NOTE, r3b PASS+NOTE (audit-r3a.md /
+> audit-r3b.md; verdicts folded into plan v2.1; r3b audit also
+> caught the 144-vs-96 oracle erratum in MY injected numbers);
+> r3c in flight, r3d-r3g queued one-at-a-time. Original text:
 > scripts/launch_wave.py pattern from /tmp/launch_crv_wave_r{1,2}.py
 > (copy into repo when firing; probe-lite gate + newest-first
 > rotation + session tags).
