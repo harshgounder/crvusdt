@@ -31,19 +31,27 @@ is never modified):
   --v2c / FIX9_K_V2C=1   use the connector-native stable cid (no shim) and
                          run the r3 legacy-guard check against the real v2c
                          path in run_live.
-  --v2b / FIX9_K_V2B=1   account-truth completion (recognized; NO-OP until
-                         the connector implements it -- reported as such)
+  --v2b / FIX9_K_V2B=1   account-truth completion (native v2b path in
+                         run_live; stable cid like v2a) + r4/r5/r6 checks
   --mlock / FIX9_M_LOCK=1 connector flock (recognized; NO-OP -- reported)
   default (no flags)     PRE-fix reproduction: forces the legacy rotating
                          cid formula via harness shim, so the incident
                          re-arm loop still demonstrates after v2a lands.
 
-Property checks (Phase D, run only in --v2a / --v2c modes):
+Property checks (Phase D, run in --v2a / --v2c / --v2b modes):
   r1 cid stability: same net across 5 simulated bar closes -> same cid.
   r2 two consecutive runs, same net, different bar closes, EMPTY start ->
      1 POST total (dup-cid guard holds across bars once v2a lands).
   r3 fabricated legacy-format pending cid (old hash, same net) blocks the
      new POST via the native v2c guard (--v2c mode).
+  r4 v2b: fills invisible (cio='None'), after the FIRST filled post the
+     next tick advances last_net via account truth; 0 additional POSTs
+     across 5 more ticks (v2b kills the TTL re-arm) (--v2b mode).
+  r5 v2b negative: actual_qty far from target (10x) -> no completion,
+     no advance, previous behavior kept (--v2b mode).
+  r6 D5: after an rc=2 early return the sandbox connector-state file
+     reflects the TTL drops (dropped orders absent) and SKIPPED rows stop
+     growing on subsequent ticks (--v2b mode).
 
 Acceptance (task b1): harness demonstrates the re-arm loop (multiple POSTs
 for one transition with C1/C2 failure modes) with a per-order table
@@ -217,8 +225,9 @@ def main(argv=None):
     tc.HALT_PATH = SB_HALT
     tc.BACKOFF = 0      # same raise/return semantics, no sleeping
     tc.RETRIES = 1      # -2013 raises identically; single attempt, counted
-    if flags.v2a:
+    if flags.v2a or flags.v2b:
         # spec fix9-k-v2a exact formula, harness-side shim only
+        # (--v2b rides the same stable cid; v2b itself is native in run_live)
         tc.net_client_order_id = lambda net, ts: hashlib.sha256(
             ("net|DELTA|%s" % net).encode()).hexdigest()[:20]
     elif flags.v2c:
@@ -291,8 +300,8 @@ def main(argv=None):
                 else "ENTRY rsi_fade 0.3571" if ts == 1788537600000 else "")
         log("%02d:00  %-15d %-4d %-10s %s" % (h, ts, net, cid, note))
     log("compute_net 0->1->2 as last_ts crosses 15:00/16:00 ENTRYs: OK")
-    if flags.v2a or flags.v2c:
-        assert len(set(_phase_a_cids)) == 1, "r1: cid must be stable in v2a/v2c"
+    if flags.v2a or flags.v2c or flags.v2b:
+        assert len(set(_phase_a_cids)) == 1, "r1: cid must be stable in v2a/v2c/v2b"
         log("cid STABLE across bars (v2a): one cid for net 2 (C1 killed).")
     else:
         assert len(set(_phase_a_cids)) > 1, "legacy cid must rotate"
@@ -304,10 +313,11 @@ def main(argv=None):
     log("flags: V2A=%s V2C=%s V2B=%s MLOCK=%s%s" % (
         flags.v2a, flags.v2c, flags.v2b, flags.mlock,
         " (V2A shim active)" if flags.v2a else
-        (" (V2C native-guard mode)" if flags.v2c else
-         " (legacy-cid PRE-fix reproduction shim)")))
+        (" (V2B native account-truth mode)" if flags.v2b else
+          (" (V2C native-guard mode)" if flags.v2c else
+           " (legacy-cid PRE-fix reproduction shim)"))))
     if flags.v2b:
-        log("note: V2B account-truth NOT in connector; flag recognized, no-op.")
+        log("note: V2B native account-truth path exercised (connector v2b).")
     if flags.mlock:
         log("note: MLOCK flock NOT in connector; flag recognized, no-op.")
 
@@ -358,7 +368,9 @@ def main(argv=None):
         fills_after = sum(1 for _ in open(SB_FILL)) \
             if os.path.exists(SB_FILL) else 0
         new_posts = fx.posts[posts_before:]
-        if "dup-cid guard" in text:
+        if "account-truth sync" in text:
+            guard = "V2B-ACCOUNT-TRUTH"
+        elif "dup-cid guard" in text:
             guard = "DUP-CID (fix9-i)"
         elif "RECONCILE: drift" in text:
             guard = "RC-2 ambiguity halt"
@@ -395,9 +407,12 @@ def main(argv=None):
     log("exchange position after replay: %.1f CRV (fills invisible to "
         "connector: userTrades cio='None' on all %d rows)" % (
             fx.qty, len(fx.trades)))
-    log("connector last_net=%s (pinned at 0: C2), FILL rows=%d, "
+    _ln = conn_end.get("last_net")
+    _ln_note = ("advanced to 2 via account truth: v2b kills TTL re-arm"
+                if _ln == 2 else "pinned at 0: C2")
+    log("connector last_net=%s (%s), FILL rows=%d, "
         "SKIPPED rows=%d, _f8_fills always 0" % (
-            conn_end.get("last_net"), n_f8, len(fills_end) - n_f8))
+            _ln, _ln_note, n_f8, len(fills_end) - n_f8))
     # cross-check: replay cids must appear VERBATIM in the real fill log
     # (proves the rotation formula + tick/bar mapping are exactly right)
     real_cids = set()
@@ -414,10 +429,10 @@ def main(argv=None):
     log("cid cross-check vs real fill-log: %d/%d replay cids verbatim "
         "present (%s)" % (len(hit), len(replay_cids),
                           ", ".join(c[:10] for c in hit) or "none"))
-    if not flags.v2a and not flags.v2c:
+    if not flags.v2a and not flags.v2c and not flags.v2b:
         assert len(hit) == len(replay_cids) and replay_cids, "cid mismatch"
     else:
-        log("V2A/V2C active: stable cid intentionally differs from "
+        log("V2A/V2B/V2C active: stable cid intentionally differs from "
             "history; cross-check skipped (and T3+ blocked by dup guard: "
             "v2a kills C1 by construction).")
     log("run_live call chain hit (tick T1): %s" % (
@@ -445,7 +460,7 @@ def main(argv=None):
     for label, wall_ms, bar_ts in TICKS:
         pend = [o for o in pend if wall_ms - o[1] < BAR_MS]
         cid = tc.net_client_order_id(2, bar_ts)[:10] \
-            if not flags.v2a and not flags.v2c else "stable-v2a"
+            if not flags.v2a and not flags.v2c and not flags.v2b else "stable-v2a"
         pre_posts.append((label, cid))
         pend.append((cid, wall_ms))
         actual += 560.0
@@ -482,20 +497,21 @@ def main(argv=None):
              "effect in this window (empty sandbox income, no halt file, "
              "engine untouched). fix9-f correction path (net==last_net "
              "branch) never entered: delta=2 pinned all 10 ticks.")
-    d.append("D5 BONUS finding (harness-surfaced, in current code): the rc=2 "
-             "early return (line ~1271) skips save_connector_state, so the "
+    d.append("D5 BONUS finding (harness-surfaced, PRE-b3 code): the rc=2 "
+             "early return skipped save_connector_state, so the "
              "in-memory TTL drops are never persisted: sandbox conn file "
              "still lists the 2 dropped orders while the fill log grew by "
              "+2 SKIPPED rows on EVERY T4..T9 tick (12 total, unbounded). "
              "Any early/rc!=0 return path that skips the save leaves a "
-             "stale placed_orders file behind.")
+             "stale placed_orders file behind. Fixed by D5 (save before "
+             "every rc!=0 return); r6 proves it.)")
     for x in d:
         log("  " + x)
 
     log("=" * 72)
-    # ================= Phase D: r1/r2/r3 (v2a/v2c, spec task b2) ==========
-    if flags.v2a or flags.v2c:
-        log("PHASE D: r1/r2/r3 property checks (isolated sandbox ticks)")
+    # ================= Phase D: r1/r2/r3 (v2a/v2c, spec task b2) + r4/r5/r6 (v2b, task b3) ==========
+    if flags.v2a or flags.v2c or flags.v2b:
+        log("PHASE D: r1/r2/r3/r4/r5/r6 property checks (isolated sandbox ticks)")
         d_fail = []
 
         def _one_tick(bar_ts, wall_ms, fx):
@@ -584,21 +600,111 @@ def main(argv=None):
                     % ("ok" if _r3a else "BLOCK-MISS",
                        "ok" if _r3b else "BLOCK-MISS"))
                 d_fail.append("r3")
+        if flags.v2b:
+            # r4 v2b: fills invisible, first filled post then account-truth
+            # advance; 0 extra POSTs over 5 more ticks (kills TTL re-arm)
+            _fresh_conn([])
+            _fx4 = FakeExchange(tc)
+            _bar4 = 1788544800000
+            _w4 = ms(18, 5, 0)
+            _rc4a, _t4a = _one_tick(_bar4, _w4, _fx4)
+            _n4_first = len(_fx4.posts)
+            _t4_texts = [_t4a]
+            for _i in range(5):
+                _rc4, _tx4 = _one_tick(
+                    _bar4 + (_i + 1) * BAR_MS,
+                    _w4 + (_i + 1) * BAR_MS + 60000, _fx4)
+                _t4_texts.append(_tx4)
+            _conn4 = tc.load_connector_state()
+            _sync4 = any("account-truth sync" in _x for _x in _t4_texts)
+            if _n4_first == 1 and len(_fx4.posts) == 1 \
+                    and _conn4.get("last_net") == 2 and _sync4:
+                log("r4 v2b account-truth advance: PASS "
+                    "(1 POST then last_net=2, 0 extra POSTs over 5 ticks)")
+            else:
+                log("r4 v2b account-truth advance: FAIL "
+                    "(first=%d total=%d last_net=%s sync=%s)"
+                    % (_n4_first, len(_fx4.posts),
+                       _conn4.get("last_net"), _sync4))
+                d_fail.append("r4")
+            # r5 v2b negative: actual far from target (10x) -> no
+            # completion, no advance, previous behavior kept
+            _fresh_conn([])
+            _fx5 = FakeExchange(tc)
+            _fx5.qty = 5600.0
+            _rc5, _t5 = _one_tick(1788544800000, ms(18, 5, 0), _fx5)
+            _conn5 = tc.load_connector_state()
+            if _rc5 == 2 and len(_fx5.posts) == 0 \
+                    and _conn5.get("last_net") == 0 \
+                    and "account-truth sync" not in _t5:
+                log("r5 v2b negative (far qty): PASS "
+                    "(no completion, no advance, rc=2 kept)")
+            else:
+                log("r5 v2b negative (far qty): FAIL "
+                    "(rc=%s posts=%d last_net=%s sync=%s)"
+                    % (_rc5, len(_fx5.posts), _conn5.get("last_net"),
+                       ("account-truth sync" in _t5)))
+                d_fail.append("r5")
+            # r6 D5: rc=2 early return persists TTL drops; SKIPPED stops growing
+            _bar6 = 1788548400000
+            _wall6 = ms(19, 5, 0)
+            _fresh_conn([
+                {"clientOrderId": "r6-old-1",
+                 "placed_ts": _wall6 - 2 * BAR_MS,
+                 "side": "BUY", "qty": 560.0, "price": MARK,
+                 "intended_price": MARK},
+                {"clientOrderId": "r6-old-2",
+                 "placed_ts": _wall6 - 2 * BAR_MS,
+                 "side": "BUY", "qty": 560.0, "price": MARK,
+                 "intended_price": MARK}])
+            _fx6 = FakeExchange(tc)
+            _fx6.qty = 1120.0
+            _rc6a, _t6a = _one_tick(_bar6, _wall6, _fx6)
+            _conn6a = tc.load_connector_state()
+            _fills6a = [json.loads(_l) for _l in open(SB_FILL)
+                        if _l.strip()]
+            _skip6a = sum(1 for _r in _fills6a
+                           if _r.get("event") == "SKIPPED")
+            _placed6a = [o.get("clientOrderId")
+                         for o in _conn6a.get("placed_orders", [])]
+            _rc6b, _t6b = _one_tick(_bar6, _wall6 + 60000, _fx6)
+            _conn6b = tc.load_connector_state()
+            _fills6b = [json.loads(_l) for _l in open(SB_FILL)
+                        if _l.strip()]
+            _skip6b = sum(1 for _r in _fills6b
+                           if _r.get("event") == "SKIPPED")
+            if _rc6a == 2 and _rc6b == 2 and len(_placed6a) == 0 \
+                    and len(_conn6b.get("placed_orders", [])) == 0 \
+                    and _skip6a == 2 and _skip6b == 2 \
+                    and "r6-old-1" not in _placed6a \
+                    and "r6-old-2" not in _placed6a:
+                log("r6 D5 early-return save: PASS "
+                    "(rc=2 persists drops, SKIPPED 2->2 no regrow)")
+            else:
+                log("r6 D5 early-return save: FAIL "
+                    "(rc=%s/%s placed=%s/%s skipped=%s/%s)"
+                    % (_rc6a, _rc6b, _placed6a,
+                       _conn6b.get("placed_orders", []), _skip6a, _skip6b))
+                d_fail.append("r6")
         if d_fail:
             log("PHASE D VERDICT: FAIL (%s). exit 1." % ",".join(d_fail))
             return 1
+        if flags.v2b:
+            _which = "r1+r2+r4+r5+r6" + ("+r3" if flags.v2c else "")
+        else:
+            _which = ("r1+r2+r3" if flags.v2c else "r1+r2")
         log("PHASE D VERDICT: all requested checks GREEN "
-            "(%s). continuing to window verdict."
-            % ("r1+r2+r3" if flags.v2c else "r1+r2"))
+            "(%s). continuing to window verdict." % _which)
 
     log("=" * 72)
     rearm = (n_posts >= 2 and conn_end.get("last_net") == 0 and n_f8 == 0)
     single = (n_posts == 1 and conn_end.get("last_net") == 0 and n_f8 == 0)
+    v2b_fixed = (n_posts == 1 and conn_end.get("last_net") == 2 and n_f8 == 0)
     if rearm:
-        how = ("stable cid (V2A shim): T2/T2b/T3 blocked by dup guard, "
-               "re-POST only after hourly TTL-drop evicted pending "
-               "(TTL re-arm survives v2a: v2b layer still needed)"
-               if flags.v2a or flags.v2c else
+        how = ("stable cid (V2A/V2B shim or V2C native): T2/T2b/T3 blocked "
+               "by dup guard, re-POST only after hourly TTL-drop evicted "
+               "pending (TTL re-arm survives v2a: v2b layer still needed)"
+               if flags.v2a or flags.v2c or flags.v2b else
                "fresh cid per bar (C1)")
         log("VERDICT: RE-ARM LOOP REPRODUCED with current code: %d POSTs for "
             "ONE transition (net 2, last_net pinned 0), 0 visible fills "
@@ -608,6 +714,11 @@ def main(argv=None):
         log("VERDICT: single POST + dup-cid block shown (V2A-like stability "
             "from 9i within a bar); C2 blindness shown; partial insight. "
             "exit 0.")
+        return 0
+    if v2b_fixed:
+        log("VERDICT: V2B FIXED with current code: 1 POST for ONE transition "
+            "(net 2), last_net advanced to 2 via account truth, 0 visible "
+            "fills (C2 blind but harmless: TTL re-arm dead). exit 0.")
         return 0
     log("VERDICT: ZERO insight (0 POSTs). exit 1.")
     return 1

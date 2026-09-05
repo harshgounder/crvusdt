@@ -216,14 +216,14 @@ def test_parse_args():
     check('--status = status', tc.parse_args(['--status']) == 'status')
 
 
-# 8. deterministic net clientOrderId
+# 8. deterministic net clientOrderId (stable per transition: same net -> same id across bars)
 def test_net_client_order_id():
     a = tc.net_client_order_id(1, 1788343200000)
     b = tc.net_client_order_id(1, 1788343200000)
     c = tc.net_client_order_id(1, 1788346800000)
     d = tc.net_client_order_id(2, 1788343200000)
     check('net id deterministic', a == b)
-    check('net id distinct per bar', a != c)
+    check('net id stable per transition', a == c)
     check('net id distinct per net', a != d)
     check('net id length 20', len(a) == 20)
 

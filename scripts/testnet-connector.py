@@ -38,6 +38,7 @@ BACKOFF = 2.0
 RECV_WINDOW = 10000
 DRIFT_LIMIT = 1.0
 BAR_MS = 3600000
+USD_TOL = 5.0  # price-drift-sensitive, covers ~5% adverse mark move on a single NOTIONAL leg
 # Pre-fetch display defaults only; real order math uses exchangeInfo values.
 DEFAULT_TICK_SIZE = 0.0001
 DEFAULT_STEP_SIZE = 0.1
@@ -1107,6 +1108,7 @@ def run_live(key, secret, fetch=_fetch):
         dual = get_dual_side(key, secret, fetch)
         if dual:
             print('ERROR: position mode is DUAL. Flip to ONE-WAY in the UI.')
+            save_connector_state(conn)
             return 1
         set_leverage(key, secret, fetch)
         pos = get_position(key, secret, fetch)
@@ -1118,6 +1120,7 @@ def run_live(key, secret, fetch=_fetch):
                     print('marginType endpoint quirk (-1102); cross confirmed via positionRisk')
                 else:
                     print('ERROR: account is ISOLATED on demo-fapi. Flip to CROSS in the UI.')
+                    save_connector_state(conn)
                     return 1
             elif exc.code != -4046:
                 raise
@@ -1125,6 +1128,7 @@ def run_live(key, secret, fetch=_fetch):
         filters = resolve_filters(conn, key, secret, fetch)
     except AuthError as exc:
         print('AUTH ERROR: %s' % exc)
+        save_connector_state(conn)
         return 7
     except ApiError as exc:
         print('API error: %s' % exc)
@@ -1158,6 +1162,7 @@ def run_live(key, secret, fetch=_fetch):
             mark_price = None
     if mark_price is None:
         print('LIVE: no mark price available.')
+        save_connector_state(conn)
         return 1
     expected_net_qty = net * NOTIONAL / mark_price
     cid = net_client_order_id(net, state.get('last_ts', 0))
@@ -1181,6 +1186,7 @@ def run_live(key, secret, fetch=_fetch):
     # position matches NEITHER the confirmed baseline NOR the target, it is
     # genuinely ambiguous and the operator must decide (rc 2).
     tracked_cids = {o.get('clientOrderId') for o in conn.get('placed_orders', [])}
+    v2b_synced = False
     if net == last_net:
         drift = actual_qty - expected_net_qty
         corr_qty = floor_step(abs(drift), filters['step_size'])
@@ -1202,6 +1208,7 @@ def run_live(key, secret, fetch=_fetch):
                 if abs(implied) > abs_expected + step + 1e-9 or corr_qty > abs_expected + step + 1e-9:
                     write_halt('fabrication-guard')
                     print('HALT: fabrication-guard (correction would create unintended exposure).')
+                    save_connector_state(conn)
                     return 2
             price = find_trigger_price(read_book(), conn.get('last_bar_ts', 0))
             corr_source = 'book'
@@ -1262,15 +1269,42 @@ def run_live(key, secret, fetch=_fetch):
                             return 0
         # last_net unchanged in this branch; delta == 0 makes end advance a no-op
     else:
-        old_base = conn.get('last_confirmed_qty')
-        if old_base is None:
-            old_base = last_net * NOTIONAL / mark_price
-        matches_confirmed = abs(actual_qty - old_base) <= DRIFT_LIMIT
-        matches_target = abs(actual_qty - expected_net_qty) <= DRIFT_LIMIT
-        if not matches_confirmed and not matches_target and not tracked_cids:
-            print('RECONCILE: drift > 1 CRV, operator decides. No auto-fix.')
-            return 2
-    if delta != 0 and conn.get('placed_orders'):
+        # fix9-k-v2b: account-truth transition completion. If the account
+        # already holds the target, the transition IS done; a blind fill
+        # camera cannot undo that. Fires even when fills are invisible.
+        _exp_qty = 0.0
+        for _k, _p in state.get('positions', {}).items():
+            if _p.get('variant') != 'BASE':
+                continue
+            _side = _p.get('side')
+            if _side not in ('LONG', 'SHORT'):
+                continue
+            _ep = _p.get('entry', _p.get('entry_price', _p.get('entryPrice')))
+            try:
+                _epf = float(_ep)
+            except (TypeError, ValueError):
+                _epf = 0.0
+            if not _epf:
+                print('v2b: missing entry price for %s, skipping leg' % _k)
+                continue
+            _exp_qty += NOTIONAL / _epf if _side == 'LONG' else -NOTIONAL / _epf
+        _usd_gap = abs(actual_qty * mark_price - net * NOTIONAL)
+        if _usd_gap <= USD_TOL:
+            conn['last_net'] = net
+            conn['last_confirmed_qty'] = actual_qty
+            print('account-truth sync: transition complete without fill visibility (gap %.2f USD <= TOL %.2f)' % (_usd_gap, USD_TOL))
+            v2b_synced = True
+        else:
+            old_base = conn.get('last_confirmed_qty')
+            if old_base is None:
+                old_base = last_net * NOTIONAL / mark_price
+            matches_confirmed = abs(actual_qty - old_base) <= DRIFT_LIMIT
+            matches_target = abs(actual_qty - expected_net_qty) <= DRIFT_LIMIT
+            if not matches_confirmed and not matches_target and not tracked_cids:
+                print('RECONCILE: drift > 1 CRV, operator decides. No auto-fix.')
+                save_connector_state(conn)
+                return 2
+    if delta != 0 and conn.get('placed_orders') and not v2b_synced:
         # fix9-b: reconcile before any new delta. A fill may land within
         # TTL while placed_orders still tracks the cid; book it first so
         # the placement branch below sees _f8_fills and skips the second POST.
@@ -1284,7 +1318,7 @@ def run_live(key, secret, fetch=_fetch):
         except ApiError as exc:
             print('pre-place reconcile API error: %s' % exc)
     dup_cid_skip = False
-    if delta != 0:
+    if delta != 0 and not v2b_synced:
         _pending = {o.get('clientOrderId') for o in conn.get('placed_orders', [])}
         if cid in _pending:
             print('dup-cid guard: %s already pending, reconciling instead' % cid)
@@ -1298,7 +1332,7 @@ def run_live(key, secret, fetch=_fetch):
             except ApiError as exc:
                 print('pre-place reconcile API error: %s' % exc)
             dup_cid_skip = True
-    if delta != 0 and conn.get('_f8_fills', 0) == 0 and not dup_cid_skip:
+    if delta != 0 and conn.get('_f8_fills', 0) == 0 and not dup_cid_skip and not v2b_synced:
         # fix9-k-v2c: migration + defense-in-depth guard. Legacy pending cids
         # used the old 'net|DELTA|<net>|<ts>' hash (unparseable: hashed), so
         # detect by re-hashing candidate nets 0..20 with the OLD format, once
@@ -1327,7 +1361,14 @@ def run_live(key, secret, fetch=_fetch):
                             ('net|DELTA|%s|%s' % (_n, _pts)).encode()).hexdigest()[:20]
                     except (TypeError, ValueError):
                         _old_placed = None
-                    if _n == net and (_pcid == _old_state or _pcid == _old_placed):
+                    try:
+                        # covers a legacy pending order minted on the PREVIOUS bar after state.last_ts advanced
+                        _pts_floor = _pts // 3600000 * 3600000
+                        _old_floored = hashlib.sha256(
+                            ('net|DELTA|%s|%s' % (_n, _pts_floor)).encode()).hexdigest()[:20]
+                    except (TypeError, ValueError):
+                        _old_floored = None
+                    if _n == net and (_pcid == _old_state or _pcid == _old_placed or _pcid == _old_floored):
                         print('v2c: legacy pending cid for same transition (net %s)' % net)
                         try:
                             for _ro in list(conn.get('placed_orders', [])):
@@ -1411,7 +1452,7 @@ def run_live(key, secret, fetch=_fetch):
         _bump_consec_errors(conn, key, secret, fetch)
     conn['consec_errors'] = 0
     fills_for_cid = conn.get('_f8_fills', 0)
-    if delta == 0 or fills_for_cid >= 1:
+    if delta == 0 or fills_for_cid >= 1 or v2b_synced:
         conn['last_net'] = net
         conn['last_bar_ts'] = state.get('last_ts', 0)
         conn['last_book_line'] = len(read_book())
