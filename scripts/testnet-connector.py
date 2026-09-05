@@ -26,6 +26,7 @@ FILL_LOG_PATH = os.path.join(DATA_DIR, 'fill-log.jsonl')
 INCOME_LOG_PATH = os.path.join(DATA_DIR, 'income.jsonl')
 CONNECTOR_STATE_PATH = os.path.join(DATA_DIR, 'connector-state.json')
 HALT_PATH = os.path.join(DATA_DIR, 'halt.json')
+OPERATOR_CLEAR_PATH = os.path.join(DATA_DIR, 'operator-clear')
 ENV_PATH = os.path.join(REPO_DIR, '.env')
 
 BASE_URL = 'https://demo-fapi.binance.com'
@@ -290,9 +291,95 @@ def write_halt(reason, path=None):
     now_ts = int(time.time() * 1000)
     mid = now_ts - now_ts % 86400000 + 86400000
     payload = {'halted_until': mid, 'reason': reason}
+    # fix9-n: error-class halts require an operator clear before any
+    # auto-resume. Any reason containing 'API error' (including the
+    # '3 consecutive API errors' stopper) gets the flag automatically.
+    if 'API error' in str(reason):
+        payload['require_operator_clear'] = True
+    else:
+        # Preserve a pre-existing flag (e.g. operator-extended halt file):
+        # non-error reasons keep auto-expire unless the file already
+        # carried the flag.
+        try:
+            prev = load_halt(path)
+        except Exception:
+            prev = None
+        if prev and prev.get('require_operator_clear'):
+            payload['require_operator_clear'] = True
     with open(path, 'w') as f:
         json.dump(payload, f)
     return payload
+
+
+def _operator_clear_path(halt_path=None):
+    # fix9-n: the operator-clear file lives next to the EFFECTIVE halt
+    # file (module global HALT_PATH, which tests / the replay harness
+    # re-point at sandbox files) so sandboxed runs gate on sandbox
+    # files, never data/paper. Live default resolves to
+    # data/paper/operator-clear.
+    try:
+        base = halt_path or HALT_PATH
+    except NameError:
+        base = None
+    if not base:
+        return OPERATOR_CLEAR_PATH
+    d = os.path.dirname(base)
+    if not d:
+        return OPERATOR_CLEAR_PATH
+    return os.path.join(d, 'operator-clear')
+
+
+def _print_halt_dry_report(key, secret, fetch):
+    # fix9-n reconciliation dry-report for an expired API-error halt with
+    # no operator clear. READ-ONLY: book net is local, actual qty + mark
+    # come from one cheap positionRisk probe (bookTicker mid fallback).
+    # Never places or cancels orders; callers return rc=0 right after.
+    try:
+        net = compute_net(load_state())
+    except Exception:
+        net = 0
+    actual_qty = None
+    mark = None
+    mark_src = 'positionRisk'
+    try:
+        pos = get_position(key, secret, fetch)
+    except Exception as exc:
+        print('dry-report probe: positionRisk unavailable (%s).' % exc)
+        pos = None
+    if pos:
+        try:
+            actual_qty = float(pos.get('positionAmt', 0))
+        except (TypeError, ValueError):
+            actual_qty = None
+        try:
+            mp = pos.get('markPrice')
+            mark = float(mp) if mp else None
+        except (TypeError, ValueError):
+            mark = None
+    if mark is None:
+        try:
+            bt = get_book_ticker(fetch)
+            if bt:
+                mark = (bt['bid'] + bt['ask']) / 2.0
+                mark_src = 'bookTicker mid'
+        except Exception:
+            mark = None
+    expected_usd = net * NOTIONAL
+    print('HALTED (operator clear required): API-error halt expired, no auto-resume.')
+    print('RECONCILIATION DRY-REPORT (no orders placed):')
+    print('book net: %+d (engine state)' % net)
+    if actual_qty is not None and mark is not None:
+        actual_usd = actual_qty * mark
+        drift_usd = actual_usd - expected_usd
+        print('actual qty: %.4f CRV (positionRisk)' % actual_qty)
+        print('mark: %.4f (%s)' % (mark, mark_src))
+        print('expected USD: %.2f (net*NOTIONAL %d*%.1f)' % (expected_usd, net, NOTIONAL))
+        print('drift USD: %.2f (actual*mark - expected)' % drift_usd)
+    else:
+        print('actual qty: unknown (positionRisk probe failed)')
+        print('expected USD: %.2f (net*NOTIONAL %d*%.1f)' % (expected_usd, net, NOTIONAL))
+        print('drift USD: unknown (no mark price)')
+    print('operator-clear required: touch %s to resume' % _operator_clear_path())
 
 
 # ---------------------------------------------------------------------------
@@ -1125,7 +1212,32 @@ def _run_live_impl(key, secret, fetch=_fetch):
             halted_until = int(halt.get('halted_until', 0))
         except (TypeError, ValueError):
             halted_until = 0
-        if halted_until and int(time.time() * 1000) >= halted_until:
+        now_ms = int(time.time() * 1000)
+        expired = bool(halted_until) and now_ms >= halted_until
+        # fix9-n: error-class halts (require_operator_clear) never
+        # auto-resume. The operator must touch the operator-clear file;
+        # the clear is consumed (deleted) and the halt dropped only then.
+        if halt.get('require_operator_clear'):
+            clear_path = _operator_clear_path()
+            if os.path.exists(clear_path):
+                try:
+                    os.remove(clear_path)
+                except OSError:
+                    pass
+                try:
+                    if os.path.exists(HALT_PATH):
+                        os.remove(HALT_PATH)
+                except OSError:
+                    pass
+                print('operator clear accepted: resuming')
+                halt = None
+            elif not expired:
+                print('HALTED: %s' % halt.get('reason'))
+                return 0
+            else:
+                _print_halt_dry_report(key, secret, fetch)
+                return 0
+        elif expired:
             try:
                 if os.path.exists(HALT_PATH):
                     os.remove(HALT_PATH)
