@@ -1,0 +1,191 @@
+# GREENS-15M-PLAN.md: trade every 15-minute candle (user directive 2026-09-05, hardened v2)
+
+> Directive (verbatim intent): "trade at the start of each 15 min
+> candle and close before or forcefully when the candle closes,
+> see what went right or wrong and why, optimize over thousands..
+> hundreds of thousands of iterations". PART 9 idea, now PRIMARY
+> mode. Period stays a parameter (15m chosen today).
+> v1 draft had 6 real holes; this v2 is the stress-tested version.
+> Hole list in section 6 (what v1 got wrong, so the fixes are
+> auditable).
+
+## 0. HONESTY GATE (non-negotiable math, unchanged)
+
+- Oracle bound (ORACLE-BOUND-FINDINGS.md): perfect-hindsight 15m
+  = +49.6%/DAY = ~0.345% net per bar WITH CLAIRVOYANCE. Real
+  strategies land ~2% of oracle. "Every bar green" is an
+  ASYMPTOTE, not this week's promise. What IS promised: every
+  bar gets a decision + result + logged reason + a measured
+  green-rate the optimizer climbs.
+- Winnable share: 64.4% of 15m bars range >= 0.6%.
+- Cost floor per played bar: 2 x (0.02% taker + 0.01% slip) =
+  0.06% modeled (worst-observed demo commission 0.02% side,
+  V4 fee finding; demo rates are inconsistent, model the worst).
+- Demo fills cannot certify maker behavior: simulator reports
+  BOTH lenses always (taker-now vs maker-if-enforced).
+
+## 1. TIMING ARCHITECTURE (the hole #1 fix: bar-aligned ticks)
+
+Draft said "1m tick + 60s entry window". Wrong on demo reality:
+10x error exposure, retry storms, shifted-bar semantics. v2:
+- cron stays EVERY-MINUTE ('* * * * *') but paper-tick.sh gains
+  a schedule guard: at minutes 0,15,30,45 sleep ~12s (bar settle)
+  then run FULL tick (engine + connector); all other minutes exit
+  silently with ZERO api calls. So: no private-call storm, no
+  extra error class, existing consec-error/halt semantics
+  untouched (only quarter ticks can error).
+- Quarter tick sequence (e.g. 00:15:12):
+  1. fetch last 3 x 15m klines (public): closed bar N (true OHLC),
+     live bar N+1 (its open = the TRUE bar-open price)
+  2. engine writes greens ENTRY row at bar N+1's true open with
+     the decided side (no modeled next-open guess: the open IS
+     known, we are 12s into the bar)
+  3. connector same process: net changed -> BUY immediately:
+     actual fill ~00:15:13 vs booked open 00:15:00 = seconds,
+     logged as slip
+  4. next quarter (00:30:12): EXIT row at bar N+1's TRUE close;
+     connector SELLs: hold = 00:15:13 -> 00:30:13 ~= exactly one
+     bar. THE BOOK IS THE BAR. No 5-min-shift lie.
+- Entry POST failure (rc!=0 / no fill by TTL): entry dies with
+  the bar (bar-scoped TTL, section 2), engine next tick sees the
+  cell open-with-no-fill state and writes 'MISSED' (section 4):
+  NO entry retries. A late entry is a different trade than the
+  bar's open: refused by policy.
+- Exit POST failure: exit IS retried (next minute's guarded
+  tick re-POSTs: transition cid net->0 is stable, dup-guard
+  passes only when pending empty): being flat is always safe,
+  being late-but-eventually-flat beats staying long forever.
+  Exit retry asymmetry is deliberate and documented.
+
+## 2. CONNECTOR CHANGES (minimal, G3)
+
+- per-order 'ttl_ms' field: greens transitions carry
+  ttl = ms-to-bar-close (from live bar's next close ts); 1h
+  lane keeps 3600s default. process_ttl reads per-order ttl.
+  (The global 3600s TTL is exactly what armed the incident
+  re-arm at hourly cadence; sub-bar TTL bounds the blast radius
+  to ONE bar even if every other layer fails.)
+- stable transition cid, account-truth sync, camera, flock,
+  tick-log, operator-clear: UNCHANGED, they already hold. The
+  exit retry rides the same guards.
+- net combination: greens cell lives in state.json positions as
+  'greens15m|BASE' -> existing compute_net includes it. 1h lane
+  cells untouched. When both open: net = 2 = $200 combined
+  target. Accepted: one wallet, one truth chain (two writers to
+  positionRisk is the incident's original sin, never repeat).
+
+## 3. DATA + SIMULATOR (G0 + G1)
+
+G0 scripts/greens-fetch.py: pull BOTH 15m AND 1m klines, 400d,
+openTime-anchored, integrity-gated (OHLC sane, ts%900000==0 for
+15m, gap count 0, 1m->15m resample cross-check must be ~100%:
+closes the A-DATA/F19 re-pull debt for these TFs). 1m is MANDATORY
+(hole #2): TP-hit reconstruction at 1m resolution kills the
+OHLC path-ambiguity lie (did TP hit before the reversal? high/
+low cannot say; the 1m sequence can, with only within-minute
+ambiguity, resolved PESSIMISTICALLY).
+G1 scripts/greens-sim.py: policy decide(ctx)->side (+tp_frac
+grid). Families P1-P8 (momentum, reversal, RSI-15 fade, SMA20
+carry, range-breakout, vwap-dev, random control, flat control).
+Per bar: entry open, TP if the 1m path crosses it (pessimistic
+tie-break), force close at close, costs per section 0, funding
+flagged on bars whose hold crosses an 8h boundary (~3 bars/480:
+negligible, still modeled).
+Metrics: green-rate (played-only), play-rate, mean net/played
+bar, worst bar, longest red streak, PnL/day at $100, ALL vs the
+0.06% fee floor. Vectorized: 38,400 bars in < 2 min.
+
+## 4. PER-BAR RESULT LOG (what went right/wrong, AS DATA)
+
+greens-bar-log.jsonl, one row per 15m bar (live G3 + sim G1
+identical schema so live-vs-model is directly comparable):
+{bar_ts, call, side|none, tp_frac, booked_open, booked_close,
+entry_fill, exit_fill, exit_kind: TP|FORCE|MISSED|NO_TRADE|
+FLAT_CALL, green (net>0 after costs), net_pct, fees_pct,
+slip_bps, mfe_pct, mae_pct (from 1m path), reason_tag:
+wrong-dir | right-no-move | tp-too-far | tp-too-close |
+entry-missed | data-gap | no-signal}
+Weekly aggregate (G4): green-rate trend + reason-mix shift =
+the optimizer's feedback target. 'FLAT_CALL' bars are NOT
+counted green or red: play-rate is the honesty dial (a lane can
+fake a 90% green-rate by playing 5 bars/day).
+
+## 5. OPTIMIZER + PROMOTION (G2), trial ledger at birth
+
+- 11-fold expanding walk-forward on the 400d; next-open lens
+  MANDATORY (the wr14 lesson: same-bar-close = LOOKAHEAD);
+  per family x TP grid 0.1..1.0 ATR-frac.
+- PROMOTION BAR (r1 gate, unchanged): >=10/11 folds positive
+  (sign), t > 2.228 (10 df), plateau (neighbors within 20%),
+  PBO-style fold embarrassment <= 5%.
+- TRIAL LEDGER (closes the 14,408-opportunities sin for this
+  lane at birth): every param set ever tried ->
+  research/greens-trials.jsonl {ts, family, params, fold,
+  metrics-hash}; DSR/SPA become computable for greens results.
+- Rejection is a VALID outcome: G2 may certify ZERO families;
+  then G3 does not happen and the honest finding is 'no
+  fee-beating 15m policy in these 400d' (still data, still
+  logged).
+
+## 6. WHAT v1 DRAFT GOT WRONG (audit trail of the plan itself)
+
+H1 1m-tick storm: draft cadence multiplied error exposure and
+  retry classes; replaced by quarter-aligned guarded ticks.
+H2 TP path ambiguity: draft sim'd TP off bar high/low (a lie);
+  fixed: 1m-reconstructed paths, pessimistic tie-break.
+H3 Entry/exit retry asymmetry: draft's 'exit retries, entry
+  skips' was implicit; now explicit policy (late entry = wrong
+  trade, late exit = eventually right).
+H4 Shifted-bar semantics: draft +5min cron would hold 00:20->
+  00:35 (not the candle); fixed: in-script settle-sleep at
+  quarter marks, hold = bar to the second.
+H5 Global TTL: draft kept 3600s pending window; sub-bar TTL now
+  per-order (blast radius = 1 bar even in total-guard-failure).
+H6 Book pollution risk: draft said 'write to paper book'; greens
+  rows go to state.json cell + own bar-log only; the 1h
+  paper-book stats stay clean.
+
+## 7. PHASES + GATES (execution order)
+
+G0 fetch (blocking) -> integrity acceptance
+G1 sim (uses G0) -> sanity vs known bounds (mean net/played bar
+   must be < oracle 0.345%; any family at/above = simulator bug,
+   investigate before believing)
+G2 walk-forward + ledger -> GREENS-FINDINGS.md + certified pick
+   (or documented zero)
+    |
+  USER LETTER GATE: family + tp setting + GO for live
+    v
+G3 cutover: engine live lane, bar-log, soak-greens auth source
+   ($100 cell, quarter ticks)
+G4 nightly re-sweep cron (versioned param updates, never
+   silent), weekly reason-mix report.
+
+## 8. TOGGLES + MANUAL ACTIONS
+
+- flipped already (no permission needed): none new today.
+- G0-G2 = pure research/code on this box, running TONIGHT on GO.
+- G3 = family letter + explicit GO from you.
+- YOURS (manual): keep the laptop awake + plugged tonight and
+  each soak night (suspend = missed bars, logged MISSED, plus
+  a live position held through sleep until the next tick exits
+  it: awake is the whole point).
+- Later, separate: E-track (real venue, KYC, maker-fee probe,
+  trial-ledger rebuild for the OLD 1h lane).
+
+## 9. RISK REGISTER (v2)
+
+R1 overfit-400d: walk-forward + plateau + PBO + ledger; zero
+   certification is an allowed answer.
+R2 demo theater: both lenses always; live slip logged vs booked.
+R3 rate limits: quarter ticks only, public klines per tick.
+R4 churn: $100/bar x 96 worst-case-red-day ~= -$70/day on
+   $5k demo (1.4%): bounded, paper, data-collection justified.
+R5 re-arm class at new cadence: sub-bar TTL + 3 kill layers +
+   replay-harness pattern (greens gets its OWN harness mode
+   before cutover, same discipline that closed the incident).
+R6 two-lane interference: combined net accepted (one wallet);
+   the 1h lane's exits can coincide with greens bar exits:
+   delta = net difference, mirror handles; soak authorization
+   extended to match EITHER book source.
+</content>
