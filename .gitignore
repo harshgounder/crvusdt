@@ -2,3 +2,6 @@ __pycache__/
 data/live/
 .env
 scripts/replay-sandbox/
+data/paper/tick-log.jsonl
+data/paper/tick-log.jsonl.1
+data/paper/*.lock

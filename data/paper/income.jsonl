@@ -230,3 +230,12 @@
 {"symbol": "CRVUSDT", "incomeType": "COMMISSION", "income": "-0.00285958", "asset": "USDT", "time": 1788566591000, "info": "70112734", "tranId": 9091170112734, "tradeId": "70112734"}
 {"symbol": "CRVUSDT", "incomeType": "COMMISSION", "income": "-0.01565392", "asset": "USDT", "time": 1788566544000, "info": "70112641", "tranId": 9091170112641, "tradeId": "70112641"}
 {"symbol": "CRVUSDT", "incomeType": "COMMISSION", "income": "-0.02083209", "asset": "USDT", "time": 1788566494000, "info": "70112538", "tranId": 9091170112538, "tradeId": "70112538"}
+{"symbol": "CRVUSDT", "incomeType": "REALIZED_PNL", "income": "30.59904600", "asset": "USDT", "time": 1788592128000, "info": "70173984", "tranId": 9091070173984, "tradeId": "70173984"}
+{"symbol": "CRVUSDT", "incomeType": "REALIZED_PNL", "income": "0.08202599", "asset": "USDT", "time": 1788592127000, "info": "70173981", "tranId": 9091070173981, "tradeId": "70173981"}
+{"symbol": "CRVUSDT", "incomeType": "REALIZED_PNL", "income": "0.07979399", "asset": "USDT", "time": 1788592127000, "info": "70173982", "tranId": 9091070173982, "tradeId": "70173982"}
+{"symbol": "CRVUSDT", "incomeType": "REALIZED_PNL", "income": "0.07923599", "asset": "USDT", "time": 1788592127000, "info": "70173983", "tranId": 9091070173983, "tradeId": "70173983"}
+{"symbol": "CRVUSDT", "incomeType": "REALIZED_PNL", "income": "0.08090999", "asset": "USDT", "time": 1788592126000, "info": "70173980", "tranId": 9091070173980, "tradeId": "70173980"}
+{"symbol": "CRVUSDT", "incomeType": "REALIZED_PNL", "income": "0.07867799", "asset": "USDT", "time": 1788592125000, "info": "70173978", "tranId": 9091070173978, "tradeId": "70173978"}
+{"symbol": "CRVUSDT", "incomeType": "REALIZED_PNL", "income": "0.08314199", "asset": "USDT", "time": 1788592125000, "info": "70173979", "tranId": 9091070173979, "tradeId": "70173979"}
+{"symbol": "CRVUSDT", "incomeType": "REALIZED_PNL", "income": "0.08202599", "asset": "USDT", "time": 1788592124000, "info": "70173976", "tranId": 9091070173976, "tradeId": "70173976"}
+{"symbol": "CRVUSDT", "incomeType": "REALIZED_PNL", "income": "0.08314199", "asset": "USDT", "time": 1788592124000, "info": "70173977", "tranId": 9091070173977, "tradeId": "70173977"}
