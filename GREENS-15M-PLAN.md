@@ -137,6 +137,27 @@ fake a 90% green-rate by playing 5 bars/day).
 - 11-fold expanding walk-forward on the 400d; next-open lens
   MANDATORY (the wr14 lesson: same-bar-close = LOOKAHEAD);
   per family x TP grid 0.1..1.0 ATR-frac.
+- OBJECTIVE (r3c fold): maximize J = LCB_95(E[R_day]) -
+  lambda_tail x UCB_95(ES_99(-R_day)), R_day = 96-bar sum.
+  GREEN RATE = secondary diagnostic, NEVER the optimizer's
+  target ('hit rate alone does not identify expectation').
+- SEARCH BUDGET (r3c, DERIVED): max 8 pre-registered candidate
+  CENTERS per promotion cycle (8 x p(10/11)=0.00586 -> FWER
+  4.59% <= 5%); plateau neighbors count only if strictly
+  diagnostic (neighbor replaceable = contestant = new trial).
+  Rate-limit hypotheses, not CPU.
+- PLAY-RATE FLOOR: main lane pi >= 0.10 (~9.6 plays/day).
+  'Five sure bars/day' (G=5.208%, $0.10-0.25/day) = degenerate
+  abstention: allowed only as separately-labeled SPARSE
+  SATELLITE, never counted as the all-green win. CUSUM math:
+  drift detect at 5 plays/day needs 43-172 days vs 2-9 at 96:
+  sparseness blinds the regime-shift alarm.
+- REGIME PROTOCOL (r3c stability table): drift inside plateau
+  -> pre-specified refit only; jump/spike/all-deteriorate ->
+  pause / reject / retire. Data growth honest: 2,880 bars/month
+  = 7.5% of window.
+- SIZING TRUTH: $50/day at $100/bar NOT tape-derived (96 plays
+  x 0.02-0.05% = $1.92-4.80/day): $50 = capacity scenario only.
 - PROMOTION BAR (r1 gate, unchanged): >=10/11 folds positive
   (sign), t > 2.228 (10 df), plateau (neighbors within 20%),
   PBO-style fold embarrassment <= 5%.
@@ -144,6 +165,9 @@ fake a 90% green-rate by playing 5 bars/day).
   lane at birth): every param set ever tried ->
   research/greens-trials.jsonl {ts, family, params, fold,
   metrics-hash}; DSR/SPA become computable for greens results.
+  Old 14,408 lane QUARANTINED (r3c): frozen; confirmatory
+  claims need a NEW untouched forward sample, no retroactive
+  DSR on winners-only records.
 - Rejection is a VALID outcome: G2 may certify ZERO families;
   then G3 does not happen and the honest finding is 'no
   fee-beating 15m policy in these 400d' (still data, still
