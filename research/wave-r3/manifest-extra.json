@@ -1,0 +1,20 @@
+{
+  "launched_at": "2026-09-05T17:13:26+0530",
+  "runs": {
+    "r3e-exec-feasibility-rest-laptop": {
+      "run_id": "trun_bebc7fa8d769410dbd61f129e8902869",
+      "key_idx": 372,
+      "key_tail": "YLvp0E"
+    },
+    "r3f-real-fee-floor": {
+      "run_id": "trun_3a2f4ca44a5b487784d17ca0cd2490e5",
+      "key_idx": 371,
+      "key_tail": "gFF6UR"
+    },
+    "r3g-ml-bar-classifier": {
+      "run_id": "trun_40d5f26270994b148f474ca9cd041a26",
+      "key_idx": 370,
+      "key_tail": "1T6lp7"
+    }
+  }
+}
