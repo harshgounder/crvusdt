@@ -1,0 +1,30 @@
+{
+  "CRVUSDT-15m": {
+    "symbol": "CRVUSDT",
+    "interval": "15m",
+    "days": 400.0,
+    "startOpen": 1754047800000,
+    "endOpen": 1788606900000,
+    "expected": 38400,
+    "calls": 26,
+    "have": 38400,
+    "lastOpenTime": "1788606900000",
+    "updatedAt": "2026-09-05T11:44:36Z",
+    "complete": true,
+    "missing": 0
+  },
+  "CRVUSDT-1m": {
+    "symbol": "CRVUSDT",
+    "interval": "1m",
+    "days": 400.0,
+    "startOpen": 1754047800000,
+    "endOpen": 1788607740000,
+    "expected": 576000,
+    "calls": 384,
+    "have": 576000,
+    "lastOpenTime": "1788607740000",
+    "updatedAt": "2026-09-05T11:51:31Z",
+    "complete": true,
+    "missing": 0
+  }
+}

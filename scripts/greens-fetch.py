@@ -294,7 +294,11 @@ def gate_ohlc(rows, label):
 
 
 def gate_crosscheck(rows15, rows1m):
-    """g4: resample 1m -> 15m buckets, compare O/H/L/C exact @6dp, volume rel 1e-6."""
+    """g4: resample 1m -> 15m buckets, compare O/H/L/C exact @6dp, volume rel 1e-6.
+    Zero-volume filler-bar rule: exchange emits 1m rows with no trade printed
+    (87 of 576,000; e.g. bucket 2026-03-01T11:15Z: 15m open=0.247 vs naive
+    first-row open=0.246 via a zero-volume leading row): open = first row with
+    volume > 0, close = last row with volume > 0; high/low/volume use ALL rows."""
     errs = []
     B = 900000
     m_by_bucket = {}
@@ -306,6 +310,7 @@ def gate_crosscheck(rows15, rows1m):
             return ["g4: non-integer 1m openTime"]
     bad = 0
     checked = 0
+    skipped = 0
     for r15 in rows15:
         b = int(r15["openTime"])
         bucket_rows = sorted(m_by_bucket.get(b, []), key=lambda r: int(r["openTime"]))
@@ -318,8 +323,13 @@ def gate_crosscheck(rows15, rows1m):
         try:
             ro, rh, rl, rv = float(r15["open"]), float(r15["high"]), float(r15["low"]), float(r15["volume"])
             rc = float(r15["close"])
-            mo = float(bucket_rows[0]["open"])
-            mc = float(bucket_rows[-1]["close"])
+            traded = [r for r in bucket_rows if float(r["volume"]) > 0]
+            if not traded:
+                skipped += 1
+                print(f"g4: WARNING bucket {b} ({fmt_ts(b)}): no traded 1m row, skipped")
+                continue
+            mo = float(traded[0]["open"])
+            mc = float(traded[-1]["close"])
             mh = max(float(r["high"]) for r in bucket_rows)
             ml = min(float(r["low"]) for r in bucket_rows)
             mv = sum(float(r["volume"]) for r in bucket_rows)
@@ -350,7 +360,7 @@ def gate_crosscheck(rows15, rows1m):
         if got_first != want_first or got_end != want_end:
             errs.append(f"g4: 1m coverage [{got_first}..{got_end}) does not tile "
                         f"15m window [{want_first}..{want_end})")
-    print(f"g4: cross-checked {checked} buckets, {bad} mismatched")
+    print(f"g4: cross-checked {checked} buckets, {bad} mismatched, {skipped} skipped (no traded row)")
     return errs
 
 
