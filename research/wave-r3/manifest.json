@@ -4,22 +4,34 @@
     "r3a-intrabar-exit": {
       "run_id": "trun_06a192026b9c455791d8b90f8b021f57",
       "key_idx": 369,
-      "key_tail": "vVuYSY"
+      "key_tail": "vVuYSY",
+      "done": true,
+      "chars": 92137,
+      "basis_n": 1
     },
     "r3b-signal-census-15m": {
       "run_id": "trun_7fd1cf94a64e43238fe3b1c48bc12574",
       "key_idx": 368,
-      "key_tail": "wBKlzt"
+      "key_tail": "wBKlzt",
+      "done": true,
+      "chars": 93499,
+      "basis_n": 1
     },
     "r3c-green-grid-optimization": {
       "run_id": "trun_714a1d67936b46e2bbc41396f5109795",
       "key_idx": 367,
-      "key_tail": "Dz4TMO"
+      "key_tail": "Dz4TMO",
+      "done": true,
+      "chars": 103654,
+      "basis_n": 1
     },
     "r3d-data-contract": {
       "run_id": "trun_5118cb74ebd6402f82e6c856b737b27f",
       "key_idx": 366,
-      "key_tail": "KbanK7"
+      "key_tail": "KbanK7",
+      "done": true,
+      "chars": 88608,
+      "basis_n": 1
     }
   }
 }
