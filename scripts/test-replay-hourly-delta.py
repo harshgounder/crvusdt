@@ -26,17 +26,28 @@ What it does:
 Future fix flags (toggle via argv or env; harness-side only, module file
 is never modified):
   --v2a / FIX9_K_V2A=1   stable transition cid shim (spec v2a formula).
-                         After v2a lands in the connector this shim is the
-                         same formula as native (kept so --v2a still passes).
+                          After v2a lands in the connector this shim is the
+                          same formula as native (kept so --v2a still passes).
   --v2c / FIX9_K_V2C=1   use the connector-native stable cid (no shim) and
-                         run the r3 legacy-guard check against the real v2c
-                         path in run_live.
+                          run the r3 legacy-guard check against the real v2c
+                          path in run_live.
   --v2b / FIX9_K_V2B=1   account-truth completion (native v2b path in
-                         run_live; stable cid like v2a) + r4/r5/r6 checks
+                          run_live; stable cid like v2a) + r4/r5/r6 checks
+  --camera / FIX9_O_CAMERA=1
+                          exchange-orderId secondary camera mode (spec
+                          fix9-o, task b7): Phase B replays the window with
+                          POST responses that CARRY orderId (300000001...)
+                          while userTrades rows still drop our cid
+                          (cio='None'); the native camera must book FILLs
+                          via orderId linkage (1 POST, last_net=2, FILLs
+                          visible). Phase D runs r7/r8/r9. Implies the
+                          stable cid shim (like v2a).
   --mlock / FIX9_M_LOCK=1 connector flock (recognized; NO-OP -- reported)
   default (no flags)     PRE-fix reproduction: forces the legacy rotating
-                         cid formula via harness shim, so the incident
-                         re-arm loop still demonstrates after v2a lands.
+                          cid formula via harness shim, so the incident
+                          re-arm loop still demonstrates after v2a lands.
+                          POST responses omit orderId (demo may omit) so the
+                          camera stays blind, exactly like the incident era.
 
 Property checks (Phase D, run in --v2a / --v2c / --v2b modes):
   r1 cid stability: same net across 5 simulated bar closes -> same cid.
@@ -49,9 +60,18 @@ Property checks (Phase D, run in --v2a / --v2c / --v2b modes):
      across 5 more ticks (v2b kills the TTL re-arm) (--v2b mode).
   r5 v2b negative: actual_qty far from target (10x) -> no completion,
      no advance, previous behavior kept (--v2b mode).
-  r6 D5: after an rc=2 early return the sandbox connector-state file
-     reflects the TTL drops (dropped orders absent) and SKIPPED rows stop
-     growing on subsequent ticks (--v2b mode).
+   r6 D5: after an rc=2 early return the sandbox connector-state file
+      reflects the TTL drops (dropped orders absent) and SKIPPED rows stop
+      growing on subsequent ticks (--v2b mode).
+   r7 fix9-o camera: POST responses WITH orderId (300000001...) +
+      userTrades cio='None' with matching orderId -> connector books FILL
+      rows via the camera; last_net advances with NO account-truth line
+      (fill path, not v2b) (--camera mode).
+   r8 fix9-o no-key fallback: POST response WITHOUT orderId (demo may
+      omit) + cio='None' trades -> no FILL row, but v2b account truth
+      still converges last_net (no crash) (--camera mode).
+   r9 fix9-o mismatch: trade orderId not in oid_map and cio not in known
+      -> stays SKIPPED, no false fills (--camera mode).
 
 Acceptance (task b1): harness demonstrates the re-arm loop (multiple POSTs
 for one transition with C1/C2 failure modes) with a per-order table
@@ -132,6 +152,8 @@ def parse_flags(argv):
                    default=os.environ.get("FIX9_K_V2C") == "1")
     p.add_argument("--v2b", action="store_true",
                    default=os.environ.get("FIX9_K_V2B") == "1")
+    p.add_argument("--camera", action="store_true",
+                   default=os.environ.get("FIX9_O_CAMERA") == "1")
     p.add_argument("--mlock", action="store_true",
                    default=os.environ.get("FIX9_M_LOCK") == "1")
     return p.parse_args(argv)
@@ -153,6 +175,11 @@ class FakeExchange:
         self.status_q = 0
         self.calls = []
         self.now_ms = 0
+        # fix9-o: incident-era demo POST responses omit orderId (the live
+        # connector-state.json placed_orders of the INCIDENT carry no
+        # order_id, which is expected: the capture did not exist then).
+        # Subclasses modeling the camera venue set this True.
+        self.include_oid_in_post = False
 
     def __call__(self, method, url, headers=None, body=None, timeout=30):
         self.calls.append((method, url.split("?")[0].split("/")[-1]))
@@ -202,7 +229,12 @@ class FakeExchange:
                                 "qty": str(qty), "time": self.now_ms,
                                 "clientOrderId": "None", "side": side,
                                 "commission": "0.0001"})
-            return {"orderId": oid, "status": "FILLED"}
+            # fix9-o: incident-era demo POST responses carry NO orderId, so
+            # the camera has no key and fills stay invisible (C2). Camera
+            # venues (CameraExchange) include it.
+            if self.include_oid_in_post:
+                return {"orderId": oid, "status": "FILLED"}
+            return {"status": "FILLED"}
         if "/fapi/v1/order" in url and "origClientOrderId" in url:
             # demo does not know OUR cid -> -2013 (venue truth, audit C2)
             self.status_q += 1
@@ -210,6 +242,19 @@ class FakeExchange:
         if "/fapi/v1/order" in url:
             return {}
         return {}
+
+
+class CameraExchange(FakeExchange):
+    """fix9-o camera venue (task b7 r7): POST responses CARRY the exchange
+    orderId (incrementing 300000001...) while userTrades rows still drop
+    our cid (cio='None') with orderId matching the posted order. The
+    connector must book FILL rows via the exchange-orderId secondary
+    camera and advance last_net on the fill path (no account-truth)."""
+
+    def __init__(self, tc):
+        super().__init__(tc)
+        self.next_oid = 300000001
+        self.include_oid_in_post = True
 
 
 def main(argv=None):
@@ -225,9 +270,11 @@ def main(argv=None):
     tc.HALT_PATH = SB_HALT
     tc.BACKOFF = 0      # same raise/return semantics, no sleeping
     tc.RETRIES = 1      # -2013 raises identically; single attempt, counted
-    if flags.v2a or flags.v2b:
+    if flags.v2a or flags.v2b or flags.camera:
         # spec fix9-k-v2a exact formula, harness-side shim only
-        # (--v2b rides the same stable cid; v2b itself is native in run_live)
+        # (--v2b rides the same stable cid; v2b itself is native in run_live.
+        # --camera implies the stable cid too: the camera test runs against
+        # current-code cid stability, not the legacy rotation.)
         tc.net_client_order_id = lambda net, ts: hashlib.sha256(
             ("net|DELTA|%s" % net).encode()).hexdigest()[:20]
     elif flags.v2c:
@@ -300,8 +347,8 @@ def main(argv=None):
                 else "ENTRY rsi_fade 0.3571" if ts == 1788537600000 else "")
         log("%02d:00  %-15d %-4d %-10s %s" % (h, ts, net, cid, note))
     log("compute_net 0->1->2 as last_ts crosses 15:00/16:00 ENTRYs: OK")
-    if flags.v2a or flags.v2c or flags.v2b:
-        assert len(set(_phase_a_cids)) == 1, "r1: cid must be stable in v2a/v2c/v2b"
+    if flags.v2a or flags.v2c or flags.v2b or flags.camera:
+        assert len(set(_phase_a_cids)) == 1, "r1: cid must be stable in v2a/v2c/v2b/camera"
         log("cid STABLE across bars (v2a): one cid for net 2 (C1 killed).")
     else:
         assert len(set(_phase_a_cids)) > 1, "legacy cid must rotate"
@@ -310,12 +357,17 @@ def main(argv=None):
     # ================= Phase B: drive REAL run_live =======================
     log("=" * 72)
     log("PHASE B: replay via REAL run_live (current code on disk)")
-    log("flags: V2A=%s V2C=%s V2B=%s MLOCK=%s%s" % (
-        flags.v2a, flags.v2c, flags.v2b, flags.mlock,
+    log("flags: V2A=%s V2C=%s V2B=%s CAMERA=%s MLOCK=%s%s" % (
+        flags.v2a, flags.v2c, flags.v2b, flags.camera, flags.mlock,
         " (V2A shim active)" if flags.v2a else
         (" (V2B native account-truth mode)" if flags.v2b else
-          (" (V2C native-guard mode)" if flags.v2c else
-           " (legacy-cid PRE-fix reproduction shim)"))))
+          (" (CAMERA fix9-o orderId-linkage mode)" if flags.camera else
+            (" (V2C native-guard mode)" if flags.v2c else
+              " (legacy-cid PRE-fix reproduction shim)")))))
+    if flags.camera:
+        log("note: CAMERA native orderId-linkage path exercised (connector "
+            "fix9-o): POSTs carry orderId 300000001+ while userTrades "
+            "cio='None'.")
     if flags.v2b:
         log("note: V2B native account-truth path exercised (connector v2b).")
     if flags.mlock:
@@ -338,7 +390,7 @@ def main(argv=None):
         "placed_orders": [], "consec_errors": 0,
         "last_confirmed_qty": 0.0, "seen_trade_ids": {}})
 
-    fx = FakeExchange(tc)
+    fx = CameraExchange(tc) if flags.camera else FakeExchange(tc)
     import time as _time
     real_time = _time.time
     per_tick = []
@@ -404,15 +456,24 @@ def main(argv=None):
         log("#%-3d %-10s %-6s %-8s %-19s %s" % (
             i, cid[:10], side, qty, datetime.fromtimestamp(
                 wall_ms / 1000, timezone.utc).isoformat(), price))
-    log("exchange position after replay: %.1f CRV (fills invisible to "
-        "connector: userTrades cio='None' on all %d rows)" % (
-            fx.qty, len(fx.trades)))
+    if flags.camera and n_f8:
+        log("exchange position after replay: %.1f CRV (userTrades cio='None' "
+            "on all %d rows, but %d FILL rows recovered via the orderId "
+            "camera: fills VISIBLE)" % (fx.qty, len(fx.trades), n_f8))
+    else:
+        log("exchange position after replay: %.1f CRV (fills invisible to "
+            "connector: userTrades cio='None' on all %d rows)" % (
+                fx.qty, len(fx.trades)))
     _ln = conn_end.get("last_net")
     _ln_note = ("advanced to 2 via account truth: v2b kills TTL re-arm"
-                if _ln == 2 else "pinned at 0: C2")
+                if _ln == 2 and not (flags.camera and n_f8) else
+                ("advanced to 2 via orderId camera fills (fix9-o)"
+                 if _ln == 2 else "pinned at 0: C2"))
+    _f8_note = ("fills recovered via orderId camera (fix9-o)"
+                if flags.camera and n_f8 else "_f8_fills always 0")
     log("connector last_net=%s (%s), FILL rows=%d, "
-        "SKIPPED rows=%d, _f8_fills always 0" % (
-            _ln, _ln_note, n_f8, len(fills_end) - n_f8))
+        "SKIPPED rows=%d, %s" % (
+            _ln, _ln_note, n_f8, len(fills_end) - n_f8, _f8_note))
     # cross-check: replay cids must appear VERBATIM in the real fill log
     # (proves the rotation formula + tick/bar mapping are exactly right)
     real_cids = set()
@@ -429,10 +490,10 @@ def main(argv=None):
     log("cid cross-check vs real fill-log: %d/%d replay cids verbatim "
         "present (%s)" % (len(hit), len(replay_cids),
                           ", ".join(c[:10] for c in hit) or "none"))
-    if not flags.v2a and not flags.v2c and not flags.v2b:
+    if not flags.v2a and not flags.v2c and not flags.v2b and not flags.camera:
         assert len(hit) == len(replay_cids) and replay_cids, "cid mismatch"
     else:
-        log("V2A/V2B/V2C active: stable cid intentionally differs from "
+        log("V2A/V2B/V2C/CAMERA active: stable cid intentionally differs from "
             "history; cross-check skipped (and T3+ blocked by dup guard: "
             "v2a kills C1 by construction).")
     log("run_live call chain hit (tick T1): %s" % (
@@ -509,9 +570,9 @@ def main(argv=None):
         log("  " + x)
 
     log("=" * 72)
-    # ================= Phase D: r1/r2/r3 (v2a/v2c, spec task b2) + r4/r5/r6 (v2b, task b3) ==========
-    if flags.v2a or flags.v2c or flags.v2b:
-        log("PHASE D: r1/r2/r3/r4/r5/r6 property checks (isolated sandbox ticks)")
+    # ================= Phase D: r1/r2/r3 (v2a/v2c, spec task b2) + r4/r5/r6 (v2b, task b3) + r7/r8/r9 (camera fix9-o, task b7) ==========
+    if flags.v2a or flags.v2c or flags.v2b or flags.camera:
+        log("PHASE D: r1/r2/r3/r4/r5/r6/r7/r8/r9 property checks (isolated sandbox ticks)")
         d_fail = []
 
         def _one_tick(bar_ts, wall_ms, fx):
@@ -689,10 +750,126 @@ def main(argv=None):
         if d_fail:
             log("PHASE D VERDICT: FAIL (%s). exit 1." % ",".join(d_fail))
             return 1
+        if flags.camera:
+            # r7 fix9-o camera: POST WITH orderId + cio='None' trades with
+            # matching orderId -> FILL booked via the camera; last_net
+            # advances on the fill path (NO account-truth line: proves the
+            # advance came from fills_for_cid, i.e. _f8_fills >= 1, not v2b).
+            _fresh_conn([])
+            _fx7 = CameraExchange(tc)
+            _bar7 = 1788544800000
+            _w7 = ms(18, 5, 0)
+            _rc7, _t7 = _one_tick(_bar7, _w7, _fx7)
+            _conn7 = tc.load_connector_state()
+            _fills7 = [json.loads(_l) for _l in open(SB_FILL)
+                        if _l.strip()]
+            _fill7 = sum(1 for _r in _fills7
+                          if _r.get("event") == "FILL")
+            _placed7 = _conn7.get("placed_orders", [])
+            _oid7 = _placed7[0].get("order_id") if _placed7 else None
+            _cam7 = ("fix9-o: fill recovered via exchange orderId linkage"
+                     in _t7)
+            # second tick: transition resolved -> 0 new POSTs (no re-arm)
+            _rc7b, _t7b = _one_tick(_bar7 + BAR_MS, _w7 + BAR_MS + 60000,
+                                    _fx7)
+            if _rc7 == 0 and _rc7b == 0 and len(_fx7.posts) == 1 \
+                    and _fill7 >= 1 and _conn7.get("last_net") == 2 \
+                    and "account-truth sync" not in _t7 \
+                    and _cam7 and _oid7 == 300000001:
+                log("r7 camera fill recovery: PASS "
+                    "(POST orderId=300000001 captured, %d FILL via orderId "
+                    "linkage, last_net=2 with no account-truth line = fill "
+                    "path, 0 extra POSTs next tick)" % _fill7)
+            else:
+                log("r7 camera fill recovery: FAIL "
+                    "(rc=%s/%s posts=%d fills=%d last_net=%s v2b=%s "
+                    "camera=%s order_id=%s)"
+                    % (_rc7, _rc7b, len(_fx7.posts), _fill7,
+                       _conn7.get("last_net"),
+                       ("account-truth sync" in _t7), _cam7, _oid7))
+                d_fail.append("r7")
+            # r8 fix9-o no-key fallback: POST WITHOUT orderId (demo may
+            # omit) + cio='None' trades -> camera blind (no FILL row) but
+            # v2b account truth still converges last_net; no crash.
+            _fresh_conn([])
+            _fx8 = FakeExchange(tc)
+            _bar8 = 1788544800000
+            _w8 = ms(18, 5, 0)
+            _rc8a, _t8a = _one_tick(_bar8, _w8, _fx8)
+            _rc8b, _t8b = _one_tick(_bar8 + BAR_MS, _w8 + BAR_MS + 60000,
+                                    _fx8)
+            _conn8 = tc.load_connector_state()
+            _fills8 = [json.loads(_l) for _l in open(SB_FILL)
+                        if _l.strip()]
+            _fill8 = sum(1 for _r in _fills8
+                          if _r.get("event") == "FILL")
+            _sync8 = ("account-truth sync" in _t8a
+                      or "account-truth sync" in _t8b)
+            _nooid8 = "fix9-o: no exchange orderId in POST response" in _t8a
+            if _rc8a == 0 and _rc8b == 0 and _fill8 == 0 \
+                    and _conn8.get("last_net") == 2 and _sync8 and _nooid8:
+                log("r8 no-key v2b fallback: PASS "
+                    "(no orderId captured, 0 FILL rows, last_net=2 via "
+                    "account-truth sync, no crash)")
+            else:
+                log("r8 no-key v2b fallback: FAIL "
+                    "(rc=%s/%s fills=%d last_net=%s sync=%s no-oid-log=%s)"
+                    % (_rc8a, _rc8b, _fill8, _conn8.get("last_net"),
+                       _sync8, _nooid8))
+                d_fail.append("r8")
+            # r9 fix9-o mismatch: tracked order_id present but the visible
+            # trade carries a DIFFERENT orderId and an unknown cio -> no
+            # fill; the TTL fallback leaves SKIPPED rows (no false fills).
+            # A legacy entry without order_id rides along (old schema fine).
+            _wall9 = ms(19, 5, 0)
+            _bar9 = 1788548400000
+            _fresh_conn([
+                {"clientOrderId": "r9-tracked-1",
+                 "placed_ts": _wall9 - 2 * BAR_MS,
+                 "side": "BUY", "qty": 560.0, "price": MARK,
+                 "intended_price": MARK, "order_id": 400000001},
+                {"clientOrderId": "r9-legacy-1",
+                 "placed_ts": _wall9 - 2 * BAR_MS,
+                 "side": "BUY", "qty": 560.0, "price": MARK,
+                 "intended_price": MARK}])
+            _fx9 = FakeExchange(tc)
+            _fx9.qty = 1120.0
+            _fx9.trades.append(
+                {"id": 777001, "orderId": 399999999,
+                 "price": str(MARK), "qty": "560.0",
+                 "time": _wall9 - 1000, "clientOrderId": "None",
+                 "side": "BUY", "commission": "0.0001"})
+            _rc9, _t9 = _one_tick(_bar9, _wall9, _fx9)
+            _conn9 = tc.load_connector_state()
+            _fills9 = [json.loads(_l) for _l in open(SB_FILL)
+                        if _l.strip()]
+            _fill9 = sum(1 for _r in _fills9
+                          if _r.get("event") == "FILL")
+            _skip9 = sum(1 for _r in _fills9
+                          if _r.get("event") == "SKIPPED")
+            _cam9 = ("fix9-o: fill recovered via exchange orderId linkage"
+                     in _t9)
+            if _rc9 == 2 and _fill9 == 0 and _skip9 == 2 \
+                    and len(_conn9.get("placed_orders", [])) == 0 \
+                    and not _cam9:
+                log("r9 mismatch stays SKIPPED: PASS "
+                    "(stranger orderId 399999999 vs tracked 400000001 + "
+                    "legacy entry: 0 FILLs, 2 SKIPPED, rc=2, no camera line)")
+            else:
+                log("r9 mismatch stays SKIPPED: FAIL "
+                    "(rc=%s fills=%d skipped=%d placed=%s camera=%s)"
+                    % (_rc9, _fill9, _skip9,
+                       _conn9.get("placed_orders", []), _cam9))
+                d_fail.append("r9")
+        if d_fail:
+            log("PHASE D VERDICT: FAIL (%s). exit 1." % ",".join(d_fail))
+            return 1
         if flags.v2b:
             _which = "r1+r2+r4+r5+r6" + ("+r3" if flags.v2c else "")
         else:
             _which = ("r1+r2+r3" if flags.v2c else "r1+r2")
+        if flags.camera:
+            _which += "+r7+r8+r9"
         log("PHASE D VERDICT: all requested checks GREEN "
             "(%s). continuing to window verdict." % _which)
 
@@ -700,6 +877,8 @@ def main(argv=None):
     rearm = (n_posts >= 2 and conn_end.get("last_net") == 0 and n_f8 == 0)
     single = (n_posts == 1 and conn_end.get("last_net") == 0 and n_f8 == 0)
     v2b_fixed = (n_posts == 1 and conn_end.get("last_net") == 2 and n_f8 == 0)
+    camera_fixed = (flags.camera and n_posts == 1
+                    and conn_end.get("last_net") == 2 and n_f8 >= 1)
     if rearm:
         how = ("stable cid (V2A/V2B shim or V2C native): T2/T2b/T3 blocked "
                "by dup guard, re-POST only after hourly TTL-drop evicted "
@@ -719,6 +898,12 @@ def main(argv=None):
         log("VERDICT: V2B FIXED with current code: 1 POST for ONE transition "
             "(net 2), last_net advanced to 2 via account truth, 0 visible "
             "fills (C2 blind but harmless: TTL re-arm dead). exit 0.")
+        return 0
+    if camera_fixed:
+        log("VERDICT: CAMERA FIXED with current code: 1 POST for ONE "
+            "transition (net 2), last_net advanced to 2 on the FILL path "
+            "(%d FILL rows recovered via exchange orderId linkage, "
+            "cio='None' everywhere: fix9-o kills C2). exit 0." % n_f8)
         return 0
     log("VERDICT: ZERO insight (0 POSTs). exit 1.")
     return 1

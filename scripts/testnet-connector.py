@@ -4,6 +4,16 @@
 Order execution only. Consumes the paper engine's book + state. Never
 computes signals. Default mode is dry-run (computes and prints, sends
 nothing). Never prints API keys or signatures.
+
+Venue contract (demo-fapi): the exchange rewrites our clientOrderId on
+POST and returns clientOrderId='None' on every userTrades row, so every
+fill-resolution path keyed on clientOrderId is blind there. The
+exchange orderId secondary camera (fix9-o) covers this: place_order
+captures response['orderId'] into each placed_orders entry and both
+fill-resolution paths (process_ttl -2013 fallback, append_fills sweep)
+accept row.orderId == tracked order_id as a FILL even when the row
+clientOrderId is 'None' or mismatched. Real Binance forwards cids, so
+both paths coexist.
 """
 import hashlib
 import hmac
@@ -672,6 +682,43 @@ def cancel_all_orders(key, secret, fetch=_fetch):
                           {'symbol': SYMBOL}, key, secret, fetch)
 
 
+def _capture_post_order_id(resp, cid_label):
+    # fix9-o EXCHANGE-ORDERID SECONDARY CAMERA (capture): the Binance
+    # order POST response carries the exchange's own orderId. Persist it
+    # on the placed_orders entry as 'order_id' so the fill-resolution
+    # paths can link userTrades rows even when the venue drops our
+    # clientOrderId (demo-fapi returns cio='None' on every row). Demo
+    # may omit orderId: then there is no key (None) and the camera stays
+    # blind for that order, exactly like the old code.
+    try:
+        oid = resp.get('orderId') if isinstance(resp, dict) else None
+    except Exception:
+        oid = None
+    if oid is None:
+        print('fix9-o: no exchange orderId in POST response (order %s)'
+              % cid_label)
+        return None
+    try:
+        return int(oid)
+    except (TypeError, ValueError):
+        print('fix9-o: no exchange orderId in POST response (order %s)'
+              % cid_label)
+        return None
+
+
+def _exchange_order_id_match(trade_order_id, tracked_order_id):
+    # fix9-o secondary match: True when a userTrades row's orderId equals
+    # the tracked exchange orderId (int/str tolerant; None never matches).
+    if tracked_order_id is None or trade_order_id is None:
+        return False
+    if trade_order_id == tracked_order_id:
+        return True
+    try:
+        return str(trade_order_id) == str(tracked_order_id)
+    except Exception:
+        return False
+
+
 def close_position(key, secret, qty, side, fetch=_fetch):
     params = {
         'symbol': SYMBOL,
@@ -720,8 +767,15 @@ def process_ttl_orders(conn, key, secret, fetch=_fetch, cid=None):
                     kept.append(o)
                     continue
                 matching = [t for t in trades
-                            if t.get('clientOrderId') == o['clientOrderId']]
+                            if t.get('clientOrderId') == o['clientOrderId']
+                            or _exchange_order_id_match(
+                                t.get('orderId'), o.get('order_id'))]
                 if matching:
+                    _via_oid = [t for t in matching
+                                if t.get('clientOrderId') != o['clientOrderId']]
+                    if _via_oid:
+                        print('fix9-o: fill recovered via exchange orderId '
+                              'linkage (order %s)' % _via_oid[0].get('orderId'))
                     if cid is not None and o.get('clientOrderId') == cid:
                         conn['_f8_fills'] = conn.get('_f8_fills', 0) + len(matching)
                     total_qty = sum(float(t.get('qty', 0.0)) for t in matching)
@@ -843,6 +897,21 @@ def append_fills_from_trades(conn, key, secret, fetch=_fetch, cid=None):
             pass
     for o in conn.get('placed_orders', []):
         known.add(o['clientOrderId'])
+    # fix9-o EXCHANGE-ORDERID SECONDARY CAMERA (match key): exchange
+    # orderId -> tracked clientOrderId for placed_orders entries that
+    # captured one at POST time. Entries without 'order_id' (old schema
+    # or POST responses that omitted it) simply contribute no key.
+    oid_map = {}
+    for o in conn.get('placed_orders', []):
+        _oid = o.get('order_id')
+        _ocid = o.get('clientOrderId')
+        if _oid is None or not _ocid:
+            continue
+        oid_map[_oid] = _ocid
+        try:
+            oid_map[str(_oid)] = _ocid
+        except Exception:
+            pass
     seen_ids = conn.setdefault('seen_trade_ids', {})
     stored = set()
     for v in seen_ids.values():
@@ -852,27 +921,39 @@ def append_fills_from_trades(conn, key, secret, fetch=_fetch, cid=None):
     seen = set()
     for t in trades:
         tc_cid = t.get('clientOrderId')
-        if tc_cid not in known:
+        # fix9-o: primary cio path unchanged; secondary camera path links
+        # a row whose orderId matches a tracked order_id even when its
+        # clientOrderId is 'None' or mismatched (demo contract). The row
+        # is then booked for the TRACKED order (eff_cid), exactly like a
+        # cio-path fill: same logging, seen_trade_ids dedup, _f8_fills.
+        eff_cid = tc_cid if tc_cid in known else None
+        via_oid = False
+        if eff_cid is None:
+            _toid = t.get('orderId')
+            if _toid is not None and _toid in oid_map:
+                eff_cid = oid_map[_toid]
+                via_oid = True
+        if eff_cid is None:
             continue
         dedup = (t.get('orderId'), t.get('price'), t.get('qty'), t.get('time'))
         if dedup in seen:
             continue
         seen.add(dedup)
         pkey = '%s|%s|%s|%s|%s|%s' % (
-            tc_cid if tc_cid else t.get('orderId'),
+            eff_cid if eff_cid else t.get('orderId'),
             t.get('id'), t.get('orderId'), t.get('price'), t.get('qty'), t.get('time'))
         if pkey in stored:
             continue
         try:
-            sig = (tc_cid, t.get('orderId'),
+            sig = (eff_cid, t.get('orderId'),
                    float(t.get('price')), float(t.get('qty')), t.get('time'))
         except (TypeError, ValueError):
             sig = None
         if sig is not None and sig in logged:
-            if cid is not None and tc_cid == cid:
+            if cid is not None and eff_cid == cid:
                 conn['_f8_fills'] = conn.get('_f8_fills', 0) + 1
             stored.add(pkey)
-            bucket = tc_cid if tc_cid else str(t.get('orderId'))
+            bucket = eff_cid if eff_cid else str(t.get('orderId'))
             lst = seen_ids.setdefault(bucket, [])
             lst.append(pkey)
             del lst[:-50]
@@ -888,14 +969,14 @@ def append_fills_from_trades(conn, key, secret, fetch=_fetch, cid=None):
                 else:
                     break
             continue
-        if cid is not None and tc_cid == cid:
+        if cid is not None and eff_cid == cid:
             conn['_f8_fills'] = conn.get('_f8_fills', 0) + 1
         side = 'LONG' if t.get('side') == 'BUY' else 'SHORT'
         filled_price = float(t.get('price'))
-        intended = _tracked_intended_price(conn, tc_cid)
+        intended = _tracked_intended_price(conn, eff_cid)
         row = {
             'ts': t.get('time'),
-            'clientOrderId': tc_cid,
+            'clientOrderId': eff_cid,
             'strategy': 'net',
             'event': 'FILL',
             'side': t.get('side'),
@@ -910,11 +991,14 @@ def append_fills_from_trades(conn, key, secret, fetch=_fetch, cid=None):
         else:
             row['slippage_bps'] = None
             row['note'] = 'no-intent-ref'
+        if via_oid:
+            print('fix9-o: fill recovered via exchange orderId linkage '
+                  '(order %s)' % t.get('orderId'))
         append_fill(row)
         stored.add(pkey)
         if sig is not None:
             logged.add(sig)
-        bucket = tc_cid if tc_cid else str(t.get('orderId'))
+        bucket = eff_cid if eff_cid else str(t.get('orderId'))
         lst = seen_ids.setdefault(bucket, [])
         lst.append(pkey)
         del lst[:-50]
@@ -1428,7 +1512,7 @@ def _run_live_impl(key, secret, fetch=_fetch):
                         print('Placing correction: %s %s @ %s (price source: %s)' % (
                             corr_order['side'], corr_order['qty'], corr_order['price'], corr_source))
                     try:
-                        place_order(key, secret, corr_order, fetch)
+                        post_resp = place_order(key, secret, corr_order, fetch)
                         conn['placed_orders'].append({
                             'clientOrderId': cid,
                             'placed_ts': int(time.time() * 1000),
@@ -1437,6 +1521,9 @@ def _run_live_impl(key, secret, fetch=_fetch):
                             'price': placed_price,
                             'intended_price': corr_order['price'],
                             'reduceOnly': bool(use_reduce_only),
+                            # fix9-o camera key (None when the POST
+                            # response omits orderId; old entries lack it)
+                            'order_id': _capture_post_order_id(post_resp, cid),
                         })
                     except ApiError as exc:
                         print('order API error: %s' % exc)
@@ -1602,7 +1689,7 @@ def _run_live_impl(key, secret, fetch=_fetch):
                             print('Placing delta order: %s %s @ %s (price source: %s)' % (
                                 order['side'], order['qty'], order['price'], source))
                             try:
-                                place_order(key, secret, order, fetch)
+                                post_resp = place_order(key, secret, order, fetch)
                                 conn['placed_orders'].append({
                                     'clientOrderId': order['clientOrderId'],
                                     'placed_ts': int(time.time() * 1000),
@@ -1610,6 +1697,11 @@ def _run_live_impl(key, secret, fetch=_fetch):
                                     'qty': order['qty'],
                                     'price': placed_price,
                                     'intended_price': intended_price,
+                                    # fix9-o camera key (None when the POST
+                                    # response omits orderId; old entries
+                                    # without it stay camera-blind, as before)
+                                    'order_id': _capture_post_order_id(
+                                        post_resp, order['clientOrderId']),
                                 })
                             except ApiError as exc:
                                 print('order API error: %s' % exc)
