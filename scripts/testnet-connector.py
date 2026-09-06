@@ -774,8 +774,11 @@ def process_ttl_orders(conn, key, secret, fetch=_fetch, cid=None):
                     _via_oid = [t for t in matching
                                 if t.get('clientOrderId') != o['clientOrderId']]
                     if _via_oid:
-                        print('fix9-o: fill recovered via exchange orderId '
-                              'linkage (order %s)' % _via_oid[0].get('orderId'))
+                        print('fix9-o [ttl-archive]: fill recovered via exchange '
+                              'orderId linkage (order %s) trades %s'
+                              % (_via_oid[0].get('orderId'),
+                                 [t.get('id') for t in matching
+                                  if t.get('id') is not None]))
                     if cid is not None and o.get('clientOrderId') == cid:
                         conn['_f8_fills'] = conn.get('_f8_fills', 0) + len(matching)
                     total_qty = sum(float(t.get('qty', 0.0)) for t in matching)
@@ -783,21 +786,80 @@ def process_ttl_orders(conn, key, secret, fetch=_fetch, cid=None):
                                 for t in matching) / total_qty
                             if total_qty else float(o['price']))
                     commission = sum(float(t.get('commission', 0.0)) for t in matching)
-                    append_fill({
-                        'ts': now_ts,
-                        'clientOrderId': o['clientOrderId'],
-                        'strategy': 'net',
-                        'event': 'FILL',
-                        'side': o['side'],
-                        'intended_price': o['price'],
-                        'filled_price': vwap,
-                        'qty': total_qty,
-                        'slippage_bps': slippage_bps(
-                            'LONG' if o['side'] == 'BUY' else 'SHORT',
-                            vwap, o['price']),
-                        'commission': commission,
-                        'order_id': matching[0].get('orderId'),
-                    })
+                    # F21 residual booking: the trade-scan path may already
+                    # have booked these fills as partials. Book only the
+                    # residual (total - already booked); skip when nothing
+                    # is left. Full-unknown case keeps prior behavior.
+                    _booked = 0.0
+                    for fl in read_fill_log():
+                        if fl.get('event') != 'FILL':
+                            continue
+                        if fl.get('clientOrderId') == o['clientOrderId'] or \
+                                _exchange_order_id_match(
+                                    fl.get('order_id'), o.get('order_id')):
+                            try:
+                                _booked += float(fl.get('qty', 0.0))
+                            except (TypeError, ValueError):
+                                pass
+                    _residual = total_qty - _booked
+                    try:
+                        _step = float(conn.get('filters', {}).get(
+                            'step_size', DEFAULT_STEP_SIZE))
+                    except (TypeError, ValueError, AttributeError):
+                        _step = DEFAULT_STEP_SIZE
+                    if not _step or _step <= 0:
+                        _step = DEFAULT_STEP_SIZE
+                    if total_qty > 0 and _booked > 0 and _residual < _step:
+                        if _residual <= 0:
+                            print('F21 [ttl-archive]: skip aggregate for order '
+                                  '%s (clientOrderId %s): already booked %.4f '
+                                  'of %.4f total'
+                                  % (o.get('order_id'), o['clientOrderId'],
+                                     _booked, total_qty))
+                        else:
+                            print('F21 [ttl-archive]: dust residual %.4f below '
+                                  'step %s for order %s (clientOrderId %s): '
+                                  'skip (booked %.4f of %.4f total)'
+                                  % (_residual, _step, o.get('order_id'),
+                                     o['clientOrderId'], _booked, total_qty))
+                    elif total_qty > 0 and _booked > 0:
+                        _frac = _residual / total_qty
+                        print('F21 [ttl-archive]: partial residual for order '
+                              '%s (clientOrderId %s): booking %.4f of %.4f '
+                              'total (already booked %.4f)'
+                              % (o.get('order_id'), o['clientOrderId'],
+                                 _residual, total_qty, _booked))
+                        append_fill({
+                            'ts': now_ts,
+                            'clientOrderId': o['clientOrderId'],
+                            'strategy': 'net',
+                            'event': 'FILL',
+                            'side': o['side'],
+                            'intended_price': o['price'],
+                            'filled_price': vwap,
+                            'qty': _residual,
+                            'slippage_bps': slippage_bps(
+                                'LONG' if o['side'] == 'BUY' else 'SHORT',
+                                vwap, o['price']),
+                            'commission': commission * _frac,
+                            'order_id': matching[0].get('orderId'),
+                        })
+                    else:
+                        append_fill({
+                            'ts': now_ts,
+                            'clientOrderId': o['clientOrderId'],
+                            'strategy': 'net',
+                            'event': 'FILL',
+                            'side': o['side'],
+                            'intended_price': o['price'],
+                            'filled_price': vwap,
+                            'qty': total_qty,
+                            'slippage_bps': slippage_bps(
+                                'LONG' if o['side'] == 'BUY' else 'SHORT',
+                                vwap, o['price']),
+                            'commission': commission,
+                            'order_id': matching[0].get('orderId'),
+                        })
                 else:
                     append_fill({
                         'ts': now_ts,
@@ -992,8 +1054,9 @@ def append_fills_from_trades(conn, key, secret, fetch=_fetch, cid=None):
             row['slippage_bps'] = None
             row['note'] = 'no-intent-ref'
         if via_oid:
-            print('fix9-o: fill recovered via exchange orderId linkage '
-                  '(order %s)' % t.get('orderId'))
+            print('fix9-o [trade-scan]: fill recovered via exchange orderId '
+                  'linkage (order %s trade %s)'
+                  % (t.get('orderId'), t.get('id')))
         append_fill(row)
         stored.add(pkey)
         if sig is not None:

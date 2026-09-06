@@ -767,7 +767,8 @@ def main(argv=None):
                           if _r.get("event") == "FILL")
             _placed7 = _conn7.get("placed_orders", [])
             _oid7 = _placed7[0].get("order_id") if _placed7 else None
-            _cam7 = ("fix9-o: fill recovered via exchange orderId linkage"
+            _cam7 = ("fix9-o [trade-scan]: fill recovered via exchange "
+                     "orderId linkage"
                      in _t7)
             # second tick: transition resolved -> 0 new POSTs (no re-arm)
             _rc7b, _t7b = _one_tick(_bar7 + BAR_MS, _w7 + BAR_MS + 60000,
@@ -847,7 +848,8 @@ def main(argv=None):
                           if _r.get("event") == "FILL")
             _skip9 = sum(1 for _r in _fills9
                           if _r.get("event") == "SKIPPED")
-            _cam9 = ("fix9-o: fill recovered via exchange orderId linkage"
+            _cam9 = ("fix9-o [trade-scan]: fill recovered via exchange "
+                     "orderId linkage"
                      in _t9)
             if _rc9 == 2 and _fill9 == 0 and _skip9 == 2 \
                     and len(_conn9.get("placed_orders", [])) == 0 \
@@ -872,6 +874,109 @@ def main(argv=None):
             _which += "+r7+r8+r9"
         log("PHASE D VERDICT: all requested checks GREEN "
             "(%s). continuing to window verdict." % _which)
+
+    # ================= Phase E: F21 TTL-archive residual booking ==========
+    # Live proof (order 300468219): the trade-scan path booked 9 partial
+    # rows summing to 5600.0, then the TTL-archive tick booked a 10th
+    # aggregate row for 5600.0 again (commission-sum equality). The
+    # TTL-archive path must book only the RESIDUAL (total - already
+    # booked), skipped entirely when nothing is left.
+    log("=" * 72)
+    log("PHASE E: F21 residual booking (TTL-archive must not re-book fills)")
+    e_fail = []
+    _E_OID = 300468219
+    # read_fill_log binds its default path at def time (real data/paper);
+    # re-point it at the sandbox seed for the Phase E ticks only.
+    _e_orig_fill_default = tc.read_fill_log.__defaults__
+    try:
+        tc.read_fill_log.__defaults__ = (SB_FILL,)
+    except Exception:
+        pass
+    _E_QTYS = [14.7, 14.9, 14.1, 14.9, 14.5, 14.7, 14.3, 14.2, 5483.7]
+    _E_COMM = 0.40084796
+    _E_TOTAL = sum(_E_QTYS)  # 5600.0
+
+    def _e_trades():
+        return [{"id": 600001 + i, "orderId": _E_OID,
+                 "price": str(MARK), "qty": str(q),
+                 "time": ms(7, 8 + i, 0),
+                 "clientOrderId": "None", "side": "SELL",
+                 "commission": str(_E_COMM * q / _E_TOTAL)}
+                for i, q in enumerate(_E_QTYS)]
+
+    def _e_run(tag, seed_qtys, want_new_fills, want_residual):
+        e_cid = "f21-e-%s" % tag
+        for _p in (SB_FILL, SB_INCOME):
+            open(_p, "w").close()
+        if os.path.exists(SB_HALT):
+            os.remove(SB_HALT)
+        now_ms = int(real_time() * 1000)
+        _seed_sum = sum(seed_qtys)
+        _seed_comm = _E_COMM * _seed_sum / _E_TOTAL
+        with open(SB_FILL, "w") as _f:
+            for _i, _q in enumerate(seed_qtys):
+                _f.write(json.dumps({
+                    "ts": now_ms - 3600000 + _i * 1000,
+                    "clientOrderId": e_cid, "strategy": "net",
+                    "event": "FILL", "side": "SELL",
+                    "intended_price": MARK, "filled_price": MARK,
+                    "qty": _q, "slippage_bps": 0.0,
+                    "commission": _seed_comm * _q / _seed_sum,
+                    "order_id": _E_OID}) + "\n")
+        _conn = {"placed_orders": [{
+            "clientOrderId": e_cid, "placed_ts": now_ms - 2 * BAR_MS,
+            "side": "SELL", "qty": _E_TOTAL, "price": MARK,
+            "intended_price": MARK, "order_id": _E_OID}],
+            "seen_trade_ids": {}, "_f8_fills": 0}
+        _trades = _e_trades()
+
+        def _fake(method, url, headers=None, body=None, timeout=30):
+            if "/fapi/v1/order" in url and "origClientOrderId" in url:
+                raise tc.ApiError(-2013, "Order does not exist.")
+            if "/fapi/v1/userTrades" in url:
+                if "fromId" in url:
+                    return []
+                return list(_trades)
+            raise AssertionError("unexpected Phase E call " + url)
+
+        _buf = io.StringIO()
+        with redirect_stdout(_buf):
+            _out = tc.process_ttl_orders(_conn, "k", "s",
+                                         fetch=_fake, cid=e_cid)
+        _rows = [json.loads(_l) for _l in open(SB_FILL) if _l.strip()]
+        _new = _rows[len(seed_qtys):]
+        _new_fills = [_r for _r in _new if _r.get("event") == "FILL"]
+        _ok = (len(_new_fills) == want_new_fills)
+        if want_residual is not None:
+            _ok = _ok and len(_new_fills) == 1 and abs(
+                float(_new_fills[0].get("qty", -1)) - want_residual) < 1e-6
+        _f8 = _out.get("_f8_fills", 0)
+        if tag == "full" and _f8 != len(_trades):
+            _ok = False
+        log("E-%s: seed %.1f/%.1f pre-booked -> +%d FILL rows "
+            "(want %d)%s _f8_fills=%s :: %s" % (
+                tag, _seed_sum, _E_TOTAL, len(_new_fills),
+                want_new_fills,
+                (" residual=%.1f (want %.1f)" % (
+                    float(_new_fills[0].get("qty", 0)) if _new_fills else 0.0,
+                    want_residual) if want_residual is not None else ""),
+                _f8, "PASS" if _ok else "FAIL"))
+        if not _ok:
+            e_fail.append("E-" + tag)
+
+    _e_run("full", _E_QTYS, 0, None)
+    _e_run("partial60", [14.7, 14.9, 14.1, 14.9, 14.5, 14.7, 14.3, 14.2,
+                         3243.7], 1, 2240.0)
+    # restore: Phase E re-pointed read_fill_log at the sandbox seed below
+    try:
+        tc.read_fill_log.__defaults__ = (_e_orig_fill_default,)
+    except Exception:
+        pass
+    if e_fail:
+        log("PHASE E VERDICT: FAIL (%s). exit 1." % ",".join(e_fail))
+        return 1
+    log("PHASE E VERDICT: all requested checks GREEN (full-dup + partial60). "
+        "continuing to window verdict.")
 
     log("=" * 72)
     rearm = (n_posts >= 2 and conn_end.get("last_net") == 0 and n_f8 == 0)
