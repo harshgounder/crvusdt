@@ -1,4 +1,4 @@
-# AUDIT r3f-real-fee-floor (muse, 2026-09-06): PASS+NOTE — adopt the 0.12% correction, do not port on fees
+# AUDIT r3f-real-fee-floor (muse, 2026-09-06): PASS+NOTE. Adopt the 0.12% correction, do not port on fees
 
 > Full read: 962 lines of r3f-real-fee-floor.content.md. Every
 > arithmetic block recomputed in scripts/replay-sandbox (stdout
