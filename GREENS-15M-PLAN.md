@@ -1,13 +1,15 @@
-# GREENS-15M-PLAN.md: trade every 15-minute candle (user directive 2026-09-05, hardened v2)
+# GREENS-15M-PLAN.md: trade every 15-minute candle (user directive 2026-09-05, hardened v3)
 
 > Directive (verbatim intent): "trade at the start of each 15 min
 > candle and close before or forcefully when the candle closes,
 > see what went right or wrong and why, optimize over thousands..
 > hundreds of thousands of iterations". PART 9 idea, now PRIMARY
 > mode. Period stays a parameter (15m chosen today).
-> v1 draft had 6 real holes; this v2 is the stress-tested version.
-> Hole list in section 6 (what v1 got wrong, so the fixes are
-> auditable).
+> v1 draft had 6 real holes; v2 stress-tested them (section 6).
+> v3 (09-06) folds the FULL r3 research wave: audits r3a-r3g all
+> closed (r3a-f PASS+NOTE, r3g REFIRE on cost premise only).
+> Section 10 is the v3 delta: cost reality re-pinned, fetcher
+> acceptance criteria, sleep-safety rules, ML protocol lock.
 
 ## 0. HONESTY GATE (non-negotiable math, unchanged)
 
@@ -22,9 +24,18 @@
   bar gets a decision + result + logged reason + a measured
   green-rate the optimizer climbs.
 - Winnable share: 64.4% of 15m bars range >= 0.6%.
-- Cost floor per played bar: 2 x (0.02% taker + 0.01% slip) =
-  0.06% modeled (worst-observed demo commission 0.02% side,
-  V4 fee finding; demo rates are inconsistent, model the worst).
+- Cost floor per played bar (V3 RE-PIN, r3f audit): the v2 line
+  "2 x (0.02% taker + 0.01%) = 0.06%" MISLABELED the Binance VIP0
+  MAKER rate as taker. Real floors: TAKER-LEG round trip =
+  0.05+0.01+0.05+0.01 = 0.12% per completed played bar (0.11%
+  iff BNB discount operationally verified per-fill); 0.06%
+  survives ONLY as the labeled maker-maker scenario (and maker
+  fills carry the adverse-selection tax, r3a/r3f: never promote
+  on maker math measured on luck). Sensitivity cube: 4/6/8/10/
+  12 bps. Consequence: honest net band 0.02-0.05% now needs
+  14-17 bps GROSS per bar = 33-40% of the oracle ceiling:
+  maker-heavy execution or low-play selectivity must carry the
+  load; taker-only at 0.12% is likely dead (G1 verdict will say).
 - Demo fills cannot certify maker behavior: simulator reports
   BOTH lenses always (taker-now vs maker-if-enforced).
 
@@ -205,7 +216,9 @@ G1 FOLDED DECISIONS (r3b census audit, audit-r3b.md): P5
    realized-vol + UTC session + one lagged BTC-relative shock;
    OI/premium/funding/taker-imbalance as interaction/veto;
    FLAT permitted when predicted net < threshold. Cost lock:
-   ALL sims run 6/8/10 bps RT, denominators defined in report
+   ALL sims run the cost cube 6/8/10/12 bps RT (V3: 12 bps is
+   the taker-leg floor; 6 = maker-maker labeled scenario only),
+   denominators defined in report
    headers (per played bar vs per bar; simple vs compounded).
    Kill list (no relitigating without new tape): raw 15m OFI,
    standalone oscillator sweeps, candlestick-as-signal,
@@ -249,3 +262,93 @@ R6 two-lane interference: combined net accepted (one wallet);
    the 1h lane's exits can coincide with greens bar exits:
    delta = net difference, mirror handles; soak authorization
    extended to match EITHER book source.
+
+## 10. V3 FOLD (09-06): r3d/r3e/r3f/r3g verdicts -> requirements
+
+10a. G-LIVE FETCHER ACCEPTANCE CRITERIA (r3d audit MUST-DO,
+each was a real defect found against greens-fetch.py code lines):
+  - empty page mid-window = HARD FAIL, never write partial as
+    complete
+  - duplicate/overlapping pages: fail on conflicting bytes, do
+    not silently absorb
+  - retry split by status: 429 -> honor Retry-After and pause;
+    418 -> abort; 403 -> stop; 5xx -> backoff. NO blind retry
+    on any exception (would re-hammer a banning endpoint)
+  - send endTime bound; assert rows[0]==cursor + adjacency per
+    page; persist used-weight/Retry-After headers + per-page
+    SHA-256
+  - store full 12-field rows OR formally waive trade-count
+    recon (7-col CSV cannot support it)
+  - fetch funding ledger (boundary-bar pessimistic charge);
+    archive checksums + manifest; polling limit=2, history
+    limit=499 default (1500 stayed fine for the G0 pull)
+  - zero-volume filler rule stays canonical: open/close from
+    first/last TRADED row (tape beat doc; 0 mismatches/38,400)
+
+10b. G3 SLEEP-SAFETY RULES (r3e audit, the forced-close-missed
+killer case: position open, laptop sleeps, bar closes, wake 3h
+later at an arbitrary price):
+  - PRE-OVERNIGHT POSITIONING: no greens ENTRY unless the next
+    guaranteed-awake window covers entry + 15m + settle; last
+    bar before a declared-sleep window force-closes early
+    (market before the risk window, contract-preserving)
+  - WAKE FLATTEN: on resume, ANY open greens bar-log row older
+    than 20 min -> immediate reduce-only close, status
+    LATE_FORCE_CLOSE, slip vs bar close logged
+  - FLATTEN EXEMPTION for the operator-clear gate (r3e B2): a
+    halt must NEVER strand an open position: reduce-only close
+    runs even under require_operator_clear; only NEW entries
+    stay gated (removes the deadlock the doc exposed)
+  - tick-freshness watchdog: alert if no tick-log record within
+    22 min during declared-awake hours (sleep vs death split)
+  - server-time skew assert < 2s at entry (cheap add to the
+    quarter-tick path; RECV_WINDOW exists, explicit check logs)
+  - resident systemd unit replaces cron for the greens lane
+    (AccuracySec + Persistent catch-up verified on this box);
+    inhibit suspend while a position is open (AC + plugged)
+  - cid-query of orders is WRONG on demo (V1/V2): flatten
+    verification goes through orderId camera + positionRisk
+
+10c. EXECUTION POLICY (r3f audit TOP-5 pins):
+  - deadline close = TAKER by default unless a resting TP
+    already filled; GTX for controlled experiments only, never
+    guaranteed-completion (reject on real venue = missing
+    transition, must route to account-truth/reconcile)
+  - model mixed 8.3-9 bps, PROMOTE only at 11-12 bps scenarios
+  - venue: stay Binance (demo -> mainnet path). Hyperliquid
+    shadow ONLY after: CRV perp exists + depth verified
+    (metaAndAssetCtxs), wallet/region clear, native recorder
+    built, ALO intent-to-trade trial passes at 10.64bp taker /
+    4.88-7.76bp maker scenarios. The ~$0.35/day taker saving
+    NEVER justifies a port. No coin-swap-and-call-it-a-port.
+    Bybit rejected on fees (0.13% RT), dYdX rejected on CRV
+    depth (sparse), OKX unknown-tier pending account check.
+    MEXC: NOT covered by r3f, no verdict exists, do not cite.
+  - denominator pin: 1 played_bar = 1 round trip (96/day).
+
+10d. ML PROTOCOL (r3g audit, adopted-with-12bp-repin):
+  - model lock: regularized logistic one-lag reversal BASELINE
+    (mandatory) + ONE shallow GBDT meta-label/veto (depth 2-4,
+    locked tiny grid, 30-60 availability-timestamped features).
+    Standalone GBDT exploratory. NO deep/transformer at 38K
+    dependent rows.
+  - fold geometry adopted verbatim: 184d + 11 x [1d gap + 15d
+    test] + FINAL 40d UNTOUCHED holdout; 17,664 -> 33,024 train
+  - labels: triple-barrier style with vertical = bar close,
+    green = NET after cost at the scenario floor, first-touch
+    from actual fill convention (+12s), forced-close payoff +
+    costs attached
+  - FLAT is a scored decision: play iff pW-(1-p)L-C > 0;
+    pi >= 0.10 floor stays (72 trades at 5% = unstable)
+  - promotion: paired-delta vs best rule (H0: mean <= 0,
+    require >= 0.02%/incremental bar) + our full bar (10/11,
+    t>2.228, plateau 20%, PBO<=5%, DSR, holdout, cost-stress
+    at 12bp)
+  - regime: 4 CUSUMs (hit/calendar/play/payoff) + action ladder
+    maps onto the r3c stability table
+  - feature discipline: r3b conditioner set PRIMARY; OI/
+    premium/funding/taker-share/BTC-lags = pre-registered
+    veto/interaction ablations only; [30] Jaquart numbers
+    UNVERIFIED (paywalled): do not cite until independent pull
+  - every threshold/family/geometry/post-result tweak counts as
+    a trial in greens-trials.jsonl from the first commit.
