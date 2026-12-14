@@ -1,11 +1,36 @@
 # CRVUSDT: trading research repo
 
-Private repo for the CRVUSDT deep-dive: data, factor research, strategy
-development, and validation.
+CRVUSDT deep-dive: data, factor research, strategy development, and validation.
+
+## SUMMARY
+
+- **Indicator sweep falsification**: 2,874 cells swept across 30 tranches of
+  the 11,312-entry catalog, 0 survivors (74 artifact-adjacent positives killed).
+- **Hawkes self-excitation revision**: 79.2% of fills identified as same-ms
+  order-splitting (revised branching ratio 0.276; EM closed-form 0.004).
+- **Exact L2 OFI vs artifact rejection**: APPROX OFI rejected after isolating a
+  +0.18 stream-refresh asymmetry artifact; EXACT mode built with u/U sequence
+  IDs and 60s full-book snapshots.
+- **Live tape & self-audit findings**: filtered 3,734 Binance @trade phantom
+  prints (p=0, q=0), hardened the recorder with a systemd watchdog against
+  silent-websocket wedges, and disclosed the opens-only %R overstatement in
+  AUDIT-20260903-DEEP.md.
+
+## Tests
+
+```bash
+python3 scripts/test-connector-lock.py
+python3 scripts/test-f21-residual.py
+python3 scripts/test-greens-fetch.py
+python3 scripts/test-halt-resume.py
+python3 scripts/test-paper-signal-engine.py
+python3 scripts/test-replay-hourly-delta.py
+python3 scripts/test-tick-log.py
+```
 
 ## THE MULTISCALE PROGRAM (2026-08-11)
 
-The user's research program: divide data into cycles → moods → micro cycles,
+Divide data into cycles → moods → micro cycles,
 find what works where, and build the cross-scale equation (what makes a 1m
 pattern become a 5m one). Phases so far:
 
